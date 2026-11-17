@@ -6,14 +6,17 @@ Corre la clase Aterrizaje real del script de control (vision, estimador,
 detector de cresta, maquina de estados, logs y resumen) contra un mundo
 modelado en Python:
   - reloj simulado a --rtf veces el tiempo real;
-  - plataforma con los mismos perfiles de oscilar_plataforma.py;
+  - plataforma con los mismos perfiles de oscilar_plataforma.py, incluido el zigzag
+    X-Y (--xy zigzag, scripts/trayectoria_xy.py): la superficie y el pad se trasladan
+    y el dron apoyado se mueve con ellos;
   - camara sintetica de 1280x800 (OV9281) a 30 Hz que proyecta la textura real del pad
     (models/oscillating_platform/materials/textures/pad_anidado.png) con la
     pose verdadera del dron;
   - un modelo aproximado del lazo de velocidad de ArduCopter en GUIDED
     (P de velocidad, retraso de actitud/empuje, 40 ms de retardo de comandos,
     rafagas de viento) y telemetria a 50 Hz con 10 ms de retardo. El eje Z esta
-    ajustado a los logs de Gazebo + SITL del 2 nov.
+    ajustado a los logs de Gazebo + SITL del 2 nov. Opcional: arrastre aerodinamico
+    lineal (--arrastre) y sesgo de nivel del IMU (--sesgo-nivel).
 
 Sirve para revisar la logica y comparar configuraciones en minutos. NO
 sustituye a Gazebo + SITL: el modelo del vehiculo es una aproximacion y la
@@ -25,6 +28,8 @@ Ejemplos:
   python3 tools/prueba_offline.py --perfil suma --amp 0.08 --freq 0.2 --amp2 0.05 --freq2 0.45 \\
       --repeticiones 3 -- --estimador ca --sync --etiqueta "suma 0.2+0.45"
   python3 tools/prueba_offline.py --campana          # la matriz de README, seccion 7
+  python3 tools/prueba_offline.py --xy zigzag --amp 0 -- --salida actitud --fuente-z vz
+  python3 tools/prueba_offline.py --campana-xy --repeticiones 3    # README, seccion 12
 Todo lo que va despues de "--" son opciones de aterrizaje_pd_ff.py. Los logs y
 resumen.csv van a logs_offline/ (no se mezclan con los de Gazebo).
 """
@@ -45,6 +50,7 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(RAIZ, "scripts"))
 import aterrizaje_pd_ff as apf          # noqa: E402
 import oscilar_plataforma as osc        # noqa: E402
+import trayectoria_xy                   # noqa: E402
 from vision_pad import ALTO, ANCHO, K, R_FRD_CV   # noqa: E402
 
 G = 9.81
@@ -77,8 +83,16 @@ class Mundo:
     el centro de la plataforma; el dron es la posicion de base_link."""
 
     def __init__(self, perfil_args, rtf=1.0, semilla=0, r0=(0.15, -0.10, -2.0), viento=0.03,
-                 tau_ang=0.25, ruido_z=0.0, kv_z=3.0, tau_z=0.12, sensores=None):
+                 tau_ang=0.25, ruido_z=0.0, kv_z=3.0, tau_z=0.12, sensores=None, arrastre=0.0,
+                 sesgo_nivel=(0.0, 0.0), vibracion=0.0, tapar=None):
         self.perfil = osc.crear_perfil(perfil_args)
+        self.tray = trayectoria_xy.crear_trayectoria(perfil_args)     # None = quieta en X-Y
+        self.arrastre = arrastre                   # arrastre lineal [1/s]
+        self.vibracion = math.radians(vibracion)   # sd de la actitud de la camara por cuadro
+        self.tapar = tapar                          # (inicio, duracion) [s desde que se ve el pad]
+        self.t_script = None
+        self.rng_vib = np.random.default_rng(semilla + 777)
+        self.sesgo = np.radians(np.array(sesgo_nivel, float))   # roll, pitch: reportado - real
         self.offset, self.ramp = perfil_args.offset, perfil_args.ramp
         self.rtf = rtf
         self.rng = np.random.default_rng(semilla)
@@ -136,6 +150,14 @@ class Mundo:
     def vz_plat(self, t, h=1e-3):
         return (self.z_plat(t + h) - self.z_plat(t - h)) / (2 * h) if t > h else 0.0
 
+    def xy_plat(self, t):
+        """(N, E, vN, vE) del centro de la plataforma. La trayectoria esta en el marco de
+        Gazebo (x = Este, y = Norte)."""
+        if self.tray is None:
+            return 0.0, 0.0, 0.0, 0.0
+        x, y, vx, vy, _, _ = self.tray(t)
+        return y, x, vy, vx
+
     # ---------------- camara sintetica ----------------
     def _preparar_textura(self):
         ruta = os.path.join(RAIZ, "models/oscillating_platform/materials/textures/pad_anidado.png")
@@ -152,23 +174,25 @@ class Mundo:
         self.fondo[c - hy:c + hy, c - hx:c + hx] = 215
         self.c_fondo = c
 
-    def _homografia(self, escala, centro_px, d_sup, R_wc, C):
+    def _homografia(self, escala, centro_px, d_sup, R_wc, C, off=(0.0, 0.0)):
         # pixel (u, v) de la imagen fuente -> punto NED de la superficie
-        # u a la derecha = Este, v hacia abajo = Sur (vista desde arriba, sin espejo)
-        A = np.array([[0.0, -escala, centro_px * escala],
-                      [escala, 0.0, -centro_px * escala],
+        # u a la derecha = Este, v hacia abajo = Sur (vista desde arriba, sin espejo);
+        # off = (N, E) del centro de la plataforma
+        A = np.array([[0.0, -escala, centro_px * escala + off[0]],
+                      [escala, 0.0, -centro_px * escala + off[1]],
                       [0.0, 0.0, d_sup]])
         A[:, 2] -= C
         return K @ R_wc.T @ A
 
     def render(self, t, r, att):
         d_sup = -(Z_PLAT + self.z_plat(t))
+        off = self.xy_plat(t)[:2]
         R_wc = apf.R_ned_frd(*att) @ R_FRD_CV
         C = r + apf.R_ned_frd(*att) @ np.array([0.0, 0.0, apf.CAM_BAJO_BASE])
-        Hf = self._homografia(self.s_fondo, self.c_fondo, d_sup, R_wc, C)
+        Hf = self._homografia(self.s_fondo, self.c_fondo, d_sup, R_wc, C, off)
         img = cv2.warpPerspective(self.fondo, Hf, (ANCHO, ALTO), flags=cv2.INTER_LINEAR,
                                   borderValue=95)
-        Hp = self._homografia(self.s_tex, self.tex.shape[1] / 2.0, d_sup, R_wc, C)
+        Hp = self._homografia(self.s_tex, self.tex.shape[1] / 2.0, d_sup, R_wc, C, off)
         pad = cv2.warpPerspective(self.tex, Hp, (ANCHO, ALTO), flags=cv2.INTER_AREA,
                                   borderValue=0)
         mask = cv2.warpPerspective(np.full_like(self.tex, 255), Hp, (ANCHO, ALTO),
@@ -181,6 +205,7 @@ class Mundo:
     # ---------------- dinamica ----------------
     def _paso(self, dt):
         t = self.t
+        a_arr = np.zeros(3)
         while self.cmds and self.cmds[0][0] <= t:
             _, tipo, datos = self.cmds.popleft()
             self.cmd = (tipo, datos)
@@ -189,8 +214,10 @@ class Mundo:
         if not self.armado:
             if self.contacto or pies <= z_sup + 1e-4:
                 self.contacto = True
+                _, _, vN, vE = self.xy_plat(t)
                 self.r[2] = -(z_sup + apf.ALT_PATAS)
-                self.v = np.array([0.0, 0.0, -self.vz_plat(t)])
+                self.v = np.array([vN, vE, -self.vz_plat(t)])     # friccion: va con la plataforma
+                self.r[:2] += self.v[:2] * dt
                 self.a[:] = 0.0
                 return
             self.a = np.array([0.0, 0.0, G]) * 0.8 + 0.2 * self.a
@@ -199,10 +226,14 @@ class Mundo:
             if tipo == "att":
                 # GUIDED_NOGPS: angulos -> aceleracion horizontal; empuje = tasa de ascenso
                 roll_c, pitch_c, th = d
-                self.ang += (np.array([roll_c, pitch_c]) - self.ang) * (dt / self.tau_ang)
+                # el autopiloto lleva SU estimacion de la actitud al comando: con un sesgo de
+                # nivel, la actitud real queda en comando - sesgo
+                obj = np.array([roll_c, pitch_c]) - self.sesgo
+                self.ang += (obj - self.ang) * (dt / self.tau_ang)
                 vc = (th - 0.5) * 2.0 * (self.v_sube if th >= 0.5 else self.v_baja)
                 a_h = self.sens["k_act"] * np.array([-G * math.tan(self.ang[1]),
                                                      G * math.tan(self.ang[0])]) - self.sens["sesgo_xy"]
+                a_h -= self.arrastre * self.v[:2]
                 a_z = self.kv[2] * (-vc - (self.v[2] + self.sesgo_ekf(t)))
                 self.a[:2] = a_h
                 self.a[2] += (min(max(a_z, -self.a_max_z), self.a_max_z) - self.a[2]) * (dt / self.tau[2])
@@ -234,24 +265,32 @@ class Mundo:
                 a_des[:2] *= self.a_max_xy / n
             a_des[2] = min(max(a_des[2], -self.a_max_z), self.a_max_z)
             self.a += (a_des - self.a) * (dt / self.tau)
+            a_arr = np.array([self.arrastre * self.v[0], self.arrastre * self.v[1], 0.0])
             # rafagas: ruido de primer orden (tau 1 s)
             self.viento += (-self.viento * dt + self.rng.normal(0, 1, 3) *
                             self.sigma_viento * math.sqrt(2 * dt))
-        self.v += (self.a + (self.viento if self.armado else 0.0)) * dt
+        self.v += (self.a - a_arr + (self.viento if self.armado else 0.0)) * dt
         self.r += self.v * dt
         self._apoyo(t, z_sup)
         self.ang = np.array([math.atan2(self.a[1], G), -math.atan2(self.a[0], G)])
 
     def _apoyo(self, t, z_sup):
-        if -self.r[2] - apf.ALT_PATAS < z_sup and math.hypot(self.r[0], self.r[1]) < 0.35:
+        pN, pE, vN, vE = self.xy_plat(t)
+        if -self.r[2] - apf.ALT_PATAS < z_sup and math.hypot(self.r[0] - pN, self.r[1] - pE) < 0.35:
             self.r[2] = -(z_sup + apf.ALT_PATAS)       # apoyado en la plataforma
             self.v[2] = min(self.v[2], -self.vz_plat(t))
+            self.v[:2] = (vN, vE)                       # friccion: va con la plataforma
 
     def contacto_armado(self, t):
         return -self.r[2] - apf.ALT_PATAS <= Z_PLAT + self.z_plat(t) + 0.005
 
     def actitud(self):
+        """Actitud real (la de la camara)."""
         return np.array([self.ang[0], self.ang[1], 0.0])
+
+    def actitud_reportada(self):
+        """Actitud que publica el autopiloto (con el sesgo de nivel)."""
+        return np.array([self.ang[0] + self.sesgo[0], self.ang[1] + self.sesgo[1], 0.0])
 
     def correr(self):
         dt = 0.002
@@ -268,6 +307,7 @@ class Mundo:
                 self.t += dt
                 k += 1
                 t, r, v, att = self.t, self.r.copy(), self.v.copy(), self.actitud()
+                att_rep = self.actitud_reportada()
             veh = self.vehiculo
             n_tel = max(1, int(round(1.0 / (self.sens["telem_hz"] * dt))))
             if veh is not None and k % n_tel == 0:       # telemetria, llega 10 ms despues
@@ -290,13 +330,20 @@ class Mundo:
                 # vibracion y la varianza del EKF son las del F450 sobre espuma
                 extra = dict(baro=-r[2] + self.deriva_z + self.rng.normal(0, 0.05),
                              vib=18.0 + self.rng.normal(0, 3.0), clip=0, var=0.02)
-                self.telem_pend.append((t_ent, t, x, att, extra))
+                self.telem_pend.append((t_ent, t, x, att_rep, extra))
             while self.telem_pend and self.telem_pend[0][0] <= t and veh is not None:
                 _, tm, x, at, extra = self.telem_pend.popleft()
                 veh.publicar(tm - OFF_BOOT, x, at, extra)
             if t - t_img >= 1.0 / 30.0 - 1e-9:            # camara 30 Hz
                 t_img = t
-                gris = self.render(t, r, att)
+                # vibracion: la camara se mueve respecto a la actitud reportada (ruido blanco
+                # por cuadro)
+                att_img = att + (np.append(self.rng_vib.normal(0.0, self.vibracion, 2), 0.0)
+                                 if self.vibracion > 0 else 0.0)
+                gris = self.render(t, r, att_img)
+                if self.tapar and self.t_script is not None and \
+                        self.tapar[0] <= t - self.t_script < self.tapar[0] + self.tapar[1]:
+                    gris = np.full_like(gris, 95)          # camara tapada: sin pad
                 self.n_img += 1
                 with self.lock:
                     self.img = (self.n_img, t, gris)
@@ -324,10 +371,13 @@ class EntradasMock:
 
     def verdad(self):
         m = self.m
+        """Marco de Gazebo, como EntradasGazebo: x = Este, y = Norte, z arriba. Solo metricas."""
         with m.lock:
-            t, r = m.t, m.r.copy()
+            t, r, v = m.t, m.r.copy(), m.v.copy()
+        pN, pE, vN, vE = m.xy_plat(t)
         return {"plat_z": m.z_plat(t), "plat_vz": m.vz_plat(t),
-                "dron": np.array([r[0], r[1], -r[2]])}
+                "plat_x": pE, "plat_y": pN, "plat_vx": vE, "plat_vy": vN,
+                "dron": np.array([r[1], r[0], -r[2]]), "dron_v": np.array([v[1], v[0], -v[2]])}
 
 
 class VehiculoMock:
@@ -406,6 +456,16 @@ class VehiculoMock:
     def modo_land(self):
         self.desarmar_forzado()
 
+    def cambiar_modo(self, num):
+        """Modo del piloto (ALT_HOLD con las palancas al centro): nivelado y sin subir ni
+        bajar. Despues del traspaso el mundo sigue: se puede medir la deriva."""
+        with self.m.lock:
+            self.m.modo = num
+        if num == apf.MODOS["LAND"]:
+            self.desarmar_forzado()
+        elif num != apf.GUIDED:
+            self.m.comando("att", (0.0, 0.0, 0.5))
+
     def edad_telemetria(self, t_sim):
         tb_pos, _ = self.pos.ultimo()
         return float("nan") if tb_pos is None else t_sim - OFF_BOOT - tb_pos
@@ -424,8 +484,10 @@ class VehiculoMock:
 
 def una_corrida(perfil_args, argv_script, rtf=1.0, semilla=0, silencioso=False,
                 t_inicio=None, viento=0.03, tau_ang=0.25, ruido_z=0.0, kv_z=3.0, tau_z=0.12,
-                sensores=None):
+                sensores=None, arrastre=0.0, sesgo_nivel=(0.0, 0.0), vibracion=0.0, tapar=None):
     """Una corrida completa. Devuelve la fila de resumen.csv."""
+    if "--un-intento" not in argv_script:
+        argv_script = list(argv_script) + ["--un-intento"]   # una corrida = un intento
     a = apf.argumentos(argv_script)
     a.semilla_perdida = semilla + 7
     if not any(x.startswith("--logdir") for x in argv_script):
@@ -433,7 +495,8 @@ def una_corrida(perfil_args, argv_script, rtf=1.0, semilla=0, silencioso=False,
     rng = np.random.default_rng(semilla)
     r0 = (rng.uniform(-0.2, 0.2), rng.uniform(-0.2, 0.2), -2.0)
     mundo = Mundo(perfil_args, rtf=rtf, semilla=semilla, r0=r0, viento=viento,
-                  tau_ang=tau_ang, ruido_z=ruido_z, kv_z=kv_z, tau_z=tau_z, sensores=sensores)
+                  tau_ang=tau_ang, ruido_z=ruido_z, kv_z=kv_z, tau_z=tau_z, sensores=sensores,
+                  arrastre=arrastre, sesgo_nivel=sesgo_nivel, vibracion=vibracion, tapar=tapar)
     if a.salida == "actitud":
         mundo.modo = apf.GUIDED_NOGPS
     # el script arranca en una fase distinta de la oscilacion en cada repeticion
@@ -446,8 +509,16 @@ def una_corrida(perfil_args, argv_script, rtf=1.0, semilla=0, silencioso=False,
     hilo.start()
     while EntradasMock(mundo).t_sim() < t_inicio:
         time.sleep(0.01)
+    if mundo.tray is not None:
+        # como el piloto (10 nov 2026): con la plataforma trasladandose, el dron empieza sobre
+        # el pad (+-15 cm) y quieto, no donde quedo hace t_inicio s
+        with mundo.lock:
+            pN, pE, _, _ = mundo.xy_plat(mundo.t)
+            mundo.r[:2] = (pN + rng.uniform(-0.15, 0.15), pE + rng.uniform(-0.15, 0.15))
+            mundo.v[:2] = 0.0
     fuente = "vz" if a.fuente_z == "vz" else "local"
     ent, veh = EntradasMock(mundo), VehiculoMock(mundo, fuente)
+    mundo.t_script = ent.t_sim()
     salida = io.StringIO()
     try:
         with contextlib.redirect_stdout(salida) if silencioso else contextlib.nullcontext():
@@ -483,6 +554,29 @@ for nombre, pa in _NO_SENO:
     CAMPANA.append((f"{nombre} | armonico (f={pa[pa.index('--freq') + 1]})", pa,
                     ["--estimador", "armonico", "--freq", pa[pa.index("--freq") + 1], "--sync"]))
     CAMPANA.append((f"{nombre} | ca", pa, ["--estimador", "ca", "--sync"]))
+
+
+# Matriz X-Y (8 nov 2026, README seccion 12): zigzag de la plataforma, con y sin
+# oscilacion vertical, para cada salida con el estimador X-Y nuevo y con el anterior (cv). Usa el tamano
+# por defecto del zigzag (1.60 x 0.90 m desde el 9 nov); la campana del README 12.4 fue con
+# 0.60 x 0.30 m: agregar --xy-largo 0.60 --xy-ancho 0.30 para repetirla
+PLATAFORMAS_XY = [
+    ("zigzag 0.10 m/s, z quieta", ["--amp", "0", "--xy", "zigzag", "--xy-vel", "0.10"], 0.0),
+    ("zigzag 0.10 m/s + z 0.2 Hz", ["--freq", "0.2", "--xy", "zigzag", "--xy-vel", "0.10"], 0.2),
+    ("zigzag 0.10 m/s + z 0.3 Hz", ["--freq", "0.3", "--xy", "zigzag", "--xy-vel", "0.10"], 0.3),
+    ("zigzag 0.15 m/s, z quieta", ["--amp", "0", "--xy", "zigzag", "--xy-vel", "0.15"], 0.0),
+]
+SALIDAS_XY = [
+    ("actitud", ["--salida", "actitud", "--fuente-z", "vz"], ("rel", "cv")),
+    ("actitud wn 1.2", ["--salida", "actitud", "--fuente-z", "vz", "--wn-xy", "1.2"], ("rel",)),
+    ("velacc", ["--salida", "velacc"], ("ca", "cv")),
+]
+CAMPANA_XY = []
+for _np, _pa, _f in PLATAFORMAS_XY:
+    for _ns, _sa, _ests in SALIDAS_XY:
+        for _e in _ests:
+            CAMPANA_XY.append((f"{_np} | {_ns} {_e}", _pa,
+                               _sa + ["--estimador-xy", _e, "--freq", str(_f), "--sync"]))
 
 
 def main():
@@ -530,7 +624,19 @@ def main():
     ap.add_argument("--viento", type=float, default=0.03,
                     help="desv. de las rafagas [m/s^2] (0 = sin viento, como Gazebo)")
     ap.add_argument("--filtro", default="",
-                    help="con --campana, correr solo las condiciones que contengan este texto")
+                    help="con --campana o --campana-xy, correr solo las condiciones que contengan este texto")
+    ap.add_argument("--campana-xy", action="store_true",
+                    help="matriz X-Y: zigzag con y sin oscilacion vertical, salidas actitud y velacc, "
+                         "estimador X-Y nuevo contra cv")
+    ap.add_argument("--vibracion", type=float, default=0.0,
+                    help="sd de la actitud de la camara respecto a la reportada, por cuadro [grados] "
+                         "(vibracion; F450 sin medir, 0.3-0.5 es razonable)")
+    ap.add_argument("--tapar", type=float, nargs=2, default=None, metavar=("INICIO", "DURACION"),
+                    help="tapa la camara DURACION s, INICIO s (simulados) despues de que arranca el script de control")
+    ap.add_argument("--arrastre", type=float, default=0.0,
+                    help="arrastre aerodinamico lineal del dron [1/s] (F450: ~0.1-0.3, sin medir)")
+    ap.add_argument("--sesgo-nivel", type=float, nargs=2, default=[0.0, 0.0], metavar=("ROLL", "PITCH"),
+                    help="sesgo de nivel del IMU [grados]: actitud reportada - real")
     args = ap.parse_args(propios)
     sensores = dict(SENSORES_F450) if args.sensores_f450 else {}
     sensores["telem_hz"] = args.telem_hz
@@ -546,7 +652,12 @@ def main():
         args.ruido_z = RUIDO_Z_F450
 
     trabajos = []
-    if args.campana:
+    if args.campana_xy:
+        for nombre, pa, sa in CAMPANA_XY:
+            if args.filtro and args.filtro not in nombre:
+                continue
+            trabajos.append((nombre, perfil_desde(pa), sa + ["--etiqueta", nombre] + script))
+    elif args.campana:
         for nombre, pa, sa in CAMPANA:
             if args.filtro and args.filtro not in nombre:
                 continue
@@ -555,14 +666,17 @@ def main():
         nombre = " ".join(script) or "por defecto"
         trabajos.append((nombre, args, script))
 
-    print(f"{'condicion':45s} rep resultado   t[s]  e_xy[cm] v_rel[m/s] vz_plat  RMS_h[cm] espera[s]")
+    print(f"{'condicion':45s} rep resultado   t[s]  e_xy[cm] v_rel[m/s] vz_plat  RMS_h[cm] espera[s]"
+          f"  RMS_xy[cm] v_xy[m/s] abortos")
     for nombre, pa, sa in trabajos:
         for rep in range(args.repeticiones):
             semilla = args.semilla_base + 1000 * rep + zlib.crc32(nombre.encode()) % 997
             fila = una_corrida(pa, sa, rtf=args.rtf, semilla=semilla,
                                silencioso=not args.verbose, viento=args.viento,
                                tau_ang=args.tau_ang, ruido_z=args.ruido_z,
-                               kv_z=args.kv_z, tau_z=args.tau_z, sensores=sensores)
+                               kv_z=args.kv_z, tau_z=args.tau_z, sensores=sensores,
+                               arrastre=args.arrastre, sesgo_nivel=args.sesgo_nivel,
+                               vibracion=args.vibracion, tapar=args.tapar)
             if fila is None:
                 print(f"{nombre:45s} {rep:3d} (sin resultado)")
                 continue
@@ -570,7 +684,8 @@ def main():
                                   else "     -  ")
             print(f"{nombre:45s} {rep:3d} {fila['resultado']:10s} {g('t_aterrizaje')} "
                   f"{g('e_xy_real', 100)} {g('v_rel_real')}   {g('vz_plat_real')} "
-                  f"{g('rms_h', 100)} {g('t_espera_sync')}", flush=True)
+                  f"{g('rms_h', 100)} {g('t_espera_sync')}   {g('rms_xy_real', 100)}  "
+                  f"{g('v_rel_xy_real')}  {fila.get('abortos', '')}", flush=True)
 
 
 if __name__ == "__main__":

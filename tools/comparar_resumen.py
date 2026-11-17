@@ -6,7 +6,9 @@ Agrupa por estimador + etiqueta (o frecuencia, si no hay etiqueta) y calcula:
   - tasa de exito: aterrizajes que cumplen los criterios / corridas, con el
     intervalo de Wilson al 95 % (el mismo que se reportara en el paper);
   - mediana y peor caso de e_xy, |v_rel| y RMS de altura;
-  - mediana del tiempo de aterrizaje y de la espera de la cresta.
+  - mediana del tiempo de aterrizaje y de la espera de la cresta;
+  - plataforma que se traslada (8 nov 2026): RMS de e_xy real en descenso y compromiso,
+    velocidad lateral relativa al contacto y abortos.
 Criterios (los del proyecto): aterrizo, e_xy real <= 5 cm, |v_rel| real <= 0.6 m/s,
 t <= 90 s. Se pueden cambiar con --exy y --vrel.
 
@@ -74,7 +76,8 @@ def main():
         grupos.setdefault(cond, []).append(f)
 
     cab = ["condicion", "n", "exito", "IC95", "e_xy med/max [cm]", "|v_rel| med/max",
-           "RMS_h med [cm]", "t med (aterrizajes) [s]", "espera med [s]", "no aterrizo"]
+           "RMS_h med [cm]", "RMS_xy med [cm]", "v_xy med/max", "abortos", "t med [s]",
+           "espera med [s]", "no aterrizo"]
     tabla = []
     for cond, fs in sorted(grupos.items()):
         n = len(fs)
@@ -88,6 +91,7 @@ def main():
         exy = [num(f.get("e_xy_real")) for f in fs]
         vr = [abs(num(f.get("v_rel_real"))) if num(f.get("v_rel_real")) is not None else None
               for f in fs]
+        vxy = [num(f.get("v_rel_xy_real")) for f in fs]
         fmt = lambda x, k=1.0, d=1: "-" if x is None else f"{x * k:.{d}f}"  # noqa: E731
         no_at = collections.Counter(f["resultado"] for f in fs if f.get("resultado") != "aterrizo")
         tabla.append([
@@ -95,6 +99,9 @@ def main():
             f"{fmt(mediana(exy), 100)} / {fmt(max([x for x in exy if x is not None], default=None), 100)}",
             f"{fmt(mediana(vr), d=2)} / {fmt(max([x for x in vr if x is not None], default=None), d=2)}",
             fmt(mediana([num(f.get('rms_h')) for f in fs]), 100),
+            fmt(mediana([num(f.get('rms_xy_real')) for f in fs]), 100),
+            f"{fmt(mediana(vxy), d=2)} / {fmt(max([x for x in vxy if x is not None], default=None), d=2)}",
+            str(sum(int(num(f.get('abortos')) or 0) for f in fs)),
             fmt(mediana([num(f.get('t_aterrizaje')) for f in fs if f.get("resultado") == "aterrizo"])),
             fmt(mediana([num(f.get('t_espera_sync')) for f in fs])),
             ", ".join(f"{k} {c}" for k, c in no_at.items()) or "-"])

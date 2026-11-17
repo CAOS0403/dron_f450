@@ -71,7 +71,9 @@ ROBOT = {"iris": "iris_downcam", "f450": "f450_downcam"}
 
 GUIDED = 4              # custom_mode de ArduCopter
 GUIDED_NOGPS = 20
-NOMBRE_MODO = {GUIDED: "GUIDED", GUIDED_NOGPS: "GUIDED_NOGPS"}
+MODOS = {"STABILIZE": 0, "ALT_HOLD": 2, "GUIDED": GUIDED, "LOITER": 5, "LAND": 9,
+         "POSHOLD": 16, "GUIDED_NOGPS": GUIDED_NOGPS}
+NOMBRE_MODO = {v: k for k, v in MODOS.items()}
 G = 9.81
 
 
@@ -84,7 +86,15 @@ class AxisKF:
       'ca'        (p, v, a): aceleracion constante, el jerk es ruido blanco.
                   No supone periodicidad ni frecuencia: sigue cualquier movimiento suave.
       'cv'        (p, v, -): velocidad constante
-    La medicion llega con latencia L: p(t-L) = [F(-L) x(t)]_0."""
+      'rel'       (r, r', a_p): posicion RELATIVA del pad respecto al dron (X-Y sin
+                  posicion del dron, salida actitud). r'' = a_p - a_d, con a_d la
+                  aceleracion horizontal del dron calculada de su actitud (entrada
+                  conocida, u) y a_p la aceleracion de la plataforma MAS las
+                  perturbaciones (arrastre, viento, sesgo de nivel del IMU) como
+                  jerk blanco. Al llevar a_d como entrada, el filtro sabe de inmediato
+                  que el dron acelero, sin esperar a que lo muestre la camara.
+    La medicion llega con latencia L: p(t-L) = [F(-L) x(t)]_0 (en 'rel', menos el
+    efecto de la entrada en ese intervalo, L^2/2 u)."""
 
     def __init__(self, model, q, w=0.0, q_c=1e-4):
         if model == 'harmonic' and w < 1e-6:
@@ -100,12 +110,12 @@ class AxisKF:
             return np.array([[c, s / w, 1.0 - c],
                              [-w * s, c, w * s],
                              [0.0, 0.0, 1.0]])
-        if self.model == 'ca':
+        if self.model in ('ca', 'rel'):
             return np.array([[1.0, dt, 0.5 * dt * dt], [0.0, 1.0, dt], [0.0, 0.0, 1.0]])
         return np.array([[1.0, dt, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]])
 
     def Q(self, dt):
-        if self.model == 'ca':      # jerk blanco con densidad q [m^2/s^5]
+        if self.model in ('ca', 'rel'):      # jerk blanco con densidad q [m^2/s^5]
             return self.q * np.array([[dt**5 / 20, dt**4 / 8, dt**3 / 6],
                                       [dt**4 / 8, dt**3 / 3, dt**2 / 2],
                                       [dt**3 / 6, dt**2 / 2, dt]])
@@ -116,27 +126,34 @@ class AxisKF:
 
     def init_state(self, z, r):
         self.x = np.array([z, 0.0, z if self.model == 'harmonic' else 0.0])
-        p_tercero = {'harmonic': 0.05, 'ca': 1.0}.get(self.model, 1e-9)
+        p_tercero = {'harmonic': 0.05, 'ca': 1.0, 'rel': 0.5}.get(self.model, 1e-9)
         self.P = np.diag([r, 0.3, p_tercero])
 
     def acc_de(self, x):
         """Aceleracion del eje para el estado x."""
         if self.model == 'harmonic':
             return -self.w * self.w * (x[0] - x[2])
-        if self.model == 'ca':
+        if self.model in ('ca', 'rel'):
             return x[2]
         return 0.0
 
-    def predict(self, dt):
+    def predict(self, dt, u=0.0):
+        """u: aceleracion del dron en este eje (solo 'rel')."""
         F = self.F(dt)
         self.x = F @ self.x
+        if self.model == 'rel' and u:
+            self.x = self.x - u * np.array([0.5 * dt * dt, dt, 0.0])
         self.P = F @ self.P @ F.T + self.Q(dt)
 
-    def update(self, z, r, lag):
+    def update(self, z, r, lag, u_lag=0.0):
+        """u_lag: aceleracion media del dron durante la latencia (solo 'rel')."""
         H = self.F(-lag)[0] if lag > 0 else np.array([1.0, 0.0, 0.0])
+        zp = H @ self.x
+        if self.model == 'rel' and lag > 0:
+            zp -= 0.5 * lag * lag * u_lag
         S = H @ self.P @ H + r
         K = self.P @ H / S
-        self.x = self.x + K * (z - H @ self.x)
+        self.x = self.x + K * (z - zp)
         self.P = (np.eye(3) - np.outer(K, H)) @ self.P
 
     @property
@@ -145,28 +162,47 @@ class AxisKF:
 
 
 class PlatformKF:
-    """X-Y: velocidad constante. Z: 'armonico' (frecuencia conocida w) o 'ca'
-    (aceleracion constante, sin frecuencia)."""
+    """Z: 'armonico' (frecuencia conocida w) o 'ca' (aceleracion constante, sin frecuencia).
+    X-Y (8 nov 2026, plataforma que se traslada):
+      'cv'  velocidad constante (hasta el 8 nov; plataforma quieta en X-Y)
+      'ca'  aceleracion constante, posicion ABSOLUTA de la plataforma (salidas con
+            posicion del dron: velacc, accel, pva)
+      'rel' posicion RELATIVA pad - dron con la aceleracion del dron (de su actitud) como
+            entrada (salida actitud, dron real sin GPS). Necesita 'entrada': funcion
+            t_sim -> [a_N, a_E] del dron.
+    Mediciones parciales (10 nov): R[i] >= SIN_EJE = ese eje no se mide (X-Y de inmediato y
+    Z cuando llega la telemetria de su instante); cada eje se inicializa con su 1.a medicion."""
 
-    def __init__(self, w, q_z, q_xy, modelo_z='armonico'):
+    def __init__(self, w, q_z, q_xy, modelo_z='armonico', modelo_xy='cv', entrada=None):
         eje_z = AxisKF('ca', q_z) if modelo_z == 'ca' else AxisKF('harmonic', q_z, w)
-        self.ax = [AxisKF('cv', q_xy), AxisKF('cv', q_xy), eje_z]
+        self.modelo_xy = modelo_xy
+        self.ax = [AxisKF(modelo_xy, q_xy), AxisKF(modelo_xy, q_xy), eje_z]
+        self.entrada = entrada if modelo_xy == 'rel' else None
         self.ini = [False, False, False]       # cada eje se inicializa con su 1.a medicion
         self.t = 0.0
+        self.u = np.zeros(2)          # ultima aceleracion del dron usada [N, E]
 
     init = property(lambda s: all(s.ini))
+
+    def _u(self, t):
+        if self.entrada is None:
+            return np.zeros(2)
+        u = self.entrada(t)
+        return np.zeros(2) if u is None else np.asarray(u, float)
 
     def predict_to(self, t):
         dt = t - self.t
         if dt > 1e-9:
-            for k, ok in zip(self.ax, self.ini):
+            u = self._u(self.t + 0.5 * dt)
+            self.u = u
+            for i, (k, ok) in enumerate(zip(self.ax, self.ini)):
                 if ok:
-                    k.predict(dt)
+                    k.predict(dt, u[i] if i < 2 else 0.0)
         self.t = max(self.t, t)
 
     def update(self, z, R, lag):
-        """R[i] >= SIN_EJE: ese eje no se actualiza (medicion parcial: X-Y de inmediato y
-        Z cuando llega la telemetria de su instante)."""
+        """R[i] >= SIN_EJE: ese eje no se actualiza (medicion parcial)."""
+        u = self._u(self.t - 0.5 * lag) if lag > 0 else np.zeros(2)
         for i, k in enumerate(self.ax):
             if R[i] >= SIN_EJE:
                 continue
@@ -174,22 +210,42 @@ class PlatformKF:
                 k.init_state(z[i], R[i])
                 self.ini[i] = True
             else:
-                k.update(z[i], R[i], lag)
+                k.update(z[i], R[i], lag, u[i] if i < 2 else 0.0)
+
+    def reiniciar_xy(self, z, R):
+        """Reinicia X-Y con una medicion (pad recuperado tras perderlo)."""
+        for i in range(2):
+            self.ax[i].init_state(z[i], R[i])
+            self.ini[i] = True
 
     def adelantado(self, L):
-        """(p, v, a) predichos L segundos adelante, sin modificar el filtro."""
+        """(p, v, a) predichos L segundos adelante, sin modificar el filtro. En 'rel' se
+        supone que el dron mantiene su aceleracion actual."""
         if L <= 0:
             return self.p, self.v, self.a
         xs = [k.F(L) @ k.x for k in self.ax]
+        if self.modelo_xy == 'rel':
+            for i in range(2):
+                xs[i] = xs[i] - self.u[i] * np.array([0.5 * L * L, L, 0.0])
         acc = [k.acc_de(x) for k, x in zip(self.ax, xs)]
         return np.array([x[0] for x in xs]), np.array([x[1] for x in xs]), np.array(acc)
 
+    def limitar_v_xy(self, vmax):
+        """Acota la velocidad X-Y estimada a vmax (antes de seguirla sin mediciones)."""
+        vx, vy = self.ax[0].x[1], self.ax[1].x[1]
+        n = math.hypot(vx, vy)
+        if n > vmax > 0:
+            self.ax[0].x[1] *= vmax / n
+            self.ax[1].x[1] *= vmax / n
+
     def frenar_xy(self):
-        """Velocidad X-Y estimada = 0. Se usa sin pad: la plataforma no se traslada y una
-        velocidad estimada con ruido, extrapolada, arrastraba al dron (Gazebo 3 nov:
-        0.35 m/s durante 8 s, el dron se fue a 3-6 m)."""
+        """Velocidad (y aceleracion) X-Y estimada = 0. Se usa sin pad: una velocidad
+        estimada con ruido, extrapolada, arrastraba al dron (Gazebo 3 nov: 0.35 m/s
+        durante 8 s, el dron se fue a 3-6 m). Al recuperar el pad, X-Y se reinicia."""
         for k in self.ax[:2]:
             k.x[1] = 0.0
+            if k.model in ('ca', 'rel'):
+                k.x[2] = 0.0
 
     p = property(lambda s: np.array([k.x[0] for k in s.ax]))
     v = property(lambda s: np.array([k.x[1] for k in s.ax]))
@@ -393,7 +449,10 @@ class EntradasGazebo:
         self._crudo = (0, None, None)
         self._retraso = None
         self._plat = None
+        self._plat_xy = (0.0, 0.0, 0.0, 0.0)   # mov_x, mov_y, sus velocidades (Gazebo: x Este, y Norte)
         self._dron = None
+        self._dron_v = None                    # velocidad del dron por diferencias de la pose
+        self._dron_ant = None
         self.robot = robot
 
         def on_clock(c):
@@ -424,16 +483,29 @@ class EntradasGazebo:
                 self._crudo = (self._crudo[0] + 1, t, crudo)
 
         def on_joint(m):
-            for j in m.joint:
-                if j.name == "lift":
-                    with self.lock:
-                        self._plat = (j.axis1.position, j.axis1.velocity)
+            js = {j.name: j for j in m.joint}
+            with self.lock:
+                if "lift" in js:
+                    j = js["lift"]
+                    self._plat = (j.axis1.position, j.axis1.velocity)
+                if "mov_x" in js and "mov_y" in js:      # modelo con mesa X-Y (8 nov 2026)
+                    jx, jy = js["mov_x"], js["mov_y"]
+                    self._plat_xy = (jx.axis1.position, jy.axis1.position,
+                                     jx.axis1.velocity, jy.axis1.velocity)
 
         def on_pose(m):
+            ts = m.header.stamp.sec + m.header.stamp.nsec * 1e-9
             for p in m.pose:
                 if p.name == self.robot:
+                    r = np.array([p.position.x, p.position.y, p.position.z])
                     with self.lock:
-                        self._dron = np.array([p.position.x, p.position.y, p.position.z])
+                        self._dron = r
+                        # velocidad: diferencia con la muestra de hace >= 40 ms simulados
+                        if self._dron_ant is None or ts < self._dron_ant[0]:
+                            self._dron_ant = (ts, r)
+                        elif ts - self._dron_ant[0] >= 0.04:
+                            self._dron_v = (r - self._dron_ant[1]) / (ts - self._dron_ant[0])
+                            self._dron_ant = (ts, r)
                     return
 
         ok = self.node.subscribe(Clock, f"/world/{mundo}/clock", on_clock)
@@ -472,12 +544,17 @@ class EntradasGazebo:
             return self._img
 
     def verdad(self):
-        """{'plat_z': desplazamiento de la junta [m], 'plat_vz', 'dron': xyz mundo} o None."""
+        """{'plat_z': desplazamiento de la junta [m], 'plat_vz', 'plat_x', 'plat_y',
+        'plat_vx', 'plat_vy' (mesa X-Y, marco de Gazebo), 'dron': xyz mundo,
+        'dron_v': velocidad xyz mundo} o None. SOLO para metricas: el control no la usa."""
         with self.lock:
             if self._plat is None:
                 return None
+            px, py, pvx, pvy = self._plat_xy
             return {"plat_z": self._plat[0], "plat_vz": self._plat[1],
-                    "dron": None if self._dron is None else self._dron.copy()}
+                    "plat_x": px, "plat_y": py, "plat_vx": pvx, "plat_vy": pvy,
+                    "dron": None if self._dron is None else self._dron.copy(),
+                    "dron_v": None if self._dron_v is None else self._dron_v.copy()}
 
 
 # ==========================================================================
@@ -946,9 +1023,13 @@ class Vehiculo:
     def desarmar_forzado(self):
         self.comando(self.mavutil.mavlink.MAV_CMD_COMPONENT_ARM_DISARM, 0, 21196)
 
-    def modo_land(self):
+    def cambiar_modo(self, num):
         with self.lock_tx:
-            self.m.mav.set_mode_send(self.sys, self.mavutil.mavlink.MAV_MODE_FLAG_CUSTOM_MODE_ENABLED, 9)
+            self.m.mav.set_mode_send(self.sys, self.mavutil.mavlink.MAV_MODE_FLAG_CUSTOM_MODE_ENABLED,
+                                     int(num))
+
+    def modo_land(self):
+        self.cambiar_modo(MODOS["LAND"])
 
     def estado(self, t_sim):
         """Posicion/velocidad NED extrapoladas a t_sim y actitud actual."""
@@ -983,6 +1064,11 @@ class Aterrizaje:
         R_cam = getattr(a, "R_cam", None)
         t_cam = getattr(a, "t_cam", None)
         self.R_cam = R_FRD_CV if R_cam is None else np.asarray(R_cam, float)
+        self.K_cam = np.asarray(K_IDEAL if K_cam is None else K_cam, float)
+        self.dist_cam = np.asarray(DIST_IDEAL if dist_cam is None else dist_cam, float)
+        self.img_wh = None              # tamano de la imagen (lo pone el hilo de vision)
+        self.ult_vista = None           # (hora, pad en el marco nivelado, posicion en la imagen)
+        self.n_limite_campo = 0
         self.t_cam = np.array([0.0, 0.0, CAM_BAJO_BASE]) if t_cam is None else np.asarray(t_cam, float)
         alt_patas = getattr(a, "alt_patas", None)
         self.alt_patas = ALT_PATAS if alt_patas is None else float(alt_patas)
@@ -1006,24 +1092,35 @@ class Aterrizaje:
         self.v_sube, self.v_baja = a.v_sube, a.v_baja
         w = 2 * math.pi * a.freq
         q_z = a.q_ca if a.estimador == "ca" else a.q_harm
-        self.kf = PlatformKF(w, q_z, a.q_xy, a.estimador)
+        # X-Y (8 nov 2026): con salida actitud (sin posicion del dron) el estimador relativo
+        # con la aceleracion del dron como entrada; con posicion, aceleracion constante
+        est_xy = getattr(a, "estimador_xy", None) or ("rel" if self.relativo else "ca")
+        if est_xy == "rel" and not self.relativo:
+            raise SystemExit("--estimador-xy rel es para el control relativo al pad "
+                             "(--salida actitud o --relativo)")
+        self.est_xy = est_xy
+        self._kf_args = (w, q_z, a.q_xy if est_xy == "cv" else a.q_xy_ca)
+        self.k_ff_acc_xy = a.k_ff_acc_xy
         # feedforward en Z: con 'ca' la aceleracion estimada es casi ruido y la velocidad
         # sale con ganancia > 1 cerca de 0.5 Hz (README, seccion 7): por defecto 0 y 0.5
         def auto(valor, armonico, ca):
             return valor if valor is not None else (ca if a.estimador == "ca" else armonico)
         self.k_ff_acc = auto(a.k_ff_acc, 1.0, 0.0)
         self.k_ff_vel = auto(a.k_ff_vel, 1.0, 0.5)
-        self.cresta = SincroContacto(modo=a.sync_modo, ventana=a.sync_ventana,
-                                     quieta=a.sync_quieta, delta_min=a.sync_delta,
-                                     frac=a.sync_frac, nivel=a.sync_nivel, t_max=a.sync_max)
         self.cola = collections.deque()
+        self.pend_vis = collections.deque()
         self.lock = threading.Lock()
         self.stats = collections.Counter()
         self.edades_img = collections.deque(maxlen=20000)
-        self.pend_vis = collections.deque()
         self.n_img_vieja = 0
         self.aviso_img = False
         self.t_ult_med = None
+        self.n_med = 0
+        # al perder el pad (9 nov 2026): 'devolver' = quieto y el control vuelve al piloto
+        # (dron real: el piloto vuela a mano y activa la secuencia con GUIDED_NOGPS)
+        self.al_perder = a.al_perder_pad or ("devolver" if self.actitud else "buscar")
+        self.modo_piloto = MODOS[a.modo_piloto]
+        self._reiniciar_estimacion()
         self.ult_id = 0
         self.ult_hcam = float("nan")
         self.vivo = True
@@ -1049,6 +1146,7 @@ class Aterrizaje:
                 continue
             visto = n
             self.stats["imagenes"] += 1
+            self.img_wh = (gris.shape[1], gris.shape[0])
             # edad de la imagen al empezar a procesarla (reloj de Gazebo o de la Pi). Si
             # crece, hay una cola en la entrega de mensajes y la vision llega tarde
             ahora = self.ent.t_sim()
@@ -1118,6 +1216,12 @@ class Aterrizaje:
     def _medicion(self, t_img, x, att, d, ejes=(0, 1, 2)):
         frd = self.R_cam @ d["punto_cv"] + self.t_cam
         rel = R_ned_frd(*att) @ frd
+        if 0 in ejes and self.img_wh is not None:
+            # para el piloto: donde esta el pad (marco del dron nivelado) y en la imagen
+            nivel = R_ned_frd(att[0], att[1], 0.0) @ frd
+            uv = np.mean(np.asarray(d["esquinas"], float).reshape(-1, 2), axis=0)
+            W, H = self.img_wh
+            self.ult_vista = (time.time(), nivel, (2 * uv[0] / W - 1, 2 * uv[1] / H - 1))
         base = x[:3].copy()
         if self.relativo:           # sin posicion X-Y del dron: plataforma relativa
             base[:2] = 0.0
@@ -1125,7 +1229,7 @@ class Aterrizaje:
         z = np.array([ned[0], ned[1], -ned[2]])          # N, E, arriba
         h = float(d["punto_cv"][2])
         k = max(1.0, self.a.px_ref / max(d["lado_px"], 1.0))   # marcador pequeno en la imagen
-        sxy = (0.003 + 0.010 * h) * k
+        sxy = (0.003 + 0.010 * h) * k * self.a.r_xy_escala
         sz = (0.005 + 0.020 * h) * k
         R = np.array([sxy**2, sxy**2, sz**2]) + 0.005**2
         for i in range(3):
@@ -1137,6 +1241,145 @@ class Aterrizaje:
             self.stats[f"id{d['id']}"] += 1
 
     # ---------------- utilidades ----------------
+    def _reiniciar_estimacion(self):
+        """Filtro, sincronia y cola de mediciones nuevos (al empezar cada intento)."""
+        a = self.a
+        w, q_z, q_xy = self._kf_args
+        with self.lock:
+            self.kf = PlatformKF(w, q_z, q_xy, a.estimador, modelo_xy=self.est_xy,
+                                 entrada=self._a_dron if self.est_xy == "rel" else None)
+            self.cresta = SincroContacto(modo=a.sync_modo, ventana=a.sync_ventana,
+                                         quieta=a.sync_quieta, delta_min=a.sync_delta,
+                                         frac=a.sync_frac, nivel=a.sync_nivel, t_max=a.sync_max)
+            self.cola.clear()
+            self.pend_vis.clear()
+            self.t_ult_med = None
+            self.t_ult_xy = None
+            self.n_med = 0
+            self.n_limite_campo = 0
+
+    def _quieto(self):
+        """Un comando de 'quedarse quieto': nivelado y sin subir ni bajar (actitud) o
+        mantener la posicion (salidas con posicion)."""
+        est = self.veh.estado(self.ent.t_sim())
+        if est is None:
+            return
+        pos, _, att = est
+        if self.actitud:
+            self.veh.enviar_actitud(0.0, 0.0, float(att[2]), 0.5)
+        else:
+            self.veh.mantener_posicion(pos, float(att[2]))
+
+    def _texto_pad(self):
+        """Donde ve el pad la camara, para el piloto (o para centrar con MAVProxy en SITL)."""
+        uv = self.ult_vista
+        if uv is None or time.time() - uv[0] > 0.5:
+            return "pad: no se ve"
+        _, nivel, (fu, fv) = uv
+        borde = max(abs(fu), abs(fv))
+        estado = "CENTRADO, listo para activar" if borde <= self.a.zona_activacion else \
+            "CERCA DEL BORDE de la imagen: centra el dron antes de activar"
+        return (f"pad a {nivel[0]:+.2f} m adelante, {nivel[1]:+.2f} m a la derecha, "
+                f"{nivel[2]:.2f} m abajo; en la imagen al {borde * 100:.0f} % del centro al borde "
+                f"-> {estado}  (SITL: position {nivel[0]:.2f} {nivel[1]:.2f} 0)")
+
+    def _registrar_sin_lazo(self, res, motivo):
+        """Fila en resumen.csv para intentos que no llegaron al lazo (sin_pad, cancelado)."""
+        a = self.a
+        fila = dict(fecha=time.strftime("%Y-%m-%d %H:%M:%S"), resultado=res,
+                    estimador=a.estimador, sync=int(a.sync), etiqueta=a.etiqueta,
+                    estimador_xy=self.est_xy, freq=a.freq, salida=a.salida,
+                    modo=f"activacion: {motivo}")
+        try:
+            os.makedirs(a.logdir, exist_ok=True)
+            agregar_resumen(os.path.join(a.logdir, "resumen.csv"), fila)
+        except OSError as e:
+            print(f"No pude escribir resumen.csv: {e}")
+        return fila
+
+    def _devolver(self, motivo):
+        """Quieto ~0.3 s y luego el modo del piloto (--modo-piloto). El piloto recupera el
+        control; para otro intento, vuelve a poner el modo autonomo con el radio."""
+        if self.a.solo_observar:
+            return
+        nombre = NOMBRE_MODO.get(self.modo_piloto, str(self.modo_piloto))
+        print(f"{motivo}: me quedo quieto y devuelvo el control al piloto en {nombre}.")
+        for _ in range(6):
+            self._quieto()
+            time.sleep(0.05)
+        for intento in range(3):
+            self.veh.cambiar_modo(self.modo_piloto)
+            t_lim = time.time() + 1.0
+            while time.time() < t_lim:
+                if self.veh.modo == self.modo_piloto:
+                    print(f">>> CONTROL DEVUELTO AL PILOTO ({nombre}). Para reintentar: "
+                          f"{NOMBRE_MODO[self.modo_esperado]} con el radio.")
+                    return
+                self._quieto()
+                time.sleep(0.05)
+        print(f"!!! El autopiloto no acepto {nombre}: sigo nivelado y manteniendo altura. "
+              "PILOTO: cambia de modo con el radio.")
+        for _ in range(40):
+            if self.veh.modo != self.modo_esperado:
+                return
+            self._quieto()
+            time.sleep(0.05)
+
+    def _pixel_pad(self, rel_ned, att):
+        """Pixel (u, v) donde se veria el centro del pad con la actitud att, o None si queda
+        detras de la camara. rel_ned: pad - base_link en NED [m]."""
+        frd = R_ned_frd(*att).T @ rel_ned
+        pc = self.R_cam.T @ (frd - self.t_cam)
+        if pc[2] <= 0.05:
+            return None
+        uv, _ = cv2.projectPoints(pc.reshape(1, 1, 3), np.zeros(3), np.zeros(3),
+                                  self.K_cam, self.dist_cam)
+        return uv.reshape(2), float(pc[2])
+
+    def _limitar_por_campo(self, roll_c, pitch_c, att, rel_ned):
+        """Limite de inclinacion por el campo de vision (10 nov 2026). Con la camara hacia
+        abajo, inclinarse hacia el pad para acercarse hace que la camara mire hacia atras y
+        el pad se salga por el borde (Gazebo 10 nov: pad a 57 cm a 2.2 m de altura, 3 grados
+        de cabeceo y se perdio). Si el pad se saldria con el comando, se reduce la inclinacion
+        (misma direccion) hasta que quede dentro con margen. Si ni nivelado queda dentro, no
+        se toca el comando."""
+        if self.img_wh is None:
+            return roll_c, pitch_c
+        W, H = self.img_wh
+        lado = self.a.lado_grande
+
+        def dentro(r, p):
+            res = self._pixel_pad(rel_ned, (r, p, float(att[2])))
+            if res is None:
+                return False
+            (u, v), z = res
+            m = 0.75 * lado * self.K_cam[0, 0] / z + self.a.margen_campo_px   # medio diagonal + margen
+            return m <= u <= W - 1 - m and m <= v <= H - 1 - m
+
+        if dentro(roll_c, pitch_c) or not dentro(0.0, 0.0):
+            return roll_c, pitch_c
+        lo, hi = 0.0, 1.0
+        for _ in range(8):
+            mid = 0.5 * (lo + hi)
+            if dentro(mid * roll_c, mid * pitch_c):
+                lo = mid
+            else:
+                hi = mid
+        self.n_limite_campo += 1
+        return lo * roll_c, lo * pitch_c
+
+    def _a_dron(self, t):
+        """Aceleracion horizontal del dron [a_N, a_E] en el instante t (reloj de simulacion)
+        a partir de su actitud: con la altura mantenida, el empuje vale g / (cos roll cos
+        pitch) y su parte horizontal es -g R[:2, 2] / R[2, 2]. Es la entrada del estimador
+        'rel'. Sin ATTITUDE devuelve None."""
+        tb = self.veh.sync.a_boot(t)
+        att = None if tb is None else self.veh.att.en(tb)
+        if att is None:
+            return None
+        R = R_ned_frd(*att)
+        return -G * R[:2, 2] / max(R[2, 2], 0.5)
+
     def _consumir_mediciones(self, t):
         with self.lock:
             meds = list(self.cola)
@@ -1144,7 +1387,20 @@ class Aterrizaje:
         n = 0
         for t_img, z, R, idm, h in meds:
             self.kf.predict_to(t)
-            self.kf.update(z, R, max(t - t_img, 0.0))
+            lag = max(t - t_img, 0.0)
+            con_xy = R[0] < SIN_EJE
+            # pad recuperado tras mas de --t-nivelar + --t-seguir-sin-pad sin verlo (9 nov):
+            # X-Y se reinicia con la medicion (la velocidad se puso en 0 mientras no se veia;
+            # el dron y la plataforma siguieron moviendose)
+            if con_xy and self.t_ult_xy is not None and self.kf.init and \
+                    t_img - self.t_ult_xy > self.a.t_nivelar + self.a.t_seguir_sin_pad:
+                self.kf.reiniciar_xy(z, R)
+                R = R.copy()
+                R[0] = R[1] = SIN_EJE
+                self.stats["reinicios_xy"] += 1
+            self.kf.update(z, R, lag)
+            if con_xy:
+                self.t_ult_xy = t_img if self.t_ult_xy is None else max(self.t_ult_xy, t_img)
             if R[2] >= SIN_EJE:              # parcial (solo X-Y): la completa llega despues
                 continue
             self.z_meds.append((t_img, float(z[2])))
@@ -1240,22 +1496,52 @@ class Aterrizaje:
         if self.actitud:
             self._parametros_actitud()
         self.hilo_vis.start()
-        self.n_med = 0
+        nombre = NOMBRE_MODO[self.modo_esperado]
+        if self.al_perder == "devolver" and not a.solo_observar:
+            print(f"Al perder el pad (o no verlo al empezar): quieto y control al piloto en "
+                  f"{a.modo_piloto}. Ciclo: el piloto vuela, pone {nombre} con el pad centrado "
+                  f"para aterrizar; si se pierde el pad, el control vuelve a {a.modo_piloto}.")
+        try:
+            while True:
+                res = self._intento()
+                if a.un_intento or a.solo_observar or res is None:
+                    return res
+                if res.get("resultado") not in ("devuelto", "cancelado", "sin_pad"):
+                    return res
+                print(f"\n---- Intento terminado ({res['resultado']}). Esperando el siguiente: "
+                      f"el piloto vuelve a poner {nombre} (Ctrl+C para salir) ----\n")
+                # el piloto tiene el control: espera a que salga del modo autonomo
+                while veh.armado and veh.modo == self.modo_esperado:
+                    time.sleep(0.05)
+        except KeyboardInterrupt:
+            print("\nInterrumpido por el usuario.")
+            self._mantener()
+            return None
+        finally:
+            self.vivo = False
+
+    def _intento(self):
+        """Espera el modo autonomo (lo pone el piloto con el pad centrado), busca el pad y
+        aterriza. Si no lo ve en --t-buscar s o lo pierde, devuelve el control (9-10 nov)."""
+        a, veh, ent = self.a, self.veh, self.ent
         if not a.solo_observar:
             nombre = NOMBRE_MODO[self.modo_esperado]
             ayuda = ("  En MAVProxy: mode guided / arm throttle / takeoff 2 / position 1.5 0 0"
                      if not self.actitud else
-                     "  El script no arma ni cambia de modo: el piloto pone GUIDED_NOGPS desde el "
-                     "radio\n  (en SITL: mode guided / arm throttle / takeoff 2 / position 1.5 0 0 "
-                     "/ mode GUIDED_NOGPS)")
+                     "  El script no arma ni cambia de modo: el piloto vuela el dron hasta tener "
+                     "el pad en la imagen\n  y pone GUIDED_NOGPS con el radio (en SITL: "
+                     "mode guided / arm throttle / takeoff 2 / position 1.5 0 0 / rc 3 1500 / "
+                     "mode GUIDED_NOGPS)")
             # mientras se espera (el piloto vuela en STABILIZE / ALT_HOLD) ya se revisa la
             # altura del EKF: con el Pixhawk montado rigido (10 nov) la vz se fue en ~1 s tras
             # despegar, y al pasar a GUIDED_NOGPS o ALT_HOLD el propio Pixhawk subio el dron
             t_aviso = -1e9
-            t_msg = time.time()
+            t_msg = 0.0
             while not (veh.armado and veh.modo == self.modo_esperado):
-                if time.time() - t_msg > 5.0:
-                    print(f"Esperando dron ARMADO y en {nombre} sobre la plataforma.\n{ayuda}")
+                if time.time() - t_msg > 2.0:
+                    print(f"Esperando dron ARMADO y en {nombre}. {self._texto_pad()}")
+                    if t_msg == 0.0:
+                        print(ayuda)
                     t_msg = time.time()
                 if veh.armado and self.monitor is not None and ent.t_sim() is not None:
                     fallas, _, _, _, _ = self._revisar_altura(ent.t_sim(), previo=True)
@@ -1264,14 +1550,28 @@ class Aterrizaje:
                               f"{nombre} ni a ALT_HOLD; aterrizar en STABILIZE y revisar la vibracion.")
                         t_aviso = time.time()
                 time.sleep(0.05)
+            print(f"Secuencia activada. {self._texto_pad()}")
+        self._reiniciar_estimacion()
         print("Buscando el pad ...")
-        t_ini_busqueda = ent.t_sim()
+        t_ini = t_ini_busqueda = ent.t_sim()
+        t_env = 0.0
         while True:
             t = ent.t_sim()
             self._consumir_mediciones(t)
             if self.n_med >= 15:
                 break
-            if t - t_ini_busqueda > 30 and self.n_med == 0:
+            if not a.solo_observar and veh.modo != self.modo_esperado:
+                print("El piloto cambio de modo mientras buscaba el pad.")
+                return self._registrar_sin_lazo("cancelado", "el piloto cambio de modo")
+            if self.al_perder == "devolver" and not a.solo_observar:
+                if time.time() - t_env > 0.05:
+                    self._quieto()
+                    t_env = time.time()
+                if t - t_ini > a.t_buscar:
+                    self._devolver(f"Sin pad en la imagen {a.t_buscar:.1f} s despues de "
+                                   f"activar la secuencia")
+                    return self._registrar_sin_lazo("sin_pad", f"sin pad en {a.t_buscar:.1f} s")
+            elif t - t_ini_busqueda > 30 and self.n_med == 0:
                 print("  Sin detecciones en 30 s simulados: el pad no esta en la imagen? "
                       "(ver_camara.py lo muestra)")
                 t_ini_busqueda = t
@@ -1286,29 +1586,30 @@ class Aterrizaje:
             # 1 s revisando antes de tomar el control: con la altura del EKF mal no se vuela
             t_fin = ent.t_sim() + 1.0
             fallas = []
+            dif = vib_z = math.nan
+            t_env = 0.0
             while ent.t_sim() < t_fin:
                 self._consumir_mediciones(ent.t_sim())
                 fallas, _, dif, vib_z, _ = self._revisar_altura(ent.t_sim(), previo=True)
                 if fallas:
                     break
+                if self.al_perder == "devolver" and not a.solo_observar and \
+                        time.time() - t_env > 0.05:
+                    self._quieto()
+                    t_env = time.time()
                 time.sleep(0.02)
             print(f"Altura del EKF: diferencia con el barometro {dif:+.2f} m/s, vibracion Z "
                   f"{vib_z:.0f} m/s^2")
             if fallas:
                 txt = "; ".join(fallas)
                 if not a.solo_observar:
+                    if self.al_perder == "devolver":
+                        self._devolver(f"Altura del EKF no creible ({txt})")
                     raise SystemExit(f"NO TOMO EL CONTROL: altura del EKF no creible ({txt}). "
                                      "PILOTO: STABILIZE y aterrizar (ALT_HOLD tambien usa el EKF). "
                                      "Revisar el montaje del Pixhawk (vibracion).")
                 print(f"AVISO: altura del EKF no creible ({txt})")
-        try:
-            return self._lazo()
-        except KeyboardInterrupt:
-            print("\nInterrumpido por el usuario.")
-            self._mantener()
-            return None
-        finally:
-            self.vivo = False
+        return self._lazo()
 
     def _parametros_actitud(self):
         """Lee del autopiloto lo que necesita la salida 'actitud' y para si algo no cuadra."""
@@ -1387,6 +1688,10 @@ class Aterrizaje:
         n_aborts = 0
         perdido_avisado = False
         sum_eh2, n_eh = 0.0, 0
+        sum_exy2, sum_exy2_gt, n_exy, n_exy_gt = 0.0, 0.0, 0, 0
+        n_xy_rechazos = 0
+        t_maniobra = -1e9          # ultima vez que la plataforma acelero en X-Y
+        t_xy_malo = None           # desde cuando no se cumplen las condiciones X-Y a h_commit
         t_espera_sync = math.nan
         motivo_sync = ""
         n_sync_rechazos = 0
@@ -1403,6 +1708,7 @@ class Aterrizaje:
         mon_dif = mon_vib = mon_vplat = math.nan
         n_descentrado = 0
         int_xy = np.zeros(2)       # termino integral X-Y [m/s^2] (trim del dron, corriente de aire)
+        trim_ap = np.zeros(2)      # trim del estimador rel (ultimo a_p con el pad a la vista)
 
         os.makedirs(a.logdir, exist_ok=True)
         nombre = time.strftime("aterrizaje_%Y%m%d_%H%M%S.csv")
@@ -1415,15 +1721,20 @@ class Aterrizaje:
                       "gt_plat_U", "gt_plat_vU", "gt_dron_x", "gt_dron_y", "gt_dron_z", "gt_h",
                       "vcN", "vcE", "vcU", "edad_tel", "t_pc",
                       "seg", "roll_c", "pitch_c", "thrust", "mon_dif", "vib_z", "v_plat_cam",
-                      "int_x", "int_y"])
+                      "int_x", "int_y",
+                      "plat_vN", "plat_vE", "plat_aN", "plat_aE", "adN", "adE",
+                      "gt_plat_x", "gt_plat_y", "gt_exy"])
         modo = "SOLO OBSERVAR (no se envian comandos)" if a.solo_observar else \
             f"PD{'+FF' if not a.sin_ff else ''}{(' +sync ' + a.sync_modo) if a.sync else ''} salida={a.salida}"
         if a.estimador == "ca":
             txt_est = "estimador ca (aceleracion constante, frecuencia desconocida)"
         else:
             txt_est = f"estimador armonico, f = {a.freq} Hz"
-        if self.relativo:
-            txt_est += ", X-Y relativo al pad"
+        txt_est += {"rel": ", X-Y relativo al pad con la aceleracion del dron como entrada",
+                    "ca": ", X-Y absoluto con aceleracion constante",
+                    "cv": ", X-Y con velocidad constante"}[self.est_xy]
+        if self.relativo and self.est_xy != "rel":
+            txt_est += " (relativo al pad)"
         if not a.sin_limite:
             txt_est += ", limite de acercamiento activo"
         print(f"Control: {modo}. {txt_est}, 50 Hz de lazo. Log: {ruta_log}")
@@ -1475,6 +1786,15 @@ class Aterrizaje:
                     t_aviso_mon = t
 
                 # ---------- maquina de estados (landing_sim.py) ----------
+                # pad perdido con --al-perder-pad devolver (9 nov): quieto y control al piloto;
+                # por debajo de --h-devolver-min primero sube (max 3 s)
+                if self.al_perder == "devolver" and fase != "compromiso" and \
+                        sin_med > a.t_devolver and \
+                        (h_est >= a.h_devolver_min - 0.02 or sin_med > a.t_devolver + 3.0):
+                    print(f"[{t - t0:6.2f} s] Pad perdido {sin_med:.2f} s en {fase} "
+                          f"(h_est {h_est:.2f} m).")
+                    res = "devuelto"
+                    break
                 if fase == "alinear":
                     if h_ref < a.h_hover:
                         h_dot = a.v_climb
@@ -1506,8 +1826,12 @@ class Aterrizaje:
                     # con --k-radio, lejos de la plataforma se tolera mas error antes de abortar:
                     # el pad sigue en la imagen hasta ~0.35 x altura de la camara
                     tol_ab = max(a.abort_tol, a.k_radio * h_est * 1.2) if a.k_radio > 0 else a.abort_tol
+                    # tolerancia lateral segun la altura (8 nov 2026): arriba la camara ve mas
+                    # y un error transitorio en un vertice del zigzag no pone en riesgo nada
+                    tol_ab = max(tol_ab, min(a.abort_tol_max, a.abort_tol + a.abort_tol_pend *
+                                             max(h_est - a.abort_tol_h0, 0.0)))
                     if e_xy > tol_ab:
-                        motivo = f"e_xy {e_xy * 100:.1f} cm"
+                        motivo = f"e_xy {e_xy * 100:.1f} cm > {tol_ab * 100:.0f} cm"
                     elif abs(h_est - h_ref) > a.abort_h:
                         motivo = f"error de altura {(h_est - h_ref) * 100:+.0f} cm"
                     elif sin_med > a.t_perdido:
@@ -1524,11 +1848,13 @@ class Aterrizaje:
                         h_ref = a.h_commit
                         h_dot = 0.0
                         listo, motivo_sync = True, ""
+                        if wait_since is None:
+                            wait_since = t
+                            t_xy_malo = None
+                            if a.sync:
+                                self.cresta.empezar(t, pp[2])
                         if a.sync:
                             # sincroniza con la oscilacion sin usar la frecuencia (SincroContacto)
-                            if wait_since is None:
-                                wait_since = t
-                                self.cresta.empezar(t, pp[2])
                             listo, motivo_sync = self.cresta.listo(t, pp[2], vp[2])
                             # opcional (--sync-tol-h): no empezar el compromiso si el error de altura
                             # es grande; se espera la siguiente ventana, salvo tras 1.5 x --sync-max.
@@ -1544,6 +1870,34 @@ class Aterrizaje:
                         if listo and not centrado:
                             listo = False          # descentrado: se espera la siguiente ventana
                             n_descentrado += 1
+                        # X-Y (8 nov 2026): el compromiso no aborta y sus ultimos cm son a ciegas
+                        # (la camara pierde el pad cerca del contacto), asi que solo empieza con el
+                        # dron centrado y sin deslizar respecto al pad (y, con --commit-t-estable,
+                        # con la plataforma sin maniobrar). Si no se cumple en --t-espera-xy s,
+                        # aborta y vuelve a alinear (arriba la camara ve mas)
+                        v_rel_xy = math.hypot(vp[0] - v[0], vp[1] - v[1])
+                        estable = t - t_maniobra >= a.commit_t_estable
+                        xy_ok = e_xy <= a.commit_tol_xy and v_rel_xy <= a.commit_tol_vxy and estable
+                        if xy_ok:
+                            t_xy_malo = None
+                        elif t_xy_malo is None:
+                            t_xy_malo = t
+                        if t_xy_malo is not None and t - t_xy_malo > a.t_espera_xy:
+                            fase = "alinear"
+                            n_aborts += 1
+                            aligned_since = None
+                            wait_since = None
+                            t_xy_malo = None
+                            listo = False
+                            print(f"[{t - t0:6.2f} s] ABORTO (sin ventana X-Y en {a.t_espera_xy:.1f} s: "
+                                  f"e_xy {e_xy * 100:.1f} cm, v_rel_xy {v_rel_xy:.2f} m/s) -> alinear")
+                        elif listo and not xy_ok:
+                            listo = False
+                            n_xy_rechazos += 1
+                            if n_xy_rechazos == 1 or n_xy_rechazos % 50 == 0:
+                                print(f"[{t - t0:6.2f} s] listo para el compromiso pero e_xy "
+                                      f"{e_xy * 100:.1f} cm, v_rel_xy {v_rel_xy:.2f} m/s, "
+                                      f"plataforma {'estable' if estable else 'maniobrando'}: espero")
                         if listo:
                             fase = "compromiso"
                             if wait_since is not None:
@@ -1597,7 +1951,9 @@ class Aterrizaje:
                     v_ref = vpL * np.array([1.0, 1.0, self.k_ff_vel]) + np.array([0.0, 0.0, h_dot])
                     # con 'ca' la aceleracion estimada es casi solo ruido (ver README, 7):
                     # por defecto el FF de aceleracion vale 0 y queda el de velocidad
-                    a_ff = apL * np.array([1.0, 1.0, self.k_ff_acc])
+                    # X-Y: aceleracion de la plataforma (con 'rel' incluye las perturbaciones:
+                    # arrastre, viento, sesgo de nivel; funciona como accion integral)
+                    a_ff = apL * np.array([self.k_ff_acc_xy, self.k_ff_acc_xy, self.k_ff_acc])
                 else:
                     v_ref = np.array([0.0, 0.0, h_dot])
                     a_ff = np.zeros(3)
@@ -1639,19 +1995,39 @@ class Aterrizaje:
                         seg = 1
                         n_seg += 1
 
-                # sin pad > --t-nivelar (fuera del compromiso): no seguir la prediccion X-Y
-                # (velocidad estimada a 0, mantener la posicion) y no acercarse a la
-                # plataforma; si se esta por debajo de --h-hover, subir 0.2 m/s para
-                # recuperar el pad en la imagen (el campo de la OV9281 es de 59 x 39 grados)
-                sin_pad = sin_med > a.t_nivelar and fase != "compromiso"
+                # sin pad > --t-nivelar (fuera del compromiso): no acercarse a la plataforma y,
+                # por debajo de --h-hover (o de --h-devolver-min con devolver), subir para
+                # recuperar el pad en la imagen o devolver el control a una altura segura.
+                #  - con --al-perder-pad buscar, hasta --t-seguir-sin-pad s mas (8 nov 2026,
+                #    plataforma que se traslada): sigue la prediccion X-Y con la velocidad
+                #    acotada a --v-max-plat (si se nivela, la plataforma se aleja);
+                #  - despues (o con devolver): no seguir la prediccion X-Y (velocidad estimada a
+                #    0, mantener la posicion o nivelarse con el trim aprendido), como el 3 nov.
+                sin_pad_total = sin_med > a.t_nivelar and fase != "compromiso"
+                devolver = self.al_perder == "devolver"
+                siguiendo = sin_pad_total and not devolver and \
+                    sin_med <= a.t_nivelar + a.t_seguir_sin_pad
+                sin_pad = sin_pad_total and not siguiendo
+                if not sin_pad_total and self.est_xy == "rel":
+                    # trim aprendido por el estimador rel (aceleracion de la plataforma +
+                    # perturbaciones); frenar_xy() lo borra al perder el pad
+                    trim_ap = apL[:2] * self.k_ff_acc_xy
                 vz_esp = 0.0
-                if sin_pad:
-                    self.kf.frenar_xy()
+                if sin_pad_total:
+                    # solo se aleja si la plataforma (estimada) se le viene encima
                     vz_esp = 0.0 if a.sin_limite else \
                         max(0.0, vp[2] - max((h_est - a.seg_h_min) / a.seg_t, -a.seg_v_alejar))
-                    if h_est < a.h_hover:
-                        vz_esp = max(vz_esp, 0.2)
+                    # cerca de la plataforma sube a una altura segura antes de devolver el
+                    # control (con la plataforma oscilando, ALT_HOLD a 20 cm no es seguro)
+                    if h_est < (a.h_devolver_min if devolver else a.h_hover):
+                        vz_esp = max(vz_esp, a.v_subir_sin_pad)
                     vz_esp = min(vz_esp, a.v_max_z)
+                if siguiendo:
+                    self.kf.limitar_v_xy(a.v_max_plat)
+                    if not self.actitud:
+                        v_cmd[2] = vz_esp
+                if sin_pad:
+                    self.kf.frenar_xy()
                     if not self.actitud:
                         v_cmd[0] = v_cmd[1] = 0.0
                         a_ff[:] = 0.0
@@ -1666,20 +2042,26 @@ class Aterrizaje:
                     # la prediccion seria volar a ciegas -> altura constante y "nivelado" con el
                     # trim aprendido por la integral (con 0 grados exactos el F450 deriva: su
                     # sesgo medido, ~0.06 m/s^2 por eje, lo aleja 1 m en ~5 s)
-                    a_xy = int_xy if sin_pad else a_cmd[:2]
+                    a_xy = (int_xy + trim_ap) if sin_pad else a_cmd[:2]
                     a_ad = cy * a_xy[0] + sy * a_xy[1]
                     a_de = -sy * a_xy[0] + cy * a_xy[1]
                     lim = math.radians(a.ang_max)
                     pitch_c = min(max(-math.atan(a_ad / G), -lim), lim)
                     roll_c = min(max(math.atan(a_de * math.cos(pitch_c) / G), -lim), lim)
+                    # que el pad no se salga de la imagen por la propia inclinacion (10 nov; fuera
+                    # del compromiso y con el ID 1 de cuerpo entero en la imagen)
+                    if a.limite_campo and fase in ("alinear", "descenso") and h_est > 0.35 \
+                            and sin_med < a.t_nivelar:
+                        rel_ned = np.array([pp[0] - p[0], pp[1] - p[1], p[2] + self.alt_patas - pp[2]])
+                        roll_c, pitch_c = self._limitar_por_campo(roll_c, pitch_c, att, rel_ned)
                     cmd_act = (roll_c, pitch_c, self._empuje(v_cmd[2]))
-                    if sin_pad:                 # respetando el limite de acercamiento
+                    if sin_pad or siguiendo:    # respetando el limite de acercamiento
                         cmd_act = (roll_c, pitch_c, self._empuje(vz_esp))
 
                 if not a.solo_observar:
                     if not veh.armado or veh.modo != self.modo_esperado:
                         print(f"[{t - t0:6.2f} s] El dron salio de {NOMBRE_MODO[self.modo_esperado]} "
-                              "o se desarmo: termino (el piloto tiene el control).")
+                              "o se desarmo: intento cancelado (el piloto tiene el control).")
                         res = "cancelado"
                         break
                     if self.actitud:
@@ -1697,11 +2079,26 @@ class Aterrizaje:
                 if fase in ("descenso", "compromiso") and h_ref > 0.0:
                     sum_eh2 += (h_est - h_ref) ** 2
                     n_eh += 1
+                if math.hypot(ap[0], ap[1]) > a.commit_tol_axy:
+                    t_maniobra = t
 
+                # verdad (Gazebo o mundo sintetico): SOLO para el log y las metricas
                 gt = ent.verdad()
                 gtd = gt["dron"] if gt and gt["dron"] is not None else [math.nan] * 3
                 gtz = (a.z_plat + gt["plat_z"]) if gt else math.nan
                 gtv = gt["plat_vz"] if gt else math.nan
+                gt_px = a.plat_xy[0] + gt.get("plat_x", 0.0) if gt else math.nan
+                gt_py = a.plat_xy[1] + gt.get("plat_y", 0.0) if gt else math.nan
+                gt_exy = math.hypot(gtd[0] - gt_px, gtd[1] - gt_py)
+                if fase in ("descenso", "compromiso"):
+                    sum_exy2 += e_xy * e_xy
+                    n_exy += 1
+                    if math.isfinite(gt_exy):
+                        sum_exy2_gt += gt_exy * gt_exy
+                        n_exy_gt += 1
+                ad = self.kf.u if self.est_xy == "rel" else self._a_dron(t)
+                if ad is None:
+                    ad = [math.nan, math.nan]
                 log.writerow([f"{t:.4f}", fase, self.ult_id, f"{self.ult_hcam:.3f}",
                               *[f"{x:.4f}" for x in p], *[f"{x:.4f}" for x in v],
                               *[f"{x:.4f}" for x in pp], f"{vp[2]:.4f}", f"{ap[2]:.4f}",
@@ -1713,14 +2110,15 @@ class Aterrizaje:
                               f"{time.time():.3f}", seg, f"{math.degrees(cmd_act[0]):.2f}",
                               f"{math.degrees(cmd_act[1]):.2f}", f"{cmd_act[2]:.3f}",
                               f"{mon_dif:.3f}", f"{mon_vib:.1f}", f"{mon_vplat:.3f}",
-                              f"{int_xy[0]:.4f}", f"{int_xy[1]:.4f}"])
+                              f"{int_xy[0]:.4f}", f"{int_xy[1]:.4f}",
+                              f"{vp[0]:.4f}", f"{vp[1]:.4f}", f"{ap[0]:.4f}", f"{ap[1]:.4f}",
+                              f"{ad[0]:.4f}", f"{ad[1]:.4f}", f"{gt_px:.4f}", f"{gt_py:.4f}",
+                              f"{gt_exy:.4f}"])
                 # contacto real (verdad de Gazebo) para las metricas
                 if verdad_td is None and gt and gt["dron"] is not None:
                     pies = gt["dron"][2] - self.alt_patas
                     if pies - gtz <= 0.015:
-                        verdad_td = dict(t=t, e_xy=math.hypot(gt["dron"][0] - a.plat_xy[0],
-                                                              gt["dron"][1] - a.plat_xy[1]),
-                                         v_rel=v[2] - gtv, vz_plat=gtv)
+                        verdad_td = self._verdad_contacto(gt, t, v[2])
 
                 if sin_med > a.t_perdido and not perdido_avisado and fase != "compromiso":
                     print(f"[{t - t0:6.2f} s] (sin deteccion hace {sin_med:.2f} s)")
@@ -1754,12 +2152,14 @@ class Aterrizaje:
                     if verdad_td is None and gt and gt["dron"] is not None:
                         if gt["dron"][2] - self.alt_patas - (a.z_plat + gt["plat_z"]) <= 0.015:
                             _, vel, _ = veh.estado(ent.t_sim())
-                            verdad_td = dict(t=ent.t_sim(), e_xy=math.hypot(
-                                gt["dron"][0] - a.plat_xy[0], gt["dron"][1] - a.plat_xy[1]),
-                                v_rel=-vel[2] - gt["plat_vz"], vz_plat=gt["plat_vz"])
+                            verdad_td = self._verdad_contacto(gt, ent.t_sim(), -vel[2])
                     time.sleep(0.002)
             flog.close()
-        if res in ("pad_perdido", "tiempo", "altura_inconsistente"):
+        if res == "devuelto" or (res in ("tiempo", "altura_inconsistente") and
+                                 self.al_perder == "devolver"):
+            self._devolver({"devuelto": "Pad perdido", "tiempo": "Tiempo agotado"}.get(
+                res, "Altura del EKF no creible"))
+        elif res in ("pad_perdido", "tiempo", "altura_inconsistente"):
             self._mantener()
 
         t_end = ent.t_sim()
@@ -1772,6 +2172,9 @@ class Aterrizaje:
         print(f"Abortos:              {n_aborts}")
         if not a.sin_limite:
             print(f"Limite de acercamiento activo: {n_seg} ciclos ({n_seg / a.rate:.1f} s)")
+        if self.actitud:
+            print(f"Limite de inclinacion por campo de vision: {self.n_limite_campo} ciclos "
+                  f"({self.n_limite_campo / a.rate:.1f} s)")
         print(f"Detecciones del pad:  {tasa:5.1f} Hz (s simulado)  ID1 {self.stats['id1']}, "
               f"ID2 {self.stats['id2']}, imagenes {self.stats['imagenes']}")
         if self.stats["descartadas"]:
@@ -1786,10 +2189,18 @@ class Aterrizaje:
                   + ("   <-- ATRASO: resultado no confiable (README 11.2)"
                      if np.percentile(ed, 95) > 0.15 else ""))
         print(f"RMS error de altura en el descenso: {rms * 100:5.1f} cm")
+        rms_xy = math.sqrt(sum_exy2 / n_exy) if n_exy else math.nan
+        rms_xy_gt = math.sqrt(sum_exy2_gt / n_exy_gt) if n_exy_gt else math.nan
+        print(f"RMS e_xy en descenso y compromiso: {rms_xy * 100:5.1f} cm estimado"
+              + (f", {rms_xy_gt * 100:5.1f} cm real" if math.isfinite(rms_xy_gt) else "")
+              + f"   (estimador X-Y {self.est_xy}, reinicios {self.stats['reinicios_xy']}, "
+              f"esperas por X-Y {n_xy_rechazos / a.rate:.1f} s)")
         if a.sync and math.isfinite(t_espera_sync):
             print(f"Espera de sincronia:  {t_espera_sync:5.1f} s ({motivo_sync})")
         fila = dict(fecha=time.strftime("%Y-%m-%d %H:%M:%S"), resultado=res, modo=modo,
                     estimador=a.estimador, sync=int(a.sync), etiqueta=a.etiqueta,
+                    estimador_xy=self.est_xy, rms_xy=round(rms_xy, 4),
+                    rms_xy_real=("" if not math.isfinite(rms_xy_gt) else round(rms_xy_gt, 4)),
                     freq=(a.freq if a.estimador == "armonico" else ""),
                     t_aterrizaje=round(dur, 2), abortos=n_aborts,
                     tasa_det=round(tasa, 1), rms_h=round(rms, 4),
@@ -1806,8 +2217,13 @@ class Aterrizaje:
                   f" <= 5 cm], v_rel {verdad_td['v_rel']:+.2f} m/s "
                   f"[{'OK' if abs(verdad_td['v_rel']) <= 0.6 else 'NO'} <= 0.6], "
                   f"vz plataforma {verdad_td['vz_plat']:+.2f} m/s")
+            vxy = verdad_td.get("v_rel_xy", math.nan)
+            print(f"                      v_rel lateral {vxy:.2f} m/s, plataforma a "
+                  f"{verdad_td.get('v_plat_xy', math.nan):.2f} m/s en X-Y")
             fila.update(e_xy_real=round(verdad_td["e_xy"], 4), v_rel_real=round(verdad_td["v_rel"], 3),
-                        vz_plat_real=round(verdad_td["vz_plat"], 3))
+                        vz_plat_real=round(verdad_td["vz_plat"], 3),
+                        v_rel_xy_real=("" if not math.isfinite(vxy) else round(vxy, 3)),
+                        v_plat_xy_real=round(verdad_td.get("v_plat_xy", math.nan), 3))
         elif res == "aterrizo":
             print("Verdad (Gazebo):      no disponible (sin /dynamic_pose/info o /plataforma/joint_state)")
         print(f"Log: {ruta_log}")
@@ -1816,6 +2232,19 @@ class Aterrizaje:
         if contacto_piloto:
             self._sostener_contacto(yaw0)
         return fila
+
+    def _verdad_contacto(self, gt, t, vz_dron):
+        """Metricas del contacto real (Gazebo / mundo sintetico). La plataforma esta en
+        --plat-xy + (mov_x, mov_y); la velocidad lateral relativa sale de la pose del dron."""
+        a = self.a
+        px = a.plat_xy[0] + gt.get("plat_x", 0.0)
+        py = a.plat_xy[1] + gt.get("plat_y", 0.0)
+        pvx, pvy = gt.get("plat_vx", 0.0), gt.get("plat_vy", 0.0)
+        dv = gt.get("dron_v")
+        v_rel_xy = math.nan if dv is None else math.hypot(dv[0] - pvx, dv[1] - pvy)
+        return dict(t=t, e_xy=math.hypot(gt["dron"][0] - px, gt["dron"][1] - py),
+                    v_rel=vz_dron - gt["plat_vz"], vz_plat=gt["plat_vz"],
+                    v_rel_xy=v_rel_xy, v_plat_xy=math.hypot(pvx, pvy))
 
     def _sostener_contacto(self, yaw):
         """--al-tocar piloto: el script no desarma. Mantiene el dron nivelado y bajando a
@@ -1847,7 +2276,9 @@ class Aterrizaje:
 CAMPOS_RESUMEN = ["fecha", "resultado", "modo", "estimador", "sync", "etiqueta", "freq",
                   "t_aterrizaje", "abortos", "tasa_det", "rms_h", "t_espera_sync",
                   "e_xy_est", "v_rel_est", "e_xy_real", "v_rel_real", "vz_plat_real",
-                  "salida", "seg_s"]
+                  "salida", "seg_s",
+                  # 8 nov 2026: plataforma que se traslada en X-Y
+                  "estimador_xy", "rms_xy", "rms_xy_real", "v_rel_xy_real", "v_plat_xy_real"]
 
 
 def agregar_resumen(ruta, fila):
@@ -1992,8 +2423,27 @@ def argumentos(argv=None):
                         "compromiso [m] (0.20; 0.40 con actitud: a 0.20 m el pad sale de la imagen "
                         "con 9 cm de error y el F450 se mueve +-7 cm)")
     g.add_argument("--v-commit", type=float, default=0.35)
-    g.add_argument("--abort-tol", type=float, default=0.12)
+    g.add_argument("--abort-tol", type=float, default=0.12,
+                   help="e_xy que aborta el descenso por debajo de --abort-tol-h0 [m]")
+    g.add_argument("--abort-tol-pend", type=float, default=0.2,
+                   help="aumento de la tolerancia de aborto por metro de altura sobre --abort-tol-h0")
+    g.add_argument("--abort-tol-h0", type=float, default=0.30)
+    g.add_argument("--abort-tol-max", type=float, default=0.20,
+                   help="tolerancia de aborto maxima [m] (con la camara del F450 el ID 2 sigue "
+                        "visible con ~0.17 m de error a 0.5 m de altura)")
     g.add_argument("--v-climb", type=float, default=0.30)
+    g.add_argument("--commit-tol-xy", type=float, default=0.06,
+                   help="e_xy maximo para empezar el compromiso [m] (si no, espera a h_commit)")
+    g.add_argument("--commit-tol-vxy", type=float, default=0.20,
+                   help="velocidad lateral relativa maxima para empezar el compromiso [m/s]")
+    g.add_argument("--commit-tol-axy", type=float, default=0.10,
+                   help="aceleracion X-Y estimada de la plataforma que cuenta como maniobra [m/s^2]")
+    g.add_argument("--commit-t-estable", type=float, default=0.0,
+                   help="s sin maniobra de la plataforma para empezar el compromiso (0 = no exigir; "
+                        "con vibracion el ruido de la aceleracion estimada la mantiene cerrada)")
+    g.add_argument("--t-espera-xy", type=float, default=2.0,
+                   help="s esperando a h_commit a que se cumplan las condiciones X-Y del compromiso; "
+                        "despues aborta y vuelve a alinear (arriba la camara ve mas)")
     g.add_argument("--abort-h", type=float, default=0.25,
                    help="error de altura |h - h_ref| que aborta el descenso [m]")
     g.add_argument("--sync", action="store_true",
@@ -2029,12 +2479,59 @@ def argumentos(argv=None):
     g.add_argument("--q-xy", type=float, default=None,
                    help="ruido de proceso X-Y del filtro (0.02; 0.5 con actitud o --relativo: el "
                         "movimiento relativo incluye la aceleracion del dron)")
+    g.add_argument("--estimador-xy", choices=["rel", "ca", "cv"], default=None,
+                   help="modelo X-Y de la plataforma. rel: posicion relativa pad-dron con la "
+                        "aceleracion del dron (de su actitud) como entrada; es el de la salida actitud. "
+                        "ca: aceleracion constante con la posicion del dron (velacc). cv: velocidad "
+                        "constante (hasta el 8 nov). Por defecto rel con actitud/--relativo, si no ca")
+    g.add_argument("--r-xy-escala", type=float, default=1.0,
+                   help="escala de la desviacion de la medicion X-Y del pad (0.003 + 0.010 h m)")
+    g.add_argument("--q-xy-ca", type=float, default=3.0,
+                   help="densidad del jerk de los estimadores X-Y ca y rel [m^2/s^5]")
+    g.add_argument("--k-ff-acc-xy", type=float, default=1.0,
+                   help="ganancia del feedforward de aceleracion X-Y (con rel: aceleracion de la "
+                        "plataforma + perturbaciones)")
     g.add_argument("--px-ref", type=float, default=25.0,
                    help="lado en px por debajo del cual se infla el ruido de medicion")
     g = ap.add_argument_group("seguridad y fin")
     g.add_argument("--t-perdido", type=float, default=0.5,
                    help="s sin detectar que abortan el descenso (no aplica en el compromiso)")
     g.add_argument("--t-rendirse", type=float, default=8.0)
+    g.add_argument("--al-perder-pad", choices=["devolver", "buscar"], default=None,
+                   help="devolver: al perder el pad (fuera del compromiso) se queda quieto y pone "
+                        "--modo-piloto; el script espera el siguiente intento. buscar: sigue la "
+                        "prediccion, sube y espera el pad (hasta el 9 nov). Por defecto devolver "
+                        "con --salida actitud y buscar con las demas")
+    g.add_argument("--t-devolver", type=float, default=0.5,
+                   help="s sin pad (fuera del compromiso) para devolver el control")
+    g.add_argument("--sin-limite-campo", dest="limite_campo", action="store_false",
+                   help="no limitar la inclinacion para mantener el pad en la imagen (salida actitud)")
+    g.add_argument("--margen-campo-px", type=float, default=20.0,
+                   help="margen del pad al borde de la imagen para el limite de inclinacion [px]")
+    g.add_argument("--zona-activacion", type=float, default=0.6,
+                   help="fraccion del centro al borde de la imagen dentro de la cual el pad se "
+                        "reporta como centrado (solo es un aviso para el piloto)")
+    g.add_argument("--h-devolver-min", type=float, default=0.5,
+                   help="si pierde el pad mas abajo, sube nivelado hasta esta altura sobre la "
+                        "plataforma antes de devolver el control (max 3 s); si ve el pad en el "
+                        "camino, sigue solo. 0 = devolver en el acto a cualquier altura")
+    g.add_argument("--t-buscar", type=float, default=1.5,
+                   help="s para ver el pad despues de que el piloto activa la secuencia; si no, "
+                        "devuelve el control")
+    g.add_argument("--modo-piloto", choices=[m for m in MODOS if m != "GUIDED_NOGPS"],
+                   default="ALT_HOLD",
+                   help="modo al devolver el control (sin GPS: ALT_HOLD; con la palanca de "
+                        "aceleracion al centro mantiene la altura)")
+    g.add_argument("--un-intento", action="store_true",
+                   help="termina despues del primer intento aunque se devuelva el control")
+    g.add_argument("--t-seguir-sin-pad", type=float, default=1.0,
+                   help="con --al-perder-pad buscar: s que, tras --t-nivelar sin pad, el dron sigue "
+                        "la prediccion X-Y (velocidad acotada a --v-max-plat) mientras sube; despues "
+                        "se nivela. 0 = como el 3 nov")
+    g.add_argument("--v-max-plat", type=float, default=0.30,
+                   help="velocidad X-Y maxima creible de la plataforma respecto al dron [m/s]")
+    g.add_argument("--v-subir-sin-pad", type=float, default=0.3,
+                   help="velocidad de subida sin pad por debajo de --h-hover [m/s] (0.2 hasta el 8 nov)")
     g.add_argument("--t-nivelar", type=float, default=0.3,
                    help="s sin pad (fuera del compromiso) tras los que el dron deja de seguir la "
                         "prediccion X-Y: se nivela (actitud) o mantiene su posicion (velacc), no se "

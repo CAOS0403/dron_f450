@@ -322,6 +322,53 @@ La respuesta de actitud del Iris de SITL no es la del F450: este ensayo valida l
 - Control X-Y relativo al pad (sin posición del dron). Altura del dron desde LOCAL_POSITION_NED, la integral de la `vz` de GLOBAL_POSITION_INT (`vz`, la del dron real), `relative_alt` o VFR_HUD (`--fuente-z`), fija desde el arranque.
 - Tasas pedidas cada 2 s y medidas; `--tasa-min` (20 Hz en el dron) impide volar con telemetría lenta.
 - **Límite de acercamiento:** en vertical, el dron no se acerca a la plataforma más rápido que v_lim = (h − 5 cm) / 0.7 s. En el compromiso se permite al menos 0.45 m/s para poder tocar; fuera del compromiso, por debajo de 5 cm, obliga a alejarse. Aplica en todas las fases, incluidos los abortos (en Gazebo, a 0.5 Hz, el dron tocó la plataforma durante un aborto). `--sin-limite` no se permite con `--volar`.
-- Pad perdido > 0.3 s: nivelado y altura constante. Telemetría de altura > 0.3 s vieja: aborta el descenso.
+- Pad perdido 0.5 s fuera del compromiso, o no visto 1.5 s después de activar: quieto (nivelado con el trim aprendido, altura constante; por debajo de 0.5 m primero sube) y el script pone ALT_HOLD para devolver el control al piloto (desde el 9 nov; sección 8). Telemetría de altura > 0.5 s vieja: aborta el descenso.
 - `--al-tocar piloto`: no desarma.
 - Calibración, geometría de la cámara, pad (`centro_chico`, `preferir`) y altura de las patas, configurables.
+
+> **Nota de la unión (16 nov 2026):** las secciones 7 y 8 vienen de la rama X-Y del 9–10 nov. Desde el 13 nov la salida actitud usa ωn_xy 1.0 / ζ 0.9 con integral (`--ki-xy 0.3`) y espera la sincronía a 0.40 m (`--h-commit`), no a 20 cm (sección 2.6). El puerto de MAVProxy y la orientación de la cámara son los de `config_dron.json` (14551, arriba de la imagen = cola), no los de 8.2. Los valores vigentes están en el README, secciones 11.8, 12 y 14.
+
+## 7. Seguimiento X-Y de la plataforma (8–9 nov 2026)
+
+La simulación ahora mueve la plataforma en un zigzag horizontal (README, sección 12). Para el dron real lo relevante es el estimador `rel`, que se usa por defecto con `--salida actitud` (`aterrizaje_real.py` no necesita opciones nuevas):
+
+- **Qué mide el dron:** solo la posición relativa del pad (cámara) y su propia actitud (ATTITUDE a 20–50 Hz). Sin GPS no hay velocidad del dron.
+- **Qué estima:** posición y velocidad relativas pad − dron y la aceleración de la plataforma. La aceleración horizontal del dron se calcula de la actitud, a_d = −g·R[:2,2]/R[2,2], y entra al filtro como entrada conocida: el filtro "sabe" que el dron se inclinó antes de verlo en la imagen.
+- **Qué absorbe:** arrastre aerodinámico, viento y sesgo de nivel del IMU aparecen como una aceleración extra de la plataforma; el feedforward de esa aceleración los compensa (acción integral sin integrador explícito, sin saturación acumulada).
+- **Compromiso:** solo con e_xy ≤ 6 cm y deslizamiento lateral ≤ 0.20 m/s; si no se da en 2 s a 20 cm, sube y vuelve a alinear. Con la OV9281 el pad sale de la imagen cerca del contacto si e_xy > ~5 cm.
+- **Pad perdido:** sigue la predicción 1 s (velocidad acotada a 0.3 m/s) mientras sube; después se nivela como antes.
+- **Ganancias:** ωn_xy 0.8 por defecto (margen ≥ 35° hasta τ = 0.5 s). Tabla en README 12.3; con τ ≤ 0.25 s medida, `--wn-xy 1.2`.
+- **Plataforma real:** `tools/exportar_zigzag.py` da los vértices en mm y el perfil t, x, y, v, a para programar la mesa X-Y con el mismo recorrido de la simulación (tramos rectos, trapecio de velocidad, paro en cada vértice).
+
+## 8. Vuelo manual y secuencia autónoma a demanda (9 nov 2026)
+
+**Flujo:** el piloto vuela a mano. Cuando tiene el pad bajo el dron, activa la secuencia con el switch de modos (GUIDED_NOGPS). El dron sigue la plataforma y aterriza solo. Si pierde el pad, se queda quieto y el control vuelve al piloto en ALT_HOLD. Detalle en el README, sección 13.
+
+### 8.1 Configuración del radio (una vez, con el dron desarmado)
+Un switch de 3 posiciones en el canal de modos (`FLTMODE_CH`, normalmente 5). Primero mira qué `FLTMODE` activa cada posición: mueve el switch y observa el modo en MAVProxy o Mission Planner. Con la asignación más común (posiciones → FLTMODE1, FLTMODE4, FLTMODE6), en MAVProxy:
+```
+param set FLTMODE1 0      # STABILIZE (respaldo)
+param set FLTMODE4 2      # ALT_HOLD  (vuelo manual y modo al que vuelve el control)
+param set FLTMODE6 20     # GUIDED_NOGPS (orden de inicio de la secuencia autónoma)
+```
+Comprueba que las tres posiciones dan los tres modos antes de volar.
+
+### 8.2 En la Pi
+```bash
+python3 ~/dron_f450_sim/real/aterrizaje_real.py --freq 0.1 --volar --etiqueta "real zigzag 0.1"
+```
+El script queda esperando. No termina al devolver el control: espera el siguiente intento. Ctrl+C para salir.
+
+### 8.3 Reglas para el piloto
+1. Despegar y volar en ALT_HOLD. Llevar el dron a 1–1.5 m sobre la plataforma, con el pad **debajo y centrado**. Mientras espera, la terminal dice dónde ve el pad y si está `CENTRADO, listo para activar`; quien la vea le avisa al piloto. Con el pad cerca del borde de la imagen y la plataforma alejándose, el dron no lo alcanza y devuelve el control (Gazebo, 10 nov). A 1.5 m, centrado significa a menos de ~30 cm adelante/atrás y ~50 cm a los lados.
+2. **Palanca de aceleración al centro** y switch a GUIDED_NOGPS. Mantener la aceleración al centro todo el tiempo: al devolverse el control en ALT_HOLD, una palanca baja hace descender al dron.
+3. Para cancelar en cualquier momento: mover el switch a ALT_HOLD (o STABILIZE).
+4. **Si pierde el pad a menos de 0.5 m** de la plataforma, primero sube solo a 0.5 m (máximo 3 s) y luego devuelve el control, salvo que recupere el pad en el camino.
+5. **Aviso en la terminal `CONTROL DEVUELTO AL PILOTO`:** el dron está en ALT_HOLD y mantiene la altura, **pero sin GPS deriva en horizontal** (en simulación, ~20 cm en 2 s). Corregir con las palancas de inmediato.
+6. **Para reintentar:** switch a ALT_HOLD y otra vez a GUIDED_NOGPS. El script responde solo al cambio de modo; mientras el switch se quede en GUIDED_NOGPS no se reactiva.
+7. **Después del contacto:** el dron queda nivelado y empujando hacia abajo. Desarmar desde el radio.
+
+### 8.4 Orden de pruebas
+1. **Sin hélices** (armado en el banco), con el script en `--volar`: activar con el switch y tapar la cámara. A los ~3.5 s (en el piso está a menos de 0.5 m, así que primero "sube") debe salir `CONTROL DEVUELTO AL PILOTO (ALT_HOLD)` en la terminal y el modo debe cambiar en el radio/GCS. Si se activa con la cámara ya tapada, el traspaso llega a los 1.5 s (`--t-buscar`).
+2. **Con hélices, plataforma quieta:** activar a ~1 m con el pad debajo, sin dejarlo aterrizar. Cancelar con el switch y practicar la devolución tapando la cámara con la mano.
+3. **Aterrizaje con la plataforma quieta.** Luego vertical 0.1 Hz, zigzag a 0.05 m/s, zigzag a 0.10 m/s (sección 7).

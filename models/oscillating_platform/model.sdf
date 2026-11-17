@@ -2,10 +2,14 @@
 <!--
   Plataforma oscilatoria (equivalente cinemático de la mesa de tijera).
 
-  - base:  tablero de MDF fijo al suelo.
+  - base:  tablero de MDF (desde el 8 nov se mueve en X-Y con la mesa; antes fijo al suelo).
   - top:   base de hielo seco/EPS 700 x 600 x 25 mm con el pad ArUco anidado (ID 1 + ID 2) encima.
   - lift:  junta prismática vertical. En la mesa real la tijera + actuador
            producen este movimiento; aquí se impone directamente.
+  - mov_x, mov_y (8 nov 2026): juntas prismáticas horizontales (mesa X-Y bajo la
+           base). Cadena: mundo -(fija)- riel -(mov_x)- carro_x -(mov_y)- base -(lift)- top.
+           En reposo (0, 0) la plataforma queda en el origen del modelo, como antes.
+           oscilar_plataforma.py (opcion xy zigzag) publica /plataforma/cmd_x y /plataforma/cmd_y.
 
   Altura media de la superficie superior: 0.45 m sobre el suelo
   (top en z = 0.4375 m, centro del bloque de 25 mm). La posición de la junta
@@ -16,9 +20,85 @@
 <sdf version="1.9">
   <model name="oscillating_platform">
 
-    <!-- Base fija -->
+    <!-- Riel fijo al suelo (ancla de la mesa X-Y; sin colision) -->
+    <link name="riel">
+      <pose>0 0 0.001 0 0 0</pose>
+      <inertial>
+        <mass>2.0</mass>
+        <inertia>
+          <ixx>0.05</ixx><ixy>0</ixy><ixz>0</ixz>
+          <iyy>0.05</iyy><iyz>0</iyz>
+          <izz>0.10</izz>
+        </inertia>
+      </inertial>
+      <visual name="riel_x">
+        <geometry><box><size>2.40 0.04 0.002</size></box></geometry>
+        <material>
+          <ambient>0.25 0.25 0.28 1</ambient>
+          <diffuse>0.25 0.25 0.28 1</diffuse>
+        </material>
+      </visual>
+    </link>
+
+    <joint name="fijo_al_suelo" type="fixed">
+      <parent>world</parent>
+      <child>riel</child>
+    </joint>
+
+    <!-- Carro del eje X (sin colision) -->
+    <link name="carro_x">
+      <pose>0 0 0.003 0 0 0</pose>
+      <inertial>
+        <mass>1.0</mass>
+        <inertia>
+          <ixx>0.02</ixx><ixy>0</ixy><ixz>0</ixz>
+          <iyy>0.02</iyy><iyz>0</iyz>
+          <izz>0.04</izz>
+        </inertia>
+      </inertial>
+      <visual name="riel_y">
+        <geometry><box><size>0.04 1.60 0.002</size></box></geometry>
+        <material>
+          <ambient>0.35 0.35 0.38 1</ambient>
+          <diffuse>0.35 0.35 0.38 1</diffuse>
+        </material>
+      </visual>
+    </link>
+
+    <!-- Juntas horizontales. Limites holgados: la carrera la limita oscilar_plataforma.py
+         (|x|, |y| <= 0.95 m; zigzag por defecto 1.60 x 0.90 m). Seguimiento por FUERZA (PID), como lift. -->
+    <joint name="mov_x" type="prismatic">
+      <parent>riel</parent>
+      <child>carro_x</child>
+      <axis>
+        <xyz>1 0 0</xyz>
+        <limit>
+          <lower>-1.10</lower>
+          <upper>1.10</upper>
+          <effort>1000</effort>
+          <velocity>2.0</velocity>
+        </limit>
+      </axis>
+    </joint>
+
+    <joint name="mov_y" type="prismatic">
+      <parent>carro_x</parent>
+      <child>base</child>
+      <axis>
+        <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-1.10</lower>
+          <upper>1.10</upper>
+          <effort>1000</effort>
+          <velocity>2.0</velocity>
+        </limit>
+      </axis>
+    </joint>
+
+    <!-- Base (tablero de MDF). Desde el 8 nov se mueve en X-Y: queda 3 mm sobre el
+         suelo para que la friccion con el suelo no frene la mesa X-Y -->
     <link name="base">
-      <pose>0 0 0.009 0 0 0</pose>
+      <pose>0 0 0.012 0 0 0</pose>
       <inertial>
         <mass>5.0</mass>
         <inertia>
@@ -38,11 +118,6 @@
         </material>
       </visual>
     </link>
-
-    <joint name="fijo_al_suelo" type="fixed">
-      <parent>world</parent>
-      <child>base</child>
-    </joint>
 
     <!-- Superficie de aterrizaje (hielo seco / EPS) -->
     <link name="top">
@@ -133,11 +208,44 @@
       <initial_position>0.0</initial_position>
     </plugin>
 
-    <!-- Estado de la junta (posición/velocidad reales de la plataforma) -->
+    <!-- Mesa X-Y: control por fuerza. Masa movida: X 7.5 kg (carro + base + top),
+         Y 6.5 kg (+1.5 kg del dron apoyado). wn ~60 rad/s, zeta ~0.8; error < 1 mm
+         con 0.5 m/s^2. La consigna sigue un trapecio de velocidad (sin saltos). -->
+    <plugin filename="gz-sim-joint-position-controller-system"
+            name="gz::sim::systems::JointPositionController">
+      <joint_name>mov_x</joint_name>
+      <topic>/plataforma/cmd_x</topic>
+      <p_gain>30000</p_gain>
+      <i_gain>3000</i_gain>
+      <d_gain>1500</d_gain>
+      <i_max>100</i_max>
+      <i_min>-100</i_min>
+      <cmd_max>500</cmd_max>
+      <cmd_min>-500</cmd_min>
+      <initial_position>0.0</initial_position>
+    </plugin>
+
+    <plugin filename="gz-sim-joint-position-controller-system"
+            name="gz::sim::systems::JointPositionController">
+      <joint_name>mov_y</joint_name>
+      <topic>/plataforma/cmd_y</topic>
+      <p_gain>30000</p_gain>
+      <i_gain>3000</i_gain>
+      <d_gain>1400</d_gain>
+      <i_max>100</i_max>
+      <i_min>-100</i_min>
+      <cmd_max>500</cmd_max>
+      <cmd_min>-500</cmd_min>
+      <initial_position>0.0</initial_position>
+    </plugin>
+
+    <!-- Estado de las juntas (posicion/velocidad reales de la plataforma) -->
     <plugin filename="gz-sim-joint-state-publisher-system"
             name="gz::sim::systems::JointStatePublisher">
       <topic>/plataforma/joint_state</topic>
       <joint_name>lift</joint_name>
+      <joint_name>mov_x</joint_name>
+      <joint_name>mov_y</joint_name>
     </plugin>
   </model>
 </sdf>

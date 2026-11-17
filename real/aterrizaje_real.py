@@ -11,11 +11,19 @@ fases, sincronia del contacto, limite de acercamiento) con:
 
 Seguridad, igual que el control de Carlos:
   - SIN --volar no manda nada al Pixhawk: solo vision + estimador + log.
-  - NUNCA arma ni cambia de modo. Manda comandos solo mientras el piloto tiene
-    GUIDED_NOGPS desde el radio; si el piloto cambia de modo, termina.
+  - NUNCA arma. Manda comandos solo mientras el piloto tiene GUIDED_NOGPS desde el
+    radio; si el piloto cambia de modo, el intento se cancela en el acto.
+  - Flujo (9 nov 2026): el piloto vuela a mano (ALT_HOLD / STABILIZE) hasta tener el
+    pad bajo el dron y pone GUIDED_NOGPS con el radio: empieza la secuencia autonoma
+    (seguir la plataforma y aterrizar). Si no ve el pad en 1.5 s, o lo pierde 0.5 s
+    fuera del compromiso, se queda quieto (nivelado con el trim aprendido, sin subir ni
+    bajar; por debajo de 0.5 m primero sube) y DEVUELVE EL CONTROL AL PILOTO poniendo
+    ALT_HOLD (--modo-piloto). Es el unico cambio de modo que hace. Despues espera el
+    siguiente intento: el piloto saca el switch de GUIDED_NOGPS y lo vuelve a poner.
+    Ctrl+C termina el script.
   - Al contacto NO desarma (--al-tocar piloto): deja el dron nivelado y bajando
     hasta que el piloto lo desarme.
-  - Sin pad 0.3 s: nivelado y altura constante. Limite de acercamiento siempre activo.
+  - Limite de acercamiento siempre activo.
 
 Uso:
   python3 real/aterrizaje_real.py --freq 0                 # observar, plataforma quieta
@@ -90,7 +98,8 @@ def main():
           f"ID2 {a.lado_chico * 100:.0f} cm")
     if not a.solo_observar:
         print("Antes de seguir: helices revisadas, jaula cerrada, piloto con el radio y el switch")
-        print("de modo a la mano. El script no arma ni cambia de modo.")
+        print("de modo a la mano. El script no arma. Solo cambia de modo para devolver el control")
+        print(f"({a.modo_piloto}) si pierde el pad: palanca de aceleracion AL CENTRO al activar.")
     print("=" * 66)
 
     ent = EntradasPi(cfg["camara"])

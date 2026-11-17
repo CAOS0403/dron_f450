@@ -4,13 +4,15 @@ Paquete para Gazebo Harmonic + ArduPilot SITL (Ubuntu 22.04, VMware).
 
 | Elemento | Archivo | Detalle |
 |---|---|---|
-| Plataforma | `models/oscillating_platform` | Base de hielo seco/EPS 700 × 600 × 25 mm, superficie a 0.45 m (media). Junta prismática vertical, rango ±0.15 m. |
+| Plataforma | `models/oscillating_platform` | Base de hielo seco/EPS 700 × 600 × 25 mm, superficie a 0.45 m (media). Junta prismática vertical, rango ±0.15 m. **Desde el 8 nov, mesa X-Y** (juntas `mov_x`, `mov_y`, control por fuerza, ±0.95 m útiles) para el zigzag (sección 12). |
 | Pad ArUco | (en la plataforma) | `DICT_4X4_50` **anidado**: ID 1 de 0.18 m con el ID 2 de 0.02 m dentro (textura de 0.30 m). |
 | Dron | `models/iris_downcam` | `iris_with_ardupilot` oficial + cámara hacia abajo como la OV9281 del F450: 1280×800 @ 60 Hz, HFOV 1.034 rad (fx 1125.7), lente a 5 cm del pad al tocar (sección 11). Tópico `/downcam/image`. |
 | Mundo | `worlds/plataforma_oscilatoria.sdf` | Plataforma en el origen; el Iris a 1.5 m al sur, mirando al norte. Sensores con Ogre 1. |
-| Oscilación | `scripts/oscilar_plataforma.py` | z(t) = A·sin(2πft) con el **reloj de simulación**, o perfiles no senoidales (`--perfil suma / cambio / barrido / aleatorio`). |
+| Oscilación | `scripts/oscilar_plataforma.py` | z(t) = A·sin(2πft) con el **reloj de simulación**, o perfiles no senoidales (`--perfil suma / cambio / barrido / aleatorio`). Con `--xy zigzag`, además el zigzag horizontal (sección 12). |
+| Zigzag X-Y | `scripts/trayectoria_xy.py` | Zigzag simétrico ("trenza" de ida y vuelta reflejada, o ida y vuelta por el mismo camino), tramos rectos con trapecio de velocidad que se detienen en cada vértice. Sin Gazebo. |
+| Zigzag para la plataforma real | `tools/exportar_zigzag.py` | Vértices [mm] y perfil t, x, y, v, a en CSV + figura, con las mismas opciones `--xy-*`. |
 | Cámara | `scripts/ver_camara.py` | Imagen + detección del pad + punto de aterrizaje en el marco del dron. |
-| **Control** | `scripts/aterrizaje_pd_ff.py` | Visión → filtro de Kalman (armónico, o `--estimador ca` sin frecuencia) → PD + feedforward → comandos a SITL. Detector de cresta para el contacto (`--sync`). |
+| **Control** | `scripts/aterrizaje_pd_ff.py` | Visión → filtro de Kalman (armónico, o `--estimador ca` sin frecuencia) → PD + feedforward → comandos a SITL. Detector de cresta para el contacto (`--sync`). Seguimiento X-Y de la plataforma en movimiento (`--estimador-xy`, sección 12). |
 | Visión (módulo) | `scripts/vision_pad.py` | Detección de ID 1 / ID 2 y punto de aterrizaje (lo usan los dos scripts anteriores). |
 | Diagnóstico | `tools/graficar_log.py` | Gráfica y números de un log de aterrizaje (oscilación, retardos, saturación). |
 | Comparación | `tools/comparar_resumen.py` | Tabla por condición desde `resumen.csv`: tasa de éxito con intervalo de confianza, e_xy, v_rel, RMS. |
@@ -60,6 +62,7 @@ gz sim -v4 -r plataforma_oscilatoria.sdf --render-engine ogre
 /usr/bin/python3 ~/dron_f450_sim/scripts/oscilar_plataforma.py --freq 0.3
 ```
 Otros perfiles (sección 8): `--perfil suma`, `--perfil cambio`, `--perfil barrido`, `--perfil aleatorio`.
+Con movimiento horizontal (sección 12): `--xy zigzag` (1.60 × 0.90 m a 0.10 m/s por defecto), por ejemplo `--freq 0.2 --xy zigzag` o `--amp 0 --xy zigzag` (solo X-Y). Con el zigzag, lanza esta terminal **después** de `position 1.5 0 0` (paso 3), para que la plataforma arranque bajo el dron.
 
 **Terminal 3: ArduPilot SITL**
 ```bash
@@ -98,7 +101,7 @@ El script espera el reloj de Gazebo, la telemetría y el dron armado en GUIDED. 
 
 1. **alinear:** se coloca a 0.80 m (patas–superficie) sobre el pad, siguiendo la oscilación;
 2. **descenso:** cuando el error horizontal es < 5 cm durante 0.8 s, baja a 0.25 m/s respecto a la plataforma (aborta y vuelve a alinear si el error pasa de 12 cm o si pierde el pad 0.5 s);
-3. **compromiso:** a 0.20 m baja a 0.35 m/s hasta el contacto, sin abortar;
+3. **compromiso:** a 0.20 m (0.40 m con la salida actitud), con el dron centrado (e_xy ≤ 6 cm) y sin deslizar respecto al pad (≤ 0.20 m/s lateral), baja a 0.35 m/s hasta el contacto, sin abortar;
 4. **contacto:** desarma (forzado) y muestra el resumen.
 
 Ejemplo del resumen:
@@ -141,13 +144,18 @@ Para repetir: en MAVProxy `mode guided`, `arm throttle`, `takeoff 2` (el dron ya
 | `--lado-grande 0.18 --lado-chico 0.02` | Tamaño real del pad [m]. |
 | `--al-tocar land` | Al contacto cambia a LAND en vez de desarmar. |
 | `--mav udpin:0.0.0.0:14551` | Si `tcp:127.0.0.1:5762` no conecta (usa la salida UDP de MAVProxy). |
+| `--estimador-xy rel / ca / cv` | Modelo X-Y de la plataforma (sección 12). Por defecto `rel` con `--salida actitud` y `ca` con las demás; `cv` es el de antes del 8 nov. |
+| `--q-xy-ca 3`, `--k-ff-acc-xy 1` | Jerk de los estimadores X-Y `ca`/`rel` y ganancia del feedforward de aceleración X-Y. |
+| `--commit-tol-xy 0.06`, `--commit-tol-vxy 0.20`, `--t-espera-xy 2` | Condiciones X-Y para empezar el compromiso y espera máxima a h_commit (sección 12.2). |
+| `--abort-tol-pend 0.2`, `--abort-tol-max 0.20` | Tolerancia de aborto lateral que crece con la altura (0 = 12 cm fijos, como antes). |
+| `--t-seguir-sin-pad 1`, `--v-max-plat 0.3`, `--v-subir-sin-pad 0.3` | Pad perdido: seguir la predicción X-Y acotada antes de nivelarse (0 = como el 3 nov). |
 | `--wn-xy`, `--wn-z`, `--h-hover`, `--v-descend`, ... | Todos los parámetros del simulador en Python (`-h` los lista). |
 
 ## 3. Cómo funciona el control (resumen técnico)
 
 - **Tiempo:** todo usa el reloj de simulación (`/world/plataforma_oscilatoria/clock`). La hora del autopiloto (`time_boot_ms`) se sincroniza con ese reloj, así que cada foto se combina con la **actitud y posición del dron en el instante de la foto** (interpoladas) y no con las actuales.
 - **Visión:** `solvePnP` (IPPE_SQUARE) del ID detectado → punto de aterrizaje en la cámara → cuerpo FRD (la cámara está 6 cm bajo `base_link`) → NED local con roll/pitch/yaw → posición de la plataforma = posición del dron + vector relativo.
-- **Estimador:** igual que el simulador. En Z, el modelo armónico (p, v, c) con ω = 2πf; en X-Y, velocidad constante. La medición llega con latencia y se usa `H = F(−latencia)[0]`. El ruido de medición crece con la altura y cuando el marcador ocupa pocos píxeles.
+- **Estimador:** igual que el simulador. En Z, el modelo armónico (p, v, c) con ω = 2πf; en X-Y, desde el 8 nov, aceleración constante de la plataforma (`ca`, con la posición del dron) o el modelo relativo con la aceleración del dron como entrada (`rel`, salida actitud); antes, velocidad constante (sección 12). La medición llega con latencia y se usa `H = F(−latencia)[0]`. El ruido de medición crece con la altura y cuando el marcador ocupa pocos píxeles.
 - **Control:** la ley del simulador es `a = Kp(ref − p) + Kd(v_ref − v) + a_ff` con ωn_xy = 2.0, ζ = 0.9, ωn_z = 2.2, ζ = 0.9. `p` es la punta de las patas (base_link − 0.195 m).
 - **Salida por defecto (`velacc`), la misma ley en cascada:** como `Kp·e + Kd·ė = Kd·(ė + (Kp/Kd)·e)`, se manda
   `v_cmd = v_ref + (ωn / 2ζ)·(ref − p)` (1.11 s⁻¹ en X-Y, 1.22 s⁻¹ en Z) y `a = a_ff`, con `SET_POSITION_TARGET_LOCAL_NED` de velocidad + aceleración (ArduCopter GUIDED → `velaccel_control_run`). El término derivativo lo pone el lazo de velocidad de ArduPilot, que corre a 400 Hz dentro del autopiloto, sin el retardo de MAVLink, de la VM ni del script.
@@ -211,6 +219,9 @@ Imprime la amplitud y frecuencia de la oscilación (altura y X-Y), el ritmo real
 | `CONTACTO` con el dron todavía en el aire (el compromiso dura < 0.3 s) | Era la regla "atorado" con h < 10 cm (corregido el 2 nov, sección 7.5). Si vuelve a pasar, revisa `h_est` y `h_ref` al final del log. |
 | Con `--salida actitud` se queda en `Esperando dron ARMADO y en GUIDED_NOGPS` | En MAVProxy, después de despegar y colocarlo: `mode GUIDED_NOGPS`. El script nunca cambia de modo. |
 | `oscilar_plataforma.py` dice `offset + amplitud maxima ... <= 0.15` | Con `--perfil suma` la amplitud máxima es `--amp + --amp2`; bájalas. |
+| La terminal 2 avisa `la mesa X-Y no sigue la consigna` o `junta real` con errores de varios cm | Casi siempre hay **dos** `oscilar_plataforma.py` corriendo (uno anterior sin cerrar) y la plataforma recibe dos consignas. Ciérralos todos (`pkill -f oscilar_plataforma`) y lanza uno. Con uno solo, el error es < 1 mm. |
+| `/plataforma/joint_state no trae mov_x/mov_y` | Gazebo cargó el modelo anterior al 8 nov: reemplaza la carpeta `~/dron_f450_sim` por la de este zip y reinicia Gazebo (`GZ_SIM_RESOURCE_PATH` apunta a esa carpeta). |
+| Con el zigzag aborta por `sin ventana X-Y` o toca con e_xy > 5 cm | La plataforma va demasiado rápido para ωn_xy: con `actitud` y ωn 0.8, hasta 0.10 m/s (sección 12.4). |
 
 ## 7. Aterrizar sin conocer la frecuencia (2 nov 2026)
 
@@ -374,6 +385,7 @@ Con 3 corridas por condición el intervalo es muy ancho (3/3 = 44–100 %). Para
 - plataforma con los mismos perfiles de `oscilar_plataforma.py`;
 - vehículo: P de velocidad (2 en X-Y, 3 en Z), retraso de actitud y empuje (0.15 s / 0.12 s), 40 ms de retardo de comandos, ráfagas suaves; telemetría a 50 Hz con 10 ms de retardo. El eje Z está ajustado a los logs de Gazebo del 2 nov (7.5).
 - `--sensores-f450`: telemetría vertical como la medida en el F450 sin GPS (barómetro con 12 cm de ruido y deriva; vz con 1.2 cm/s, entera en cm/s). `--telem-hz 4` simula el stream de MAVProxy sin `SET_MESSAGE_INTERVAL`.
+- Desde el 8 nov: la plataforma se traslada con `--xy zigzag` (las mismas opciones `--xy-*` de `oscilar_plataforma.py`) y el dron apoyado se mueve con ella; `--vibracion 0.4` (sd de la actitud de la cámara por cuadro, en grados), `--arrastre 0.2` (arrastre lineal del dron, 1/s), `--sesgo-nivel R P` (sesgo del IMU, grados), `--tapar INICIO DURACION` (cámara tapada) y `--campana-xy` (matriz de la sección 12.4). La cámara sintética no tiene ruido propio (0.01 mm de desviación en la posición del pad): sin `--vibracion` el error X-Y de la medición es irrealmente bajo.
 
 ```bash
 cd ~/dron_f450_sim
@@ -683,3 +695,196 @@ Comprobación: las mismas 6 semillas a 0.1 Hz **sin** `--perturbacion-f450`: 6/6
 - `MOT_THST_HOVER` aprendido en SITL: 0.489 (real 0.5245): el modelo flota con ~7 % menos empuje. Coherente con la masa provisional.
 
 `install.sh` fija ahora **opencv-python 5.0.0.93** y **numpy 2.2.6**, las versiones con las que se obtuvieron los resultados de la VM (`~/requisitos_vm.txt`). Antes pedía `opencv-contrib-python<4.11` solo si el OpenCV de apt no tenía aruco, cosa que nunca pasaba. Como OpenCV 5 exige numpy ≥ 2 y la scipy 1.8 de apt no funciona con él (`scipy.signal` no importa), también instala scipy ≥ 1.13 y pandas, que usa `tools/analizar_vuelo_f450.py`. Además limita `python-dateutil` a < 3 para no alterar matplotlib. **Falta confirmar la versión de OpenCV de la Pi** (`python3 -c "import cv2; print(cv2.__version__)"`). Si es 4.x, repetir la regresión offline con esa versión, porque la detección del ID 1 anidado (11.1) depende del detector ArUco.
+
+## 12. Plataforma que se traslada en X-Y: zigzag y seguimiento (8–9 nov 2026)
+
+### 12.1 El movimiento: zigzag simétrico
+
+`scripts/trayectoria_xy.py` (sin Gazebo) define el recorrido; lo usan `oscilar_plataforma.py`, la prueba offline y `tools/exportar_zigzag.py`. Es la versión simétrica del boceto del 8 nov:
+
+```
+ +W/2  *-----*-----*-----*-----*      ida:    zigzag de --xy-tramos diagonales de -L/2 a +L/2
+       |\   / \   / \   / \   /|      vuelta: el mismo zigzag reflejado (y -> -y), de +L/2 a -L/2
+       | \ /   \ /   \ /   \ / |      extremos: tramo recto en y, igual en los dos lados
+       |  X     X     X     X  |      X: cruces de ida y vuelta (y = 0)
+       | / \   / \   / \   / \ |
+       |/   \ /   \ /   \ /   \|      ("-----" solo marca la fila de vértices; no se recorre)
+ -W/2  *-----*-----*-----*-----*
+     -L/2          0          +L/2
+```
+
+- **Simétrico** respecto a los ejes X y Y. `--xy-modo ida_vuelta` recorre el zigzag de ida y regresa por el mismo camino.
+- **Físicamente realizable:** cada tramo es una recta con trapecio de velocidad (acelera a `--xy-acel`, crucero a `--xy-vel`, frena) y la plataforma **se detiene en cada vértice**: la dirección cambia con velocidad cero, la aceleración está acotada y no hay saltos de posición ni de velocidad. Es lo que haría una mesa X-Y con motores a pasos moviendo los dos ejes a la vez.
+- Por defecto (desde el 9 nov, con el recuadro del boceto de ~2 m): **1.60 × 0.90 m**, 4 diagonales por lado, 0.10 m/s, 0.25 m/s², avance en X de Gazebo (Este). Ciclo de 9.68 m en 101 s; cada diagonal mide 0.98 m. Arranca en el centro y va al vértice más cercano, (0, +0.45). La primera versión del 8 nov era de 60 × 30 cm (`--xy-largo 0.60 --xy-ancho 0.30`).
+- **Arranque en Gazebo:** lanza la terminal 2 **después** de `position 1.5 0 0`, con el dron ya sobre el centro, y enseguida la terminal 5. Si la plataforma lleva un rato moviéndose, puede estar a 0.8 m del dron y fuera de la imagen. Otra opción es `--xy-retraso 20`: la plataforma espera 20 s en el centro.
+
+| Opción | Por defecto | |
+|---|---|---|
+| `--xy zigzag` | `ninguno` | activa el movimiento horizontal |
+| `--xy-modo` | `trenza` | `trenza` (boceto simétrico) o `ida_vuelta` |
+| `--xy-largo`, `--xy-ancho` | 1.60, 0.90 m | largo en X y ancho pico a pico en Y (máximo ±0.95 m del centro) |
+| `--xy-tramos` | 4 | diagonales por lado |
+| `--xy-vel`, `--xy-acel` | 0.10 m/s, 0.25 m/s² | crucero y arranque/frenado |
+| `--xy-angulo` | 0° | dirección de avance (desde +X de Gazebo hacia +Y) |
+| `--xy-pausa`, `--xy-retraso` | 0 s | quieta en cada vértice; quieta al inicio |
+
+```bash
+# terminal 2: solo zigzag, o zigzag + oscilación vertical
+/usr/bin/python3 ~/dron_f450_sim/scripts/oscilar_plataforma.py --amp 0 --xy zigzag
+/usr/bin/python3 ~/dron_f450_sim/scripts/oscilar_plataforma.py --freq 0.2 --xy zigzag
+# para construir o programar la plataforma real: vértices [mm] y perfil en CSV + figura
+python3 ~/dron_f450_sim/tools/exportar_zigzag.py --xy-vel 0.10 --salida zigzag
+```
+
+**En Gazebo:** el modelo `oscillating_platform` tiene ahora una mesa X-Y bajo la base (cadena mundo → `riel` → `mov_x` → `carro_x` → `mov_y` → `base` → `lift` → `top`), con `JointPositionController` por fuerza en cada eje (tópicos `/plataforma/cmd_x` y `/plataforma/cmd_y`). `/plataforma/joint_state` publica `lift`, `mov_x` y `mov_y`. La base quedó 3 mm sobre el suelo para que la fricción no frene la mesa. `oscilar_plataforma.py` imprime la posición real de la mesa y avisa si el error pasa de 2 cm.
+
+**Verificado en Gazebo Harmonic 8.10 (servidor sin GUI, 9 nov):** zigzag de 60 × 30 cm a 0.15 m/s + oscilación de 0.3 Hz durante 45 s: error de seguimiento de la mesa X-Y ≤ 0.2 mm y de `lift` ≤ 0.3 mm, sin avisos. Zigzag de 1.60 × 0.90 m a 0.15 m/s + 0.2 Hz durante 100 s: recorrido x ±0.80, y ±0.45 m, error ≤ 0.9 mm. (Solo la plataforma: el dron, SITL y la cámara no se corrieron en esa máquina.)
+
+### 12.2 El seguimiento horizontal del dron
+
+Hasta el 8 nov el filtro X-Y suponía la plataforma con velocidad constante (`cv`). Con el zigzag eso falla en cada vértice. Hay dos estimadores nuevos, según lo que sabe el dron de sí mismo:
+
+**`rel` (salida `actitud`, el dron real sin GPS; por defecto con `--salida actitud`).** Estima la posición **relativa** pad − dron r, su velocidad ṙ y la aceleración de la plataforma a_p, con la aceleración del dron como **entrada conocida**:
+
+    r̈ = a_p − a_d,   a_d = −g · R[:2, 2] / R[2, 2]   (de roll, pitch y yaw del ATTITUDE, en el instante de cada paso)
+
+- Al llevar a_d como entrada, el filtro sabe en el acto que el dron aceleró, sin esperar a que lo muestre la cámara; la latencia de la imagen se compensa con el mismo modelo (`H = [1, −L, L²/2]` menos el efecto de la entrada en ese intervalo).
+- a_p es la aceleración de la plataforma **más las perturbaciones** que la actitud no explica (arrastre aerodinámico, viento, sesgo de nivel del IMU). Su feedforward (`--k-ff-acc-xy 1`) funciona como una acción integral: sin error permanente con viento o arrastre.
+- La ley es la misma de siempre, `a = Kp·r + Kd·ṙ + a_p`, que equivale a PD + feedforward de velocidad y aceleración de la plataforma.
+
+**`ca` (salidas con posición del dron: `velacc`, `accel`, `pva`; por defecto en esas).** Posición absoluta de la plataforma con aceleración constante; el feedforward de velocidad y aceleración va a ArduPilot igual que antes.
+
+`--estimador-xy cv` deja el comportamiento anterior, para comparar.
+
+**Cambios en la lógica de aterrizaje** (todos los modos):
+
+| Cambio | Por qué |
+|---|---|
+| El compromiso empieza solo con e_xy ≤ 6 cm y velocidad lateral relativa ≤ 0.20 m/s (`--commit-tol-xy`, `--commit-tol-vxy`); si no se cumple en 2 s a h_commit, aborta y vuelve a alinear (`--t-espera-xy`) | El compromiso no aborta y sus últimos ~15 cm son a ciegas: con la cámara del F450 (39° en vertical) el pad sale de la imagen con e_xy > ~5 cm cerca del contacto. Esperar abajo con la plataforma moviéndose acababa en pad perdido. |
+| Tolerancia de aborto lateral según la altura: 12 cm por debajo de 0.30 m, +0.2 m por metro arriba, máximo 20 cm (`--abort-tol-pend`, `--abort-tol-h0`, `--abort-tol-max`) | Arriba la cámara ve más; un error transitorio en un vértice no es un riesgo y abortaba descensos que sí terminaban bien. |
+| Pad perdido (con `--al-perder-pad buscar`; con `actitud` el control vuelve al piloto, sección 13): durante `--t-seguir-sin-pad` (1 s) después de `--t-nivelar` (0.3 s) sigue la predicción X-Y con la velocidad acotada a `--v-max-plat` (0.3 m/s) mientras sube a 0.3 m/s; después se nivela como desde el 3 nov | Si el dron se nivela en el acto, la plataforma se aleja: en la prueba offline del 9 nov llegó a 0.85 m y el pad no volvió. El acotamiento limita la deriva a ~0.3 m si la predicción es mala (el problema del 3 nov). |
+| Al recuperar el pad tras perderlo más de 1.3 s, X-Y se reinicia con la medición | La velocidad estimada ya no vale. |
+| `--q-xy-ca 3` (jerk) | Con 0.5 la aceleración de la plataforma se estimaba tarde y a la mitad en los vértices. |
+
+Se probó y **se descartó por defecto** exigir que la plataforma lleve un tiempo sin maniobrar antes del compromiso (`--commit-t-estable`, `--commit-tol-axy`): con 0.4° de vibración de cámara el ruido de la aceleración estimada supera el umbral y la ventana no se abre (tiempo agotado en 2/3).
+
+**Métricas nuevas** en el resumen y en `resumen.csv`: `rms_xy` / `rms_xy_real` (e_xy en descenso y compromiso), `v_rel_xy_real` (velocidad lateral relativa al contacto), `v_plat_xy_real`, `estimador_xy`. Columnas nuevas del log: `plat_vN/vE`, `plat_aN/aE` (estimado), `adN/adE` (aceleración del dron de su actitud), `gt_plat_x/y`, `gt_exy`. `graficar_log.py` y `comparar_resumen.py` las usan.
+
+### 12.3 Ganancias horizontales y margen de fase
+
+ωn_xy sigue en 0.8 con la salida `actitud` porque la respuesta de actitud del F450 no se ha medido. Margen de fase del lazo horizontal (PD sobre doble integrador, actitud de primer orden τ, retardo de comandos Td; con `rel` la latencia de la imagen ya no entra en Td):
+
+| ωn_xy | Td | τ 0.15 s | τ 0.25 s | τ 0.40 s | τ 0.50 s |
+|---|---|---|---|---|---|
+| 0.8 | 0.05 s | 58° | 50° | 40° | 35° |
+| 1.0 | 0.05 s | 54° | 45° | 34° | 29° |
+| 1.2 | 0.05 s | 50° | 40° | 29° | 24° |
+| 1.5 | 0.05 s | 44° | 33° | 23° | 17° |
+
+**Recomendación:** medir τ en el vuelo estacionario (paso 4 de `real/LEEME_REAL.md`). Si τ ≤ 0.25 s, usar `--wn-xy 1.2` (≥ 40°); con la plataforma moviéndose mejora claramente el error al contacto (12.4).
+
+### 12.4 Resultados offline (9 nov 2026)
+
+**Zigzag de 1.60 × 0.90 m (el tamaño por defecto actual)**, 0.10 m/s + z 0.2 Hz, `--vibracion 0.4 --arrastre 0.2`: `actitud` `rel` 3/3 dentro de criterio (e_xy 0.6–2.1 cm, |v_rel| 0.37–0.41 m/s, RMS e_xy 1.8–2.9 cm, sin abortos); `velacc` `ca` 2/2 (e_xy 2.3–3.3 cm, RMS e_xy 1.7–1.9 cm). Es más fácil que el de 60 × 30 cm: con diagonales de 0.98 m hay un vértice cada ~10 s en vez de cada ~3.7 s.
+
+La campaña completa de abajo se hizo con el **zigzag de 60 × 30 cm** del 8 nov (`--xy-largo 0.60 --xy-ancho 0.30`).
+
+Campaña `--campana-xy --repeticiones 2 --vibracion 0.4 --arrastre 0.2` (40 corridas; salida `actitud` con `--fuente-z vz`, `--sync`, armónico con la frecuencia correcta). Cada celda: éxito (e_xy ≤ 5 cm, |v_rel| ≤ 0.6 m/s, ≤ 90 s) · RMS de e_xy real en descenso y compromiso (mediana) · abortos en total.
+
+| Plataforma | `actitud` `rel` (ωn 0.8) | `actitud` `cv` (antes) | `actitud` `rel`, ωn 1.2 | `velacc` `ca` | `velacc` `cv` (antes) |
+|---|---|---|---|---|---|
+| zigzag 0.10 m/s, z quieta | 1/2 · 4.3 cm · 2 | 1/2 · 6.5 cm · 2 | 1/2 · 2.4 cm · 0 | 2/2 · 2.1 cm · 0 | 2/2 · 6.1 cm · 3 |
+| zigzag 0.10 m/s + z 0.2 Hz | 2/2 · 3.6 cm · 0 | 1/2 · 6.2 cm · 9 | 2/2 · 2.7 cm · 0 | 2/2 · 2.5 cm · 0 | 2/2 · 5.8 cm · 6 |
+| zigzag 0.10 m/s + z 0.3 Hz | 2/2 · 3.7 cm · 1 | 2/2 · 5.9 cm · 13 | 2/2 · 3.3 cm · 1 | 2/2 · 2.4 cm · 0 | 0/2 · 5.0 cm · 0 |
+| zigzag 0.15 m/s, z quieta | 0/2 · 7.4 cm · 2 | 0/2 · 10.2 cm · 2 | 2/2 · 4.4 cm · 0 | 2/2 · 3.2 cm · 0 | 0/2 · 8.5 cm · 1 |
+| **Total** | **5/8**, 5 abortos | 4/8, 26 abortos | **7/8**, 1 aborto | **8/8**, 0 abortos | 4/8, 10 abortos |
+
+- **Los estimadores nuevos:** 20/24 contra 8/16 con `cv`; el RMS de e_xy baja de 5–10 cm a 2.1–4.4 cm (salvo `rel` con ωn 0.8 a 0.15 m/s: 7.4 cm) y casi no hay abortos (con `cv` el dron tardaba hasta 64 s en aterrizar por los abortos).
+- **Todas las corridas con 0.10 m/s aterrizaron** (30/30, con cualquier estimador). Las que no cumplen el criterio tocaron fuera de los 5 cm: con los estimadores nuevos, 5.8 y 7.4 cm; con `cv`, 5.3–10.9 cm. El error crece en los últimos ~15 cm, que son a ciegas (12.2).
+- **Con ωn 0.8, 0.10 m/s es el límite;** a 0.15 m/s una corrida perdió el pad. Con ωn 1.2 (si el F450 lo permite, 12.3), 0.15 m/s pasa 2/2.
+- **Zigzag a 0.15 m/s + oscilación de 0.3 Hz: fuera de alcance.** 0/21 en el barrido de ajuste (7 variantes: ruido de proceso, ωn 1.0, compuertas del compromiso). Mientras espera la ventana a 20 cm, la plataforma subiendo lo acerca hasta ~7 cm; ahí la cámara ve ±5 cm, el pad sale de la imagen en un vértice y la predicción a ciegas no alcanza. Haría falta una cámara de campo más amplio o identificar el F450 y subir ωn.
+- **Regresión sin movimiento X-Y** (valores por defecto nuevos, sin vibración): `velacc` 0.3 Hz 2/2 (|v_rel| 0.30, e_xy 1.6 cm); `actitud` + `vz` 0.2 Hz 2/2 (|v_rel| 0.41, e_xy 1.4–2.5 cm). Igual que antes.
+- **Robustez:** sesgo de nivel del IMU de 1° en roll y pitch con el zigzag 0.10: aterrizó (e_xy 0.9 cm). Cámara tapada 1.5 s durante el seguimiento del zigzag: aterrizó 2/2 (e_xy 6.9–7.4 cm); con `--t-seguir-sin-pad 0` (como el 3 nov), 1/1 con un aborto: **no hay evidencia de que seguir la predicción 1 s mejore**; se deja porque está acotado, y `0` vuelve al comportamiento anterior. Cámara tapada 2.5 s **durante la adquisición inicial** (el dron volando a ~0.8 m/s hacia el pad): pad perdido; nivelado y sin GPS el dron sigue de largo, igual que con la lógica anterior. Con la plataforma quieta, la misma prueba aterrizó.
+- **Qué no reproduce la prueba offline:** la cámara sintética no tiene ruido propio (por eso `--vibracion`), el vehículo es aproximado y el arrastre del F450 no se ha medido. Falta repetir la campaña en Gazebo + SITL (`--etiqueta` y `comparar_resumen.py`).
+
+```bash
+# Gazebo: terminal 2 y terminal 5 (salida velacc, la de SITL)
+/usr/bin/python3 ~/dron_f450_sim/scripts/oscilar_plataforma.py --freq 0.2 --xy zigzag
+/usr/bin/python3 ~/dron_f450_sim/scripts/aterrizaje_pd_ff.py --freq 0.2 --sync --etiqueta "zz 0.10 + 0.2 | velacc ca"
+# para comparar con el estimador anterior: --estimador-xy cv
+# como el dron real (sección 11): --salida actitud --fuente-z vz --tasa-min 20 y GUIDED_NOGPS
+```
+
+## 13. Inicio por el piloto y devolución del control (9 nov 2026)
+
+Para el dron real se quiere: **el piloto vuela a mano, activa la secuencia cuando quiere y, si el dron pierde el pad, el control vuelve al piloto.** Es el comportamiento por defecto con `--salida actitud` (`--al-perder-pad devolver`):
+
+1. El script espera con el dron armado. **No arma.**
+2. El piloto lleva el dron hasta tener el pad bajo él (a cualquier altura de hasta ~2.5 m) y pone **GUIDED_NOGPS con el switch de modos del radio**. Esa es la orden de inicio.
+3. Si en `--t-buscar` (1.5 s) no ve el pad, se queda quieto y devuelve el control (`sin_pad`).
+4. Si lo ve: sigue la plataforma y aterriza como antes (alinear → descenso → compromiso → contacto). Los abortos por error lateral o de altura siguen siendo autónomos (vuelve a alinear).
+5. **Pad perdido `--t-devolver` (0.5 s) fuera del compromiso:** se queda quieto (nivelado, sin subir ni bajar; solo sube si la plataforma se le viene encima) y pone **ALT_HOLD** (`--modo-piloto`). Es el único cambio de modo que hace el script. Resultado `devuelto`.
+   - **Excepción por seguridad:** si lo pierde a menos de `--h-devolver-min` (0.5 m) sobre la plataforma, primero sube nivelado a 0.3 m/s hasta esa altura (máximo 3 s). ALT_HOLD a 20 cm de una plataforma que sube y baja ±12 cm no es seguro: la plataforma alcanza al dron. Si en el camino recupera el pad, sigue solo; si no, devuelve el control al llegar. Las pérdidas cerca de la plataforma son las más frecuentes, porque ahí la cámara ve solo ±5–10 cm. `--h-devolver-min 0` devuelve en el acto a cualquier altura.
+6. El script escribe el resumen del intento y **espera el siguiente**. El switch sigue en la posición de GUIDED_NOGPS: para reintentar, el piloto lo saca y lo vuelve a poner. Ctrl+C termina.
+7. En cualquier momento, si el piloto cambia de modo con el radio, el intento se cancela en el acto (como antes).
+
+En el compromiso (los últimos 20 cm) no se devuelve el control: ahí la cámara deja de ver el pad por diseño. Al contacto no desarma (`--al-tocar piloto`): el piloto desarma.
+
+**Limitación sin GPS:** "quieto" significa altura constante y nivelado. **En horizontal el dron no se puede frenar**: conserva la velocidad que traía (siguiendo la plataforma) y el viento lo mueve. En la prueba offline derivó 22 cm en los 2 s siguientes al traspaso. El piloto debe tomar el control en cuanto vea el aviso. Con un sensor de flujo óptico se podría usar un modo que sí mantiene la posición.
+
+**ALT_HOLD y la palanca de aceleración:** en ALT_HOLD, la palanca al centro mantiene la altura y abajo baja. Durante la secuencia autónoma ArduPilot ignora las palancas, pero al devolver el control vuelven a mandar: **mantener la aceleración al centro mientras está en GUIDED_NOGPS.**
+
+| Opción | Por defecto | |
+|---|---|---|
+| `--al-perder-pad devolver / buscar` | `devolver` con `actitud`, `buscar` con las demás | `buscar` = comportamiento anterior (sigue la predicción, sube y espera el pad) |
+| `--t-devolver` | 0.5 s | sin pad (fuera del compromiso) antes de devolver |
+| `--t-buscar` | 1.5 s | para ver el pad después de activar la secuencia |
+| `--modo-piloto` | `ALT_HOLD` | modo al devolver (`STABILIZE`, `LOITER`, `POSHOLD`, `GUIDED`, `LAND`) |
+| `--un-intento` | — | termina después del primer intento (la prueba offline lo pone sola) |
+
+**Prueba offline (9 nov):**
+- **Pad tapado 2 s mientras alinea:** devolvió el control a los 0.5 s.
+- **Ciclo completo:** traspaso a ALT_HOLD con el dron a 1.23 m. En 2 s mantuvo la altura (1.24 m) y derivó 22 cm. El "piloto" lo puso de nuevo sobre la plataforma y reactivó GUIDED_NOGPS: aterrizó a 3.2 cm del centro.
+- **Secuencia activada sin el pad a la vista:** `sin_pad` a los 1.5 s.
+- **Pérdida a 22–26 cm en el descenso:** sin la excepción de seguridad, devolvía el control ahí. Con ella, subió, recuperó el pad y aterrizó (e_xy 2 cm).
+- **Sin pérdidas de pad, nada cambia:** `actitud` con el zigzag de 1.60 × 0.90 m 9/9 dentro de criterio (0.2 y 0.3 Hz, e_xy 0.4–2.4 cm); `velacc` 2/2.
+- **Zigzag a 0.15 m/s + 0.2 Hz:** 3/3 `devuelto`. En dos, la secuencia arrancó con el pad a 47–57 cm del centro, en el borde de la imagen; la prueba offline arranca con la plataforma ya en movimiento y no con el dron sobre el pad, como haría el piloto. La tercera fue una pérdida real a 0.47 m. A esa velocidad el control vuelve al piloto en vez de seguir buscando.
+
+### 13.0 Activar con el pad centrado (10 nov 2026)
+
+En Gazebo (10 nov) una activación falló así: el dron estaba a 2.7 m, girado −50° después de moverlo con `position`. El pad estaba a 57 cm, a ~100 px del borde de la imagen, y la plataforma se alejaba a 0.1 m/s. Lo vio 0.2 s, salió de la imagen y el control volvió al piloto. La prueba offline lo reproduce: con el pad cerca del borde y alejándose, el dron no alcanza a seguirlo con o sin las mejoras. **La condición para activar es tener el pad cerca del centro de la imagen.** Cambios:
+
+- **Mientras espera la activación,** el script imprime cada 2 s dónde ve el pad: metros adelante y a la derecha (marco del dron nivelado), qué tan lejos está del centro de la imagen y si está `CENTRADO, listo para activar` (dentro del 60 % del centro al borde, `--zona-activacion`). En SITL también da el comando para centrarlo: `position <adelante> <derecha> 0` (MAVProxy mueve en el marco del dron, relativo a donde está). En el dron real, quien vea la terminal le avisa al piloto.
+- **`sin_pad` y la cancelación durante la búsqueda** ahora quedan en `resumen.csv`. Antes no dejaban log ni fila; por eso parecía que esa prueba no había funcionado.
+- **Límite de inclinación por campo de visión** (salida `actitud`, alinear y descenso arriba de 0.35 m): con la cámara hacia abajo, inclinarse hacia el pad hace que la cámara mire hacia atrás y el pad se acerque al borde. Si el comando sacaría el pad de la imagen (con un margen de medio diagonal del marcador + 20 px), se reduce la inclinación en la misma dirección. `--sin-limite-campo` lo quita. En las pruebas offline no cambió ningún resultado: es una protección, no la corrección de este caso.
+- **La prueba offline arranca con el dron sobre el pad** (±15 cm) cuando la plataforma se traslada, como lo haría el piloto. Con eso, 0.10 m/s + 0.2 Hz: 4/4 dentro de criterio (e_xy 0.6–3.3 cm).
+
+### 13.1 Cómo probarlo en Gazebo + SITL (salida `actitud`)
+
+Igual que la etapa B (sección 11), con dos cosas nuevas en MAVProxy: **`rc 3 1500`** (aceleración al centro, para que ALT_HOLD mantenga la altura al devolver el control) y la orden de inicio `mode GUIDED_NOGPS`.
+
+```bash
+# T1 y T2 (plataforma) como siempre; T3:
+cd ~/ardupilot && sim_vehicle.py -v ArduCopter -f gazebo-iris --model JSON --map --console -w --add-param-file=$HOME/dron_f450_sim/sitl/f450_realismo.parm
+#   (si avisa "Check frame class and type": param set FRAME_CLASS 1 / param set FRAME_TYPE 1 / reboot)
+# T5: el script espera; no termina al devolver el control
+/usr/bin/python3 ~/dron_f450_sim/scripts/aterrizaje_pd_ff.py --salida actitud --fuente-z vz --tasa-min 20 --ruido-f450 --freq 0.2 --sync
+```
+
+En MAVProxy (T3), el papel del piloto. Hay que armar con la aceleración abajo (`rc 3 1000`; con 1500 sale `Throttle (RC3) is not neutral`) y centrarla después del despegue:
+```
+rc 3 1000
+mode guided
+arm throttle
+takeoff 2.5
+rc 3 1500
+position 1.5 0 0
+(lanzar T2, la plataforma)
+(esperar en T5 "CENTRADO, listo para activar"; si no, el position que sugiere T5)
+mode GUIDED_NOGPS        <- orden de inicio: la secuencia autónoma empieza
+```
+- **Si el script devuelve el control** (pasa a ALT_HOLD): `mode guided` y luego el `position` que sugiere T5 para centrar el pad, si lo ve. Si no lo ve, `position 0 0 -1` (sube 1 m para ver más) y después el que sugiera. Cuando T5 diga `CENTRADO`, otra vez `mode GUIDED_NOGPS`. `position` es relativo a donde está el dron y en su marco (adelante, derecha, abajo). Al moverse en GUIDED, el dron gira hacia donde va.
+- **Para la prueba sin pad a la vista:** `mode guided`, `position 0 3 0` (3 m a la derecha) y `mode GUIDED_NOGPS`. A los 1.5 s, T5 dice `CONTROL DEVUELTO AL PILOTO` y aparece una fila `sin_pad` en `resumen.csv`.
+- **Para probar la pérdida del pad:** en T2, `--xy-vel 0.15` o mayor (el pad se escapa en los vértices). También puedes activar la secuencia lejos de la plataforma para ver el `sin_pad`.
+- **Cancelación:** cualquier `mode ...` durante la secuencia la cancela (como el switch del radio).
+- **Después de aterrizar:** `disarm force`, o `--al-tocar desarmar` en T5.

@@ -81,6 +81,18 @@ def main():
     print(f"Error de altura (h_est - h_ref): amplitud ~{a_h * 100:.1f} cm, frecuencia dominante {f_h:.2f} Hz")
     print(f"Error N: amplitud ~{a_x * 100:.1f} cm a {f_x:.2f} Hz;  error E: ~{a_y * 100:.1f} cm a {f_y:.2f} Hz")
     print(f"e_xy: mediana {np.nanmedian(exy) * 100:.1f} cm, max {np.nanmax(exy) * 100:.1f} cm")
+    if "gt_exy" in d and np.isfinite(d["gt_exy"]).any():
+        md = np.isin(d["fase"], ["descenso", "compromiso"])
+        g = d["gt_exy"]
+        print(f"e_xy real (Gazebo): mediana {np.nanmedian(g) * 100:.1f} cm, max {np.nanmax(g) * 100:.1f} cm; "
+              f"RMS en descenso y compromiso {np.sqrt(np.nanmean(g[md] ** 2)) * 100:.1f} cm")
+    if "gt_plat_x" in d and np.isfinite(d["gt_plat_x"]).any():
+        _, iu = np.unique(d["t"], return_index=True)       # tiempos repetidos -> sin dividir por 0
+        vx = np.gradient(d["gt_plat_x"][iu], d["t"][iu])
+        vy = np.gradient(d["gt_plat_y"][iu], d["t"][iu])
+        print(f"Plataforma en X-Y: recorrido x {np.nanmin(d['gt_plat_x']):+.2f}..{np.nanmax(d['gt_plat_x']):+.2f} m, "
+              f"y {np.nanmin(d['gt_plat_y']):+.2f}..{np.nanmax(d['gt_plat_y']):+.2f} m, "
+              f"velocidad max {np.nanmax(np.hypot(vx, vy)):.2f} m/s")
     sat = (np.abs(d["aU"]) >= 2.99).mean() * 100
     print(f"Comando vertical saturado el {sat:.0f} % del tiempo (a_cmd del PD)")
     if np.isfinite(d["gt_h"]).any():
@@ -116,11 +128,16 @@ def main():
     ax[1].legend(loc="upper right", fontsize=8)
     ax[2].plot(t, (d["pN"] - d["plat_N"]) * 100, label="error N")
     ax[2].plot(t, (d["pE"] - d["plat_E"]) * 100, label="error E")
+    if "gt_exy" in d and np.isfinite(d["gt_exy"]).any():
+        ax[2].plot(t, d["gt_exy"] * 100, "k:", label="e_xy real (Gazebo)")
     ax[2].set_ylabel("error horizontal [cm]")
     ax[2].legend(loc="upper right", fontsize=8)
     ax[3].plot(t, d["aN"], label="a_cmd N")
     ax[3].plot(t, d["aE"], label="a_cmd E")
     ax[3].plot(t, d["aU"], label="a_cmd arriba")
+    if "plat_aN" in d:
+        ax[3].plot(t, d["plat_aN"], "--", lw=0.8, label="a plataforma N (est.)")
+        ax[3].plot(t, d["plat_aE"], "--", lw=0.8, label="a plataforma E (est.)")
     if "vcU" in d:
         ax[3].plot(t, d["vcU"], ":", label="v_cmd arriba")
     ax[3].set_ylabel("comando")

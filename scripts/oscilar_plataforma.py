@@ -2,7 +2,12 @@
 """
 Mueve la plataforma oscilatoria en Gazebo siguiendo el RELOJ DE SIMULACION.
 
-Perfiles (--perfil):
+Vertical (junta lift) con --perfil y, desde el 8 nov 2026, horizontal (juntas mov_x,
+mov_y) con --xy zigzag: zigzag simetrico con perfil trapezoidal que se detiene en cada
+vertice (scripts/trayectoria_xy.py). Los dos movimientos son independientes y se
+pueden combinar.
+
+Perfiles verticales (--perfil):
   seno      z = A sin(2 pi f t)                                   (por defecto)
   suma      z = A sin(2 pi f t) + A2 sin(2 pi f2 t + 1 rad)
             dos frecuencias no armonicas: el movimiento no se repite igual
@@ -32,17 +37,26 @@ Ejemplos:
   python3 oscilar_plataforma.py --perfil barrido --freq 0.15 --freq2 0.45 --t-mod 40
   python3 oscilar_plataforma.py --perfil aleatorio --freq 0.1 --freq2 0.5 --semilla 3
   python3 oscilar_plataforma.py --amp 0                 # plataforma quieta
+  python3 oscilar_plataforma.py --amp 0 --xy zigzag     # solo zigzag X-Y (0.10 m/s)
+  python3 oscilar_plataforma.py --freq 0.2 --xy zigzag --xy-vel 0.15
+  python3 oscilar_plataforma.py --xy zigzag --xy-modo ida_vuelta --xy-angulo 90
 Ctrl+C la detiene (la plataforma se queda en la ultima posicion).
 
-Vigilancia: tambien lee /plataforma/joint_state y avisa si la junta no sigue
+Vigilancia: tambien lee /plataforma/joint_state y avisa si una junta no sigue
 la consigna (por ejemplo, si quedo atorada en un tope).
 """
 import argparse
 import math
+import os
+import sys
 import threading
 import time
 
-LIMITE = 0.15  # carrera util de la junta prismatica [m] (topes de la junta a +-0.25)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import trayectoria_xy  # noqa: E402
+
+LIMITE = 0.15     # carrera util de la junta prismatica [m] (topes de la junta a +-0.25)
+LIMITE_XY = 0.95  # carrera util de mov_x y mov_y [m] (topes de las juntas a +-1.10)
 
 PERFILES = ("seno", "suma", "cambio", "barrido", "aleatorio")
 
@@ -144,6 +158,7 @@ def parser():
     ap.add_argument("--world", default="plataforma_oscilatoria",
                     help="nombre del mundo (para el topico del reloj)")
     ap.add_argument("--topic", default="/plataforma/cmd_z")
+    trayectoria_xy.agregar_argumentos(ap)
     return ap
 
 
@@ -159,12 +174,20 @@ def main():
     if abs(args.offset) + amplitud_maxima(args) > LIMITE + 1e-9:
         ap.error(f"offset + amplitud maxima del perfil debe ser <= {LIMITE} m (carrera util)")
     perfil = crear_perfil(args)
+    tray = trayectoria_xy.crear_trayectoria(args)
+    if tray is not None:
+        ex, ey = tray.extension()
+        if max(ex, ey) > LIMITE_XY + 1e-9:
+            ap.error(f"el zigzag llega a |x| = {ex:.2f} m, |y| = {ey:.2f} m: maximo {LIMITE_XY} m")
 
     node = Node()
     pub = node.advertise(args.topic, Double)
-    msg = Double()
+    pub_x = node.advertise("/plataforma/cmd_x", Double) if tray is not None else None
+    pub_y = node.advertise("/plataforma/cmd_y", Double) if tray is not None else None
+    msg, msg_x, msg_y = Double(), Double(), Double()
 
-    estado = {"t0": None, "t": 0.0, "z": 0.0, "n": 0, "real": None, "err_max": 0.0}
+    estado = {"t0": None, "t": 0.0, "z": 0.0, "xy": (0.0, 0.0), "n": 0, "real": None,
+              "real_xy": None, "err_max": 0.0, "err_xy_max": 0.0}
     lock = threading.Lock()
 
     def on_clock(c: Clock):
@@ -177,15 +200,27 @@ def main():
             z = args.offset + r * perfil(t)
             estado["t"], estado["z"] = t, z
             estado["n"] += 1
+            if tray is not None:
+                estado["xy"] = tray(t)[:2]
+            xy = estado["xy"]
         msg.data = z
         pub.publish(msg)
+        if tray is not None:
+            msg_x.data, msg_y.data = xy
+            pub_x.publish(msg_x)
+            pub_y.publish(msg_y)
 
     def on_joint(m: Model):
-        for j in m.joint:
-            if j.name == "lift":
-                with lock:
-                    estado["real"] = j.axis1.position
-                    estado["err_max"] = max(estado["err_max"], abs(j.axis1.position - estado["z"]))
+        pos = {j.name: j.axis1.position for j in m.joint}
+        with lock:
+            if "lift" in pos:
+                estado["real"] = pos["lift"]
+                estado["err_max"] = max(estado["err_max"], abs(pos["lift"] - estado["z"]))
+            if "mov_x" in pos and "mov_y" in pos:
+                estado["real_xy"] = (pos["mov_x"], pos["mov_y"])
+                if tray is not None:
+                    e = math.hypot(pos["mov_x"] - estado["xy"][0], pos["mov_y"] - estado["xy"][1])
+                    estado["err_xy_max"] = max(estado["err_xy_max"], e)
 
     node.subscribe(Model, "/plataforma/joint_state", on_joint)
     clock_topic = f"/world/{args.world}/clock"
@@ -193,9 +228,12 @@ def main():
         raise SystemExit(f"No se pudo suscribir a {clock_topic}")
 
     print(f"Oscilando ({descripcion(args)}), offset = {args.offset:+.3f} m  ->  {args.topic}")
+    if tray is not None:
+        print(f"Horizontal: {tray.descripcion()}  ->  /plataforma/cmd_x, /plataforma/cmd_y")
     print(f"Reloj: {clock_topic}. Esperando a que Gazebo este corriendo "
           "(boton Play si se lanzo sin -r)...")
 
+    aviso_xy = False
     try:
         t_prev, wall_prev = None, time.time()
         while True:
@@ -203,7 +241,8 @@ def main():
             with lock:
                 t, z, n = estado["t"], estado["z"], estado["n"]
                 real, err_max = estado["real"], estado["err_max"]
-                estado["err_max"] = 0.0
+                xy, real_xy, err_xy = estado["xy"], estado["real_xy"], estado["err_xy_max"]
+                estado["err_max"] = estado["err_xy_max"] = 0.0
             if n == 0:
                 continue
             wall = time.time()
@@ -211,12 +250,23 @@ def main():
                 rtf = (t - t_prev) / (wall - wall_prev)
                 txt_real = "  junta: sin datos" if real is None else \
                     f"  junta real {real:+.3f} m (err max {err_max * 1000:4.1f} mm)"
-                print(f"t_sim = {t:7.2f} s   z = {z:+.3f} m{txt_real}   "
+                txt_xy = ""
+                if tray is not None:
+                    txt_xy = f"   xy ({xy[0]:+.3f}, {xy[1]:+.3f})"
+                    txt_xy += "  mesa X-Y: sin datos" if real_xy is None else \
+                        f" real ({real_xy[0]:+.3f}, {real_xy[1]:+.3f}) err max {err_xy * 1000:4.1f} mm"
+                print(f"t_sim = {t:7.2f} s   z = {z:+.3f} m{txt_real}{txt_xy}   "
                       f"factor tiempo real ~ {rtf:.2f}")
                 if real is not None and err_max > 0.02:
                     print("  AVISO: la plataforma no sigue la consigna"
                           + (" (esta en un tope de la junta)" if abs(real) > 0.2 else "")
                           + ". Reinicia Gazebo; si se repite, avisa en que momento paso.")
+                if tray is not None and real_xy is None and t > 3 and not aviso_xy:
+                    aviso_xy = True
+                    print("  AVISO: /plataforma/joint_state no trae mov_x/mov_y: el modelo de la "
+                          "plataforma es de una version anterior (reemplaza la carpeta del paquete y reinicia Gazebo).")
+                if real_xy is not None and err_xy > 0.02:
+                    print("  AVISO: la mesa X-Y no sigue la consigna (error > 2 cm).")
             t_prev, wall_prev = t, wall
     except KeyboardInterrupt:
         print("\nDetenido.")

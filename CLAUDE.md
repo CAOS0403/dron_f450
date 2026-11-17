@@ -17,9 +17,9 @@ Responde en español, con tono formal y técnico.
 ## Estructura
 - `worlds/plataforma_oscilatoria.sdf` (Iris) y `worlds/plataforma_f450.sdf` (F450; usar `--modelo f450` en los scripts).
 - `models/oscillating_platform`, `models/iris_downcam`, `models/f450_base`, `models/f450_downcam`.
-- `scripts/oscilar_plataforma.py` (perfiles `--perfil seno|suma|cambio|barrido|aleatorio`), `scripts/vision_pad.py`,
+- `scripts/oscilar_plataforma.py` (perfiles `--perfil seno|suma|cambio|barrido|aleatorio`, `--xy zigzag`), `scripts/trayectoria_xy.py`, `scripts/vision_pad.py`,
   `scripts/ver_camara.py`, `scripts/aterrizaje_pd_ff.py` (control).
-- `tools/graficar_log.py`, `tools/comparar_resumen.py`, `tools/prueba_offline.py` (sin Gazebo), `tools/medir_altura.py`.
+- `tools/graficar_log.py`, `tools/comparar_resumen.py` (criterio de 10 cm: `--exy 0.10`), `tools/prueba_offline.py` (sin Gazebo), `tools/medir_altura.py`, `tools/exportar_zigzag.py`.
 - `sitl/f450_sitl.parm`, `sitl/f450_realismo.parm`. `real/` = código y configuración del dron real (`config_dron.json`).
 - Logs: `logs/aterrizaje_<fecha>.csv` (50 Hz) y `logs/resumen.csv`.
 - El README (sección 11) documenta los cambios; mantenerlo al día cuando se modifique algo.
