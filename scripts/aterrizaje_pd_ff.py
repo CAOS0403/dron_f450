@@ -1757,12 +1757,8 @@ class Aterrizaje:
             if faltan:
                 print(f"AVISO: monitor de altura sin {', '.join(faltan)} (no llegan esos mensajes); "
                       "esas pruebas no se hacen.")
-            # chequeo de 1 s de la altura del EKF. Desde el 17 nov va en el primer segundo del lazo
-            # (--t-verif): el dron sigue al pad en X-Y con la altura sostenida, como "quieto" en
-            # vertical. Antes estaba aqui con el dron nivelado: sin GPS, conservaba la velocidad
-            # que traia y la plataforma seguia; en Gazebo el lazo empezaba con 12 cm de error y
-            # 0.2 m/s y el pad salia de la imagen (gz_v1, zigzag)
-            t_fin = ent.t_sim() + (0.0 if a.t_verif > 0 else 1.0)
+            # 1 s revisando antes de tomar el control: con la altura del EKF mal no se vuela
+            t_fin = ent.t_sim() + 1.0
             fallas = []
             dif = vib_z = math.nan
             t_env = 0.0
@@ -1776,9 +1772,8 @@ class Aterrizaje:
                     self._quieto()
                     t_env = time.time()
                 time.sleep(0.02)
-            if a.t_verif <= 0:
-                print(f"Altura del EKF: diferencia con el barometro {dif:+.2f} m/s, vibracion Z "
-                      f"{vib_z:.0f} m/s^2")
+            print(f"Altura del EKF: diferencia con el barometro {dif:+.2f} m/s, vibracion Z "
+                  f"{vib_z:.0f} m/s^2")
             if fallas:
                 txt = "; ".join(fallas)
                 if not a.solo_observar:
@@ -1860,7 +1855,6 @@ class Aterrizaje:
         if self.relativo:
             p[:2] = 0.0
         h_ref = float(np.clip(p[2] - self.kf.p[2], a.h_commit, 2.5))
-        verificando = self.monitor is not None and a.t_verif > 0      # 17 nov: ver _intento
         fase = "alinear"
         aligned_since = None
         wait_since = None
@@ -1980,16 +1974,7 @@ class Aterrizaje:
                 # ---------- altura del EKF creible (MonitorAltura) ----------
                 # En el compromiso (< ~1 s para el contacto) solo se registra: cerca de la
                 # superficie el efecto suelo mueve el barometro
-                if verificando and t - t0 >= a.t_verif:
-                    verificando = False
-                    print(f"[{t - t0:6.2f} s] Altura del EKF verificada: diferencia con el barometro "
-                          f"{mon_dif:+.2f} m/s, vibracion Z {mon_vib:.0f} m/s^2")
-                fallas, avisos, mon_dif, mon_vib, mon_vplat = self._revisar_altura(t, previo=verificando)
-                if fallas and verificando and not a.solo_observar:
-                    print(f"[{t - t0:6.2f} s] NO TOMO EL CONTROL: altura del EKF no creible "
-                          f"({'; '.join(fallas)}). PILOTO: STABILIZE y aterrizar.")
-                    res = "altura_inconsistente"
-                    break
+                fallas, avisos, mon_dif, mon_vib, mon_vplat = self._revisar_altura(t)
                 if fallas and fase != "compromiso":
                     txt = "; ".join(fallas)
                     if a.solo_observar:
@@ -2018,9 +2003,7 @@ class Aterrizaje:
                           f"(h_est {h_est:.2f} m).")
                     res = "devuelto"
                     break
-                if fase == "alinear" and verificando:
-                    pass                    # altura sostenida mientras se verifica el EKF
-                elif fase == "alinear":
+                if fase == "alinear":
                     if h_ref < a.h_hover:
                         h_dot = a.v_climb
                         h_ref = min(h_ref + h_dot * dtc, a.h_hover)
@@ -2883,10 +2866,6 @@ def argumentos(argv=None):
                         "acerca a la plataforma y, por debajo de --h-hover, sube a 0.2 m/s")
     g.add_argument("--t-max", type=float, default=90.0)
     g.add_argument("--h-contacto", type=float, default=0.0)
-    g.add_argument("--t-verif", type=float, default=1.0,
-                   help="s al empezar el lazo en que se verifica la altura del EKF (monitor) con la "
-                        "altura sostenida y siguiendo al pad en X-Y; 0 = el chequeo de antes del 17 nov "
-                        "(1 s nivelado antes de tomar el control)")
     g.add_argument("--t-tel-max", type=float, default=0.5,
                    help="s sin altura del autopiloto que abortan el descenso (F450 por UART + "
                         "MAVProxy: huecos de hasta ~0.3 s; antes del 10 nov el limite era 0.3)")
