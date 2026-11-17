@@ -2056,7 +2056,18 @@ class Aterrizaje:
                             # error de altura a los 0.5 s de bajar)
                             asentado = abs(h_est - h_ref) < a.abort_h / 2.0 and \
                                 abs(v[2] - vp[2]) < 0.25
-                            if plan_tc is not None and tc - plan_tc > 0.5 * P:
+                            if a.fase_ventana > 0:
+                                # 17 nov: ventana de fase. Se arranca en cuanto el dron esta asentado
+                                # y bien centrado (--fase-tol-xy) si la fase de llegada a h_commit
+                                # cae a +-ventana del objetivo. Con el instante exacto habia una sola
+                                # oportunidad por periodo (10 s a 0.1 Hz) y, con el dron derivando
+                                # +-10 cm por la perturbacion, Gazebo agotaba el tiempo (gz_v2)
+                                f_lleg = self.fase_est.fase(t) + 360.0 * T_tot / P
+                                d_fase = (f_lleg - a.fase_compromiso + 180.0) % 360.0 - 180.0
+                                plan_tc = tc
+                                bajando_plan = asentado and e_xy <= a.fase_tol_xy and \
+                                    abs(d_fase) <= a.fase_ventana
+                            elif plan_tc is not None and tc - plan_tc > 0.5 * P:
                                 bajando_plan = asentado    # el instante planeado ya llego
                                 plan_tc = None if not asentado else plan_tc
                             else:
@@ -2776,6 +2787,11 @@ def argumentos(argv=None):
     g.add_argument("--fase-compromiso", type=float, default=315.0,
                    help="sync-modo fase: fase de la plataforma en la que se planea empezar el "
                         "compromiso [grados] (0 = cruce de la media subiendo, 90 = cresta, 270 = valle)")
+    g.add_argument("--fase-ventana", type=float, default=60.0,
+                   help="sync-modo fase: se arranca la bajada si la fase de llegada a h_commit queda a "
+                        "+- esto del objetivo [grados] y el dron esta centrado; 0 = el instante exacto")
+    g.add_argument("--fase-tol-xy", type=float, default=0.08,
+                   help="sync-modo fase con ventana: e_xy maximo para arrancar la bajada [m]")
     g.add_argument("--h-espera", type=float, default=0.80,
                    help="sync-modo fase: altura sobre la plataforma donde se espera el instante de "
                         "bajar [m] (arriba el pad esta lejos del borde de la imagen)")
