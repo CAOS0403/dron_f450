@@ -888,3 +888,47 @@ mode GUIDED_NOGPS        <- orden de inicio: la secuencia autónoma empieza
 - **Para probar la pérdida del pad:** en T2, `--xy-vel 0.15` o mayor (el pad se escapa en los vértices). También puedes activar la secuencia lejos de la plataforma para ver el `sin_pad`.
 - **Cancelación:** cualquier `mode ...` durante la secuencia la cancela (como el switch del radio).
 - **Después de aterrizar:** `disarm force`, o `--al-tocar desarmar` en T5.
+
+## 14. Unión X-Y + F450 y preparación de la campaña final B4 (16–17 nov 2026)
+
+Reglas de trabajo en `CLAUDE.md` ("Reglas de realismo"): toda prueba que cuenta lleva `--ruido-f450 --retraso-f450 --perdida-f450 --perturbacion-f450`, `--fuente-z vz`, el modelo F450 con su cámara real, y **el control no recibe la frecuencia de la plataforma** ni usa la verdad de Gazebo. Criterio de éxito: aterrizó, e_xy ≤ 10 cm, |v_rel| ≤ 0.6 m/s, t ≤ 90 s, pose ≥ 20 Hz, con IC de Wilson al 95 %. Todo está en la rama git `union-xy` (un commit por cambio).
+
+### 14.1 Unión de las dos ramas
+La versión X-Y (8–10 nov: mesa X-Y y zigzag, estimador `rel`, compuertas X-Y del compromiso, devolución del control al piloto, activación con el pad centrado, límite por campo de visión; secciones 12–13) y la del F450 (11–16 nov: sección 11) se unieron sin perder nada de ninguna. Donde chocaban: la tolerancia de aborto lateral es la mayor de las dos reglas; sin pad, el nivelado usa la integral más el trim del estimador `rel`; si la altura del EKF no es creíble al activar, primero se devuelve el control. `real/config_dron.json` no se tocó (la copia de la rama X-Y tenía la orientación de la cámara y el puerto anteriores al 12 nov).
+
+### 14.2 Infraestructura nueva
+| Herramienta | Qué hace |
+|---|---|
+| `tools/prueba_offline.py --modelo f450` | Cámara sintética con la imagen ideal de Gazebo convertida con `CamaraReal` (calibración real), arriba de la imagen = cola, lente 0.10 m, patas 0.157 m. Validada: 1–5 mm de error en la posición del pad. El dron arranca sobre el pad (±15 cm), como lo activa el piloto. Un hilo de OpenCV por proceso. |
+| `tools/regresion_offline.py` | 0.1/0.2/0.3 Hz × (Z sola, Z + zigzag) × 6 corridas en paralelo, con semillas pareadas entre versiones y los criterios completos. Desde el 17 nov con `--vibracion 0.6` (ver 14.4). |
+| `tools/campana_gazebo.py` | Gazebo sin ventana + oscilador + SITL en tmux; verifica (y fija) los parámetros del F450; un "piloto" por MAVLink despega, centra el dron con la verdad (el control nunca la usa) y activa con GUIDED_NOGPS. Reanudable. `tools/verificar_gazebo.sh` (3 por condición) y `tools/campana_b4.sh`. |
+| `tools/escalones_actitud.py` | Escalones de actitud del F450 en Gazebo (sin control ni perturbación): ganancia, retardo y τ. Sirve igual para logs del dron real. |
+
+### 14.3 Cambios de control y evidencia (offline, 36 corridas por versión)
+| Cambio (commit) | Por qué | Regresión |
+|---|---|---|
+| Predicción vertical acotada sin pad y contacto por tiempo | Con `ca` (sin frecuencia), en el compromiso a ciegas la altura estimada llegaba a 1500 m con el dron apoyado; el contacto no se reconocía | 21 → 24/36 |
+| Pad perdido según la última imagen con detección | La medición completa espera la telemetría (hasta 0.4 s): con el retraso de MAVProxy se devolvía el control con el pad a la vista | 25 → 29/36 |
+| Aceleración X-Y de la plataforma acotada y trim promediado sin mediciones | Un cambio de ID dio 1.1 m/s² y, a ciegas en el compromiso, el dron tocó a 59 cm | 29 → 29/36; peor e_xy 59 → 11 cm |
+| 1 s subiendo nivelado para recuperar el pad antes de devolver el control (`--t-recuperar`) | 7 de 7 pérdidas con el pad en el borde de la imagen corta | 29 → 31/36 |
+| Estimador vertical `auto`: armónico con la frecuencia medida en línea (`EstimadorFase`) | Con `ca` el dron seguía mal la altura (12 cm a 0.3 Hz) | 31 → 33/36 |
+| Sincronía por fase (`--sync-modo fase`): espera a 0.80 m y planea la bajada con el periodo y la fase medidos | La espera a 0.40 m duraba hasta un periodo cerca del borde de la imagen; el contacto caía a ~190° a 0.3 Hz | 33/36, \|v_rel\| 0.20–0.39 (antes 0.32–0.47) |
+| Respaldo de la sincronía por tiempo total; aborto lateral temprano en el compromiso (> 0.20 m, 7 cm) | Una espera de 71 s; el error crecía de 4 a 14 cm en el compromiso | 34/36 |
+| Valores por defecto: `--estimador auto`, `--sync-modo fase` (también en el dron real) | — | 34/36 |
+| Tolerancia del chequeo de relojes con el retraso de MAVProxy | Con 0.1 fija, Gazebo daba 1.12 y el script no volaba (también pasaría en el dron) | — |
+| Ruido X-Y del doble con la salida actitud (`--r-xy-escala 2`) | Con el ruido de Gazebo el filtro perseguía el ruido | 11 → 30/36 (con `--vibracion 0.6`) |
+| Sincronía con ventana de ±60° y arranque con el dron centrado (`--fase-ventana`) | Una sola oportunidad por periodo (10 s a 0.1 Hz) | 30 → 28/36 (empate) |
+
+**Probados y descartados:** `--sync-nivel 0.15` (no mejora en las tres frecuencias, sección 11.10); verificación de la altura del EKF siguiendo al pad (`--t-verif`, 30 → 23/36, revertido); la mitad del feedforward de aceleración X-Y (29/36); sin integral X-Y (2/6 en el cribado).
+
+**Ganancias horizontales sin cambio** (ωn 1.0, ζ 0.9, Ki 0.3): margen de fase 32.5° con la planta medida del F450 (retardo 0.13 s + visión = 0.17 s, τ 0.20 s, inclinación ×1.2); ωn 1.1 daría 28.9° (< 30°). No hubo cambios en el procesamiento de visión ni en parámetros del modelo.
+
+### 14.4 Gazebo frente a la prueba offline, y el límite de la perturbación
+- **Verificación en Gazebo (3 por condición, 6 condiciones):** antes de `--r-xy-escala 2` 8/17, con ella 5/18, con la ventana de fase 6/18. Los aterrizajes que se completan cumplen con margen (e_xy ≤ 9 cm, |v_rel| ≤ 0.39 m/s); las fallas son `devuelto` (pad perdido) y tiempo agotado tras abortos laterales: el dron deriva ±10–25 cm.
+- **La prueba offline era optimista:** su cámara casi no tiene ruido; con `--vibracion 0.6` (ajuste a Gazebo, no una medición del F450) reproduce la dispersión de la aceleración estimada (0.28–0.32 m/s²) y el e_xy (10–12 cm) de Gazebo, pero aun así da 28–30/36 contra 5–6/18: no predice bien Gazebo.
+- **El modelo de actitud de Gazebo no es la causa** (escalones, `logs/escalones_17nov`): inclinación medida/pedida 1.03, retardo 0.13 s, τ 0.13 s, aceleración/(g tan pedido) 1.02. Es algo más fácil que el F450 real.
+- **La perturbación es el límite:** sin `--perturbacion-f450` (solo diagnóstico, `logs/diag_sinpert`), 6/6 con e_xy ≤ 3.4 cm, RMS lateral 1.5–3 cm y 1 aborto, en las dos condiciones que con perturbación dan 0–1/3. Con 0.10 m/s² (1 s) y ωn 1.0 el error es del orden de a/ωn² ≈ 10 cm; subir ωn no cumple el margen de 30° con la planta medida.
+- **Inconsistencia en los datos medidos:** el 12 nov el F450 voló estable con Kp 2.0 / Kd 1.5, que con la planta medida tiene solo 15° de margen, y la perturbación de 0.10 m/s² se obtuvo ajustando un modelo lineal a ese mismo vuelo. Planta y perturbación parecen pesimistas. **Mediciones del dron real que lo resolverían:** (1) escalones de actitud en hover (retardo, τ y el factor ×1.2; con la planta de Gazebo, ωn 1.2–1.4 tendría 30–36°); (2) hover de 60 s sobre el pad quieto con `aterrizaje_real.py` observando, para medir la perturbación horizontal directamente.
+
+### 14.5 Campaña B4
+Principal: Z senoidal + zigzag, 20 por frecuencia; referencia: Z sola, 10 por frecuencia; diagnóstico sin perturbación (no cuenta): Z + zigzag, 10 por frecuencia. `tools/campana_b4.sh`, logs en `logs/B4/` y `logs/B4_diag_sin_perturbacion/`. Resultados en `resultados_offline/campana_B4_resumen.md`.
