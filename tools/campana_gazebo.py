@@ -290,7 +290,8 @@ def una_corrida(k, a, extra, pil, ver, dir_out, log):
         return "sin_vuelo"
     # el control arranca antes de la activacion (como en el dron: el script espera)
     salida = open(os.path.join(dir_out, f"intento_{k:02d}.txt"), "w")
-    cmd = [PY, "-u", os.path.join(RAIZ, "scripts", "aterrizaje_pd_ff.py"), *CONTROL_F450, *extra,
+    control = [x for x in CONTROL_F450 if not (a.sin_perturbacion and x == "--perturbacion-f450")]
+    cmd = [PY, "-u", os.path.join(RAIZ, "scripts", "aterrizaje_pd_ff.py"), *control, *extra,
            "--logdir", dir_out, "--etiqueta", a.nombre]
     proc = subprocess.Popen(cmd, stdout=salida, stderr=subprocess.STDOUT, cwd=RAIZ)
 
@@ -345,6 +346,8 @@ def main():
     ap.add_argument("--tol-centrado", type=float, default=0.08)
     ap.add_argument("--timeout", type=float, default=420.0, help="s de reloj de pared por intento")
     ap.add_argument("--sesion", default="b4")
+    ap.add_argument("--sin-perturbacion", action="store_true",
+                    help="SOLO DIAGNOSTICO (no cuenta para la campana): sin --perturbacion-f450")
     ap.add_argument("--sin-lanzar", action="store_true", help="Gazebo, oscilador y SITL ya corren")
     ap.add_argument("--dejar", action="store_true", help="no cerrar Gazebo/SITL al final")
     a = ap.parse_args(argv)
