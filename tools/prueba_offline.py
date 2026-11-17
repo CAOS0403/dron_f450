@@ -534,9 +534,10 @@ def una_corrida(perfil_args, argv_script, rtf=1.0, semilla=0, silencioso=False,
     hilo.start()
     while EntradasMock(mundo).t_sim() < t_inicio:
         time.sleep(0.01)
-    if mundo.tray is not None:
-        # como el piloto (10 nov 2026): con la plataforma trasladandose, el dron empieza sobre
-        # el pad (+-15 cm) y quieto, no donde quedo hace t_inicio s
+    if True:
+        # como el piloto (10 nov 2026; desde el 16 nov tambien sin zigzag): la secuencia se
+        # activa con el pad centrado, asi que el dron empieza sobre el pad (+-15 cm) y quieto,
+        # no donde quedo hace t_inicio s (sin zigzag llegaba a ~30 cm, en el borde de la imagen)
         with mundo.lock:
             pN, pE, _, _ = mundo.xy_plat(mundo.t)
             mundo.r[:2] = (pN + rng.uniform(-0.15, 0.15), pE + rng.uniform(-0.15, 0.15))
