@@ -259,7 +259,9 @@ def centrar(pil, ver, alt, tol, t_max, log):
             else:
                 t_ok = None
         time.sleep(0.1)
-    log.write("  no se pudo centrar el dron\n")
+    (mx, my, _, _), dron = ver.leer()
+    log.write(f"  no se pudo centrar el dron: mesa ({mx:+.2f}, {my:+.2f}), dron {dron}, modo {pil['modo']}, "
+              f"armado {pil['armado']}, altura local {pil['alt']}\n")
     return None
 
 
@@ -302,6 +304,10 @@ def una_corrida(k, a, extra, pil, ver, dir_out, log):
         log.write(f"  {k}: el control no arranco (ver {salida.name})\n")
         return "sin_control"
     e = centrar(pil, ver, a.alt_piloto, a.tol_centrado, 120, log)
+    if e is None:                                 # un reintento: GUIDED otra vez
+        pil.modo(GUIDED)
+        esperar(lambda: pil["modo"] == GUIDED, 5)
+        e = centrar(pil, ver, a.alt_piloto, a.tol_centrado, 90, log)
     if e is None:
         proc.kill()
         return "sin_centrar"
@@ -319,14 +325,6 @@ def una_corrida(k, a, extra, pil, ver, dir_out, log):
         esperar(lambda: pil["modo"] == GUIDED, 5)
         pil.ir(*(lambda m: (m[1], m[0]))(ver.leer()[0][:2]), a.alt_piloto)
     return f"centrado a {e * 100:.0f} cm"
-
-
-def ultima_fila(ruta):
-    try:
-        filas = list(csv.DictReader(open(ruta)))
-        return filas[-1] if filas else None
-    except OSError:
-        return None
 
 
 def main():
@@ -369,8 +367,13 @@ def main():
         # sobrescribe la salida de los que ya terminaron)
         k0 = len([f for f in os.listdir(dir_out) if f.startswith("intento_")])
         for k in range(k0, k0 + a.corridas):
+            n_antes = len(list(csv.DictReader(open(os.path.join(dir_out, "resumen.csv"))))) \
+                if os.path.exists(os.path.join(dir_out, "resumen.csv")) else 0
             nota = una_corrida(k, a, extra, pil, ver, dir_out, log)
-            fila = ultima_fila(os.path.join(dir_out, "resumen.csv")) or {}
+            filas = list(csv.DictReader(open(os.path.join(dir_out, "resumen.csv")))) \
+                if os.path.exists(os.path.join(dir_out, "resumen.csv")) else []
+            # sin fila nueva, el intento no llego a correr (no se muestra la anterior)
+            fila = filas[-1] if len(filas) > n_antes else {"resultado": "NO_CORRIDO"}
             txt = (f"[{time.strftime('%H:%M:%S')}] {a.nombre} intento {k + 1} ({k - k0 + 1}/{a.corridas}): "
                    f"{fila.get('resultado', '-')} "
                    f"e_xy {fila.get('e_xy_real', '-')} v_rel {fila.get('v_rel_real', '-')} "
