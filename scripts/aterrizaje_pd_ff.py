@@ -238,6 +238,16 @@ class PlatformKF:
             self.ax[0].x[1] *= vmax / n
             self.ax[1].x[1] *= vmax / n
 
+    def frenar_z(self, vmax):
+        """Prediccion vertical sin mediciones (16 nov 2026): con 'ca' la aceleracion estimada
+        se extrapola sin limite (en el compromiso, sin el pad en la imagen, la altura estimada
+        llego a 1500 m y el contacto nunca se reconocio). Aceleracion a 0 y velocidad acotada
+        a vmax. El modelo armonico ya es acotado: no se toca."""
+        k = self.ax[2]
+        if k.model == 'ca':
+            k.x[2] = 0.0
+            k.x[1] = min(max(k.x[1], -vmax), vmax)
+
     def frenar_xy(self):
         """Velocidad (y aceleracion) X-Y estimada = 0. Se usa sin pad: una velocidad
         estimada con ruido, extrapolada, arrastraba al dron (Gazebo 3 nov: 0.35 m/s
@@ -1825,6 +1835,7 @@ class Aterrizaje:
         plan_tc = None             # sincronia por fase: instante de contacto planeado
         bajando_plan = False       # ya empezo la bajada planeada desde la altura de espera
         fase_ini_comp = math.nan   # fase estimada al empezar el compromiso
+        t_comp_ini = None          # inicio del compromiso (respaldo del contacto por tiempo)
         motivo_sync = ""
         n_sync_rechazos = 0
         res = None
@@ -1898,6 +1909,8 @@ class Aterrizaje:
                 self.cresta.observar(t, pp[2])
                 if sin_med < a.t_nivelar:          # solo con el pad a la vista (no la prediccion)
                     self.fase_est.observar(t, pp[2])
+                else:                              # sin mediciones: prediccion vertical acotada
+                    self.kf.frenar_z(a.v_max_plat_z)
 
                 # ---------- altura del EKF creible (MonitorAltura) ----------
                 # En el compromiso (< ~1 s para el contacto) solo se registra: cerca de la
@@ -2112,9 +2125,16 @@ class Aterrizaje:
                         stall_since = t if stall_since is None else stall_since
                     else:
                         stall_since = None
+                    t_comp_ini = t if t_comp_ini is None else t_comp_ini
+                    # respaldo: el compromiso no dura mas que su bajada nominal + --t-comp-extra;
+                    # despues el dron lleva segundos empujando contra la plataforma
+                    por_tiempo = t - t_comp_ini > a.h_commit / a.v_commit + a.t_comp_extra
                     contacto = h_est <= a.h_contacto or \
                         (stall_since is not None and t - stall_since >= 0.2) or \
-                        (not a.solo_observar and not veh.armado)
+                        (not a.solo_observar and not veh.armado) or por_tiempo
+                    if por_tiempo:
+                        print(f"[{t - t0:6.2f} s] contacto por tiempo en el compromiso "
+                              f"({t - t_comp_ini:.1f} s; h_est {h_est * 100:+.1f} cm)")
                     if contacto:
                         res = "aterrizo"
                         t_td = t
@@ -2734,6 +2754,11 @@ def argumentos(argv=None):
                    help="con --al-perder-pad buscar: s que, tras --t-nivelar sin pad, el dron sigue "
                         "la prediccion X-Y (velocidad acotada a --v-max-plat) mientras sube; despues "
                         "se nivela. 0 = como el 3 nov")
+    g.add_argument("--v-max-plat-z", type=float, default=0.30,
+                   help="velocidad vertical maxima de la plataforma en la prediccion sin pad [m/s] "
+                        "(la carrera de 25 cm a 0.3 Hz da 0.24 m/s)")
+    g.add_argument("--t-comp-extra", type=float, default=3.0,
+                   help="el contacto se da por hecho si el compromiso dura h_commit / v_commit + esto [s]")
     g.add_argument("--v-max-plat", type=float, default=0.30,
                    help="velocidad X-Y maxima creible de la plataforma respecto al dron [m/s]")
     g.add_argument("--v-subir-sin-pad", type=float, default=0.3,
