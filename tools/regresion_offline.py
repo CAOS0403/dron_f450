@@ -29,7 +29,12 @@ import zlib
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = os.path.join(RAIZ, "logs_offline", "regresion")
-MUNDO_F450 = ["--sensores-f450", "--retraso-f450", "--actitud-f450", "--perturbacion-f450"]
+# --vibracion 0.6 (17 nov): ruido de la medicion X-Y ajustado a Gazebo con el F450 (no medido en
+# el dron real). Sin el, la prueba offline daba e_xy mediano de ~4 cm y 34/36 cuando Gazebo daba
+# ~11 cm; con 0.6 grados, la dispersion de la aceleracion estimada (0.28-0.32 m/s^2) y el e_xy
+# (10-12 cm) son los de Gazebo (logs_offline/calib_vib)
+MUNDO_F450 = ["--sensores-f450", "--retraso-f450", "--actitud-f450", "--perturbacion-f450",
+              "--vibracion", "0.6"]
 SCRIPT_F450 = ["--modelo", "f450", "--salida", "actitud", "--fuente-z", "vz", "--perdida-f450",
                "--sync"]
 FRECUENCIAS = (0.1, 0.2, 0.3)
