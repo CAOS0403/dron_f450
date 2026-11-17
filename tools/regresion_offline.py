@@ -31,7 +31,7 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = os.path.join(RAIZ, "logs_offline", "regresion")
 MUNDO_F450 = ["--sensores-f450", "--retraso-f450", "--actitud-f450", "--perturbacion-f450"]
 SCRIPT_F450 = ["--modelo", "f450", "--salida", "actitud", "--fuente-z", "vz", "--perdida-f450",
-               "--sync", "--estimador", "ca"]
+               "--sync"]
 FRECUENCIAS = (0.1, 0.2, 0.3)
 PLATAFORMAS = (("z", []), ("zz", ["--xy", "zigzag"]))
 

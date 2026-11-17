@@ -2655,10 +2655,11 @@ def argumentos(argv=None):
     g.add_argument("--lado-chico", type=float, default=0.02, help="lado del ID 2 [m]")
     g.add_argument("--preferir", choices=["grande", "chico"], default="grande",
                    help="marcador que se usa si se ven los dos")
-    g.add_argument("--estimador", choices=["armonico", "ca", "auto"], default="armonico",
-                   help="modelo del eje Z de la plataforma. armonico: necesita --freq (la de "
-                        "oscilar_plataforma.py). ca: aceleracion constante, no usa la frecuencia. "
-                        "auto: ca hasta medir el periodo en linea y despues armonico con ese periodo")
+    g.add_argument("--estimador", choices=["armonico", "ca", "auto"], default="auto",
+                   help="modelo del eje Z de la plataforma. auto (por defecto desde el 17 nov): ca "
+                        "hasta medir el periodo en linea y despues armonico con ese periodo; no usa "
+                        "la frecuencia. armonico: necesita --freq (frecuencia conocida). ca: "
+                        "aceleracion constante")
     g.add_argument("--freq", type=float, default=0.3,
                    help="frecuencia de la plataforma [Hz] para el estimador armonico "
                         "(la misma de oscilar_plataforma.py; 0 = quieta). Se ignora con --estimador ca")
@@ -2750,9 +2751,11 @@ def argumentos(argv=None):
                    help="error de altura |h - h_ref| que aborta el descenso [m]")
     g.add_argument("--sync", action="store_true",
                    help="sincronizar el compromiso con la oscilacion (no usa la frecuencia)")
-    g.add_argument("--sync-modo", choices=["subida", "cresta", "fase"], default="subida",
-                   help="subida (por defecto): empezar el compromiso cuando la plataforma sube "
-                        "tras un valle. cresta: justo despues de una cresta")
+    g.add_argument("--sync-modo", choices=["subida", "cresta", "fase"], default="fase",
+                   help="fase (por defecto desde el 17 nov): esperar a --h-espera y planear la bajada "
+                        "con el periodo y la fase medidos en linea para empezar el compromiso en "
+                        "--fase-compromiso. subida: empezar el compromiso a h_commit cuando la "
+                        "plataforma sube tras un valle. cresta: justo despues de una cresta")
     g.add_argument("--sync-nivel", type=float, default=0.25,
                    help="modo subida: fraccion del pico a pico que debe subir sobre el valle")
     g.add_argument("--sync-ventana", type=float, default=4.0,
