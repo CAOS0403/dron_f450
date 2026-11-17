@@ -1,0 +1,23 @@
+# Sesion 051 (12 nov). OJO: la seccion 'Planta horizontal' del final sale de un hover estable en lazo cerrado
+# (comandos de +-1 grado): esta sesgada y NO se uso. La planta usada sigue siendo T 0.17 s, tau 0.20 s, con ganancia 1.2.
+
+=== sesion_051: armado 185 s, en el aire 151 s (STABILIZE 20 s, ALT_HOLD 47 s, LAND 1 s, GUIDED_NOGPS 84 s)
+  hover: PWM medio 1719 us, VFR_HUD.throttle 49 %
+  bateria en el aire: 10.94 -> 10.03 V (p99/p1)
+  vibracion Z en el aire: mediana 15.6, p95 22.0, max 29.7 m/s^2; clipping +0
+  |subida EKF - subida barometro| (1 s) en el aire: mediana 0.11, p99 0.40, max 0.65 m/s (umbral 2.0)
+  MonitorAltura: sin fallas en esta sesion
+  objetivo -> roll: 0.4 Hz |H| 1.15 -1 grados (4 ms, coh 0.87) | 1.2 Hz |H| 1.17 -13 grados (31 ms, coh 0.88) | 2.0 Hz |H| 1.37 -44 grados (63 ms, coh 0.93) | 3.1 Hz |H| 1.16 -86 grados (77 ms, coh 0.91) | 3.9 Hz |H| 0.90 -105 grados (74 ms, coh 0.81)
+  objetivo -> pitch: 0.4 Hz |H| 1.18 -8 grados (59 ms, coh 0.74) | 1.2 Hz |H| 1.33 -16 grados (38 ms, coh 0.84) | 2.0 Hz |H| 1.32 -45 grados (64 ms, coh 0.84) | 3.1 Hz |H| 1.11 -86 grados (77 ms, coh 0.72) | 3.9 Hz |H| 0.98 -112 grados (79 ms, coh 0.46)
+  hover_20261023_031930.csv: alineado (rms 0.06 grados), 72.5 s mandando
+    roll: comando -> objetivo T 0.04 s, tau 0.26 s, K 1.16 (r2 0.95) | comando -> actitud T 0.01 s, tau 0.38 s, K 1.96 (r2 0.83)
+    pitch: comando -> objetivo T 0.06 s, tau 0.20 s, K 1.07 (r2 0.98) | comando -> actitud T 0.01 s, tau 0.39 s, K 1.89 (r2 0.83)
+    cam_yaw (pendiente error/angulo pitch/roll [m/rad], la buena ~0): 0: +1.60/-1.70  90: +1.06/-0.91  180: +0.40/-0.19  270: +0.93/-0.98
+
+Deteccion con el pad en la imagen: 100% de 82 s; con velocidad angular > 40 grados/s: 100%
+
+Planta horizontal: T = 0.04 s (comando -> actitud + vision), tau = 0.38 s
+  aterrizaje_pd_ff (wn 0.8, zeta 1.0)  Kp 0.64 Kd 1.60: margen de fase   42 grados, zeta min 0.54, polo mas lento -0.54 1/s
+  wn 0.75, zeta 0.8                    Kp 0.56 Kd 1.20: margen de fase   41 grados, zeta min 0.62, polo mas lento -0.79 1/s
+  Kp 2.0 / Kd 1.5                      Kp 2.00 Kd 1.50: margen de fase   15 grados, zeta min 0.16, polo mas lento -0.26 1/s
+  propuesta (zeta >= 0.5, polo mas lento lo mas rapido): Kp 0.54, Kd 1.20 (wn 0.73, zeta 0.82)

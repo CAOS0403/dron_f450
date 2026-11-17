@@ -1,0 +1,61 @@
+
+=== sesion_040: armado 119 s, en el aire 22 s (STABILIZE 20 s, ALT_HOLD 0 s, GUIDED_NOGPS 1 s)
+  hover: PWM medio 1676 us, VFR_HUD.throttle 43 %
+  bateria en el aire: 11.59 -> 10.59 V (p99/p1)
+  vibracion Z en el aire: mediana 29.1, p95 39.4, max 44.0 m/s^2; clipping +445
+  |subida EKF - subida barometro| (1 s) en el aire: mediana 3.54, p99 11.23, max 11.31 m/s (umbral 2.0)
+  MonitorAltura: 394 revisiones con falla; la primera 1.7 s despues de despegar: clipping del acelerometro +29 en 5 s
+  roll: tramos en el aire demasiado cortos
+  pitch: tramos en el aire demasiado cortos
+  hover_20261023_005047.csv: alineado (rms 0.29 grados), 1.4 s mandando
+    roll: comando -> objetivo T 0.08 s, tau 0.27 s, K 1.22 (r2 0.98) | comando -> actitud T 0.14 s, tau 0.24 s, K 0.83 (r2 0.94)
+    pitch: comando -> objetivo T 0.06 s, tau 0.29 s, K 1.21 (r2 0.96) | comando -> actitud T 0.13 s, tau 0.39 s, K 1.87 (r2 0.91)
+    cam_yaw (pendiente error/angulo pitch/roll [m/rad], la buena ~0): 0: +2.24/-0.38  90: +2.17/-0.75  180: +0.53/-0.57  270: +0.59/-0.20
+
+=== sesion_042: armado 124 s, en el aire 76 s (STABILIZE 76 s)
+  hover: PWM medio 1700 us, VFR_HUD.throttle 46 %
+  bateria en el aire: 10.86 -> 10.25 V (p99/p1)
+  vibracion Z en el aire: mediana 18.7, p95 27.5, max 35.7 m/s^2; clipping +22
+  |subida EKF - subida barometro| (1 s) en el aire: mediana 0.12, p99 0.51, max 0.68 m/s (umbral 2.0)
+  MonitorAltura: sin fallas en esta sesion
+  objetivo -> roll: 0.4 Hz |H| 1.44 +6 grados (-42 ms, coh 0.79) | 1.2 Hz |H| 1.45 -19 grados (46 ms, coh 0.74) | 2.0 Hz |H| 1.35 -43 grados (62 ms, coh 0.61) | 3.1 Hz |H| 0.71 -82 grados (73 ms, coh 0.11) | 3.9 Hz |H| 0.22 +150 grados (-107 ms, coh 0.00)
+  objetivo -> pitch: 0.4 Hz |H| 1.13 +5 grados (-32 ms, coh 0.64) | 1.2 Hz |H| 1.33 -7 grados (17 ms, coh 0.37) | 2.0 Hz |H| 1.47 -47 grados (67 ms, coh 0.41) | 3.1 Hz |H| 1.28 -80 grados (72 ms, coh 0.16) | 3.9 Hz |H| 0.77 -103 grados (74 ms, coh 0.06)
+
+=== sesion_043: armado 189 s, en el aire 148 s (STABILIZE 80 s, ALT_HOLD 64 s, GUIDED_NOGPS 4 s)
+  hover: PWM medio 1744 us, VFR_HUD.throttle 52 %
+  bateria en el aire: 10.53 -> 9.89 V (p99/p1)
+  vibracion Z en el aire: mediana 18.3, p95 26.2, max 32.5 m/s^2; clipping +19
+  |subida EKF - subida barometro| (1 s) en el aire: mediana 0.12, p99 0.53, max 1.36 m/s (umbral 2.0)
+  MonitorAltura: sin fallas en esta sesion
+  objetivo -> roll: 0.4 Hz |H| 1.14 +0 grados (-1 ms, coh 0.89) | 1.2 Hz |H| 1.31 -20 grados (49 ms, coh 0.93) | 2.0 Hz |H| 1.22 -46 grados (66 ms, coh 0.79) | 3.1 Hz |H| 0.88 -97 grados (86 ms, coh 0.25) | 3.9 Hz |H| 0.82 -104 grados (74 ms, coh 0.13)
+  objetivo -> pitch: 0.4 Hz |H| 1.14 +3 grados (-21 ms, coh 0.56) | 1.2 Hz |H| 1.52 -7 grados (16 ms, coh 0.52) | 2.0 Hz |H| 1.43 -48 grados (69 ms, coh 0.23) | 3.1 Hz |H| 0.97 -88 grados (78 ms, coh 0.07) | 3.9 Hz |H| 0.84 +165 grados (-117 ms, coh 0.02)
+
+=== sesion_045: armado 442 s, en el aire 366 s (STABILIZE 84 s, ALT_HOLD 218 s, GUIDED_NOGPS 64 s)
+  hover: PWM medio 1738 us, VFR_HUD.throttle 51 %
+  bateria en el aire: 10.94 -> 8.84 V (p99/p1)
+  vibracion Z en el aire: mediana 18.0, p95 25.5, max 35.2 m/s^2; clipping +8
+  |subida EKF - subida barometro| (1 s) en el aire: mediana 0.11, p99 0.47, max 0.83 m/s (umbral 2.0)
+  MonitorAltura: sin fallas en esta sesion
+  objetivo -> roll: 0.4 Hz |H| 1.10 +7 grados (-48 ms, coh 0.90) | 1.2 Hz |H| 1.32 -17 grados (41 ms, coh 0.93) | 2.0 Hz |H| 1.30 -53 grados (75 ms, coh 0.91) | 3.1 Hz |H| 1.16 -89 grados (79 ms, coh 0.88) | 3.9 Hz |H| 0.84 -110 grados (78 ms, coh 0.78)
+  objetivo -> pitch: 0.4 Hz |H| 1.09 +6 grados (-45 ms, coh 0.88) | 1.2 Hz |H| 1.37 -19 grados (45 ms, coh 0.91) | 2.0 Hz |H| 1.31 -49 grados (69 ms, coh 0.89) | 3.1 Hz |H| 1.02 -88 grados (79 ms, coh 0.90) | 3.9 Hz |H| 0.87 -115 grados (81 ms, coh 0.73)
+  hover_20261023_021208.csv: alineado (rms 0.08 grados), 2.6 s mandando
+    roll: comando -> objetivo T 0.05 s, tau 0.20 s, K 1.01 (r2 0.98) | comando -> actitud T 0.10 s, tau 0.15 s, K 1.16 (r2 0.74)
+    pitch: comando -> objetivo T 0.06 s, tau 0.19 s, K 1.00 (r2 0.97) | comando -> actitud T 0.14 s, tau 0.19 s, K 1.58 (r2 0.89)
+    cam_yaw (pendiente error/angulo pitch/roll [m/rad], la buena ~0): 0: +1.72/-2.07  90: +1.30/-1.17  180: +0.66/-0.13  270: +1.08/-1.04
+    cam_yaw (pendiente error/angulo pitch/roll [m/rad], la buena ~0): 0: +3.25/-2.84  90: +1.66/-1.62  180: +0.16/+0.04  270: +1.74/-1.18
+  hover_20261023_023005.csv: alineado (rms 0.24 grados), 3.1 s mandando
+    roll: comando -> objetivo T 0.06 s, tau 0.22 s, K 1.03 (r2 0.98) | comando -> actitud T 0.14 s, tau 0.17 s, K 0.96 (r2 0.88)
+    pitch: comando -> objetivo T 0.06 s, tau 0.24 s, K 1.23 (r2 0.79) | comando -> actitud T 0.13 s, tau 0.27 s, K 1.27 (r2 0.61)
+    cam_yaw (pendiente error/angulo pitch/roll [m/rad], la buena ~0): 0: +2.13/-2.10  90: +1.24/-1.17  180: +0.23/-0.22  270: +1.12/-1.16
+  hover_20261023_023510.csv: alineado (rms 0.23 grados), 8.9 s mandando
+    roll: comando -> objetivo T 0.10 s, tau 0.19 s, K 0.85 (r2 0.66) | comando -> actitud T 0.18 s, tau 0.21 s, K 1.44 (r2 0.74)
+    pitch: comando -> objetivo T 0.10 s, tau 0.19 s, K 0.85 (r2 0.72) | comando -> actitud T 0.17 s, tau 0.20 s, K 1.13 (r2 0.76)
+    cam_yaw (pendiente error/angulo pitch/roll [m/rad], la buena ~0): 0: +2.66/-2.75  90: +0.98/-1.79  180: +0.06/-0.05  270: +1.74/-1.01
+
+Deteccion con el pad en la imagen: 95% de 190 s; con velocidad angular > 40 grados/s: 70%
+
+Planta horizontal: T = 0.17 s (comando -> actitud + vision), tau = 0.20 s
+  aterrizaje_pd_ff (wn 0.8, zeta 1.0)  Kp 0.64 Kd 1.60: margen de fase   43 grados, zeta min 0.60, polo mas lento -0.56 1/s
+  wn 0.75, zeta 0.8                    Kp 0.56 Kd 1.20: margen de fase   43 grados, zeta min 0.70, polo mas lento -1.16 1/s
+  Kp 2.0 / Kd 1.5                      Kp 2.00 Kd 1.50: margen de fase   16 grados, zeta min 0.19, polo mas lento -0.35 1/s
+  propuesta (zeta >= 0.5, polo mas lento lo mas rapido): Kp 0.46, Kd 1.12 (wn 0.68, zeta 0.83)
