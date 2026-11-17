@@ -1958,8 +1958,10 @@ class Aterrizaje:
                 # ---------- maquina de estados (landing_sim.py) ----------
                 # pad perdido con --al-perder-pad devolver (9 nov): quieto y control al piloto;
                 # por debajo de --h-devolver-min primero sube (max 3 s)
+                # 16 nov: antes de devolver, --t-recuperar s subiendo nivelado (mas arriba la
+                # camara ve mas); si el pad reaparece, sigue solo
                 if self.al_perder == "devolver" and fase != "compromiso" and \
-                        sin_med > a.t_devolver and \
+                        sin_med > a.t_devolver + a.t_recuperar and \
                         (h_est >= a.h_devolver_min - 0.02 or sin_med > a.t_devolver + 3.0):
                     print(f"[{t - t0:6.2f} s] Pad perdido {sin_med:.2f} s en {fase} "
                           f"(h_est {h_est:.2f} m).")
@@ -2257,7 +2259,9 @@ class Aterrizaje:
                         max(0.0, vp[2] - max((h_est - a.seg_h_min) / a.seg_t, -a.seg_v_alejar))
                     # cerca de la plataforma sube a una altura segura antes de devolver el
                     # control (con la plataforma oscilando, ALT_HOLD a 20 cm no es seguro)
-                    if h_est < (a.h_devolver_min if devolver else a.h_hover):
+                    h_sube = (max(a.h_devolver_min, a.h_hover + 0.4) if a.t_recuperar > 0
+                              else a.h_devolver_min) if devolver else a.h_hover
+                    if h_est < h_sube:
                         vz_esp = max(vz_esp, a.v_subir_sin_pad)
                     vz_esp = min(vz_esp, a.v_max_z)
                 if siguiendo:
@@ -2753,7 +2757,10 @@ def argumentos(argv=None):
                         "prediccion, sube y espera el pad (hasta el 9 nov). Por defecto devolver "
                         "con --salida actitud y buscar con las demas")
     g.add_argument("--t-devolver", type=float, default=0.5,
-                   help="s sin pad (fuera del compromiso) para devolver el control")
+                   help="s sin pad (fuera del compromiso) para devolver el control (mas --t-recuperar)")
+    g.add_argument("--t-recuperar", type=float, default=1.0,
+                   help="s extra sin pad subiendo nivelado (hasta --h-hover + 0.4 m) para recuperarlo "
+                        "antes de devolver el control; 0 = como el 9 nov")
     g.add_argument("--sin-limite-campo", dest="limite_campo", action="store_false",
                    help="no limitar la inclinacion para mantener el pad en la imagen (salida actitud)")
     g.add_argument("--margen-campo-px", type=float, default=20.0,
