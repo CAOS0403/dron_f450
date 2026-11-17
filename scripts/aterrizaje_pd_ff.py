@@ -248,6 +248,17 @@ class PlatformKF:
             k.x[2] = 0.0
             k.x[1] = min(max(k.x[1], -vmax), vmax)
 
+    def acotar_a_xy(self, amax, a_sin_pad=None):
+        """Aceleracion X-Y estimada de la plataforma (modelos ca y rel) acotada a amax; con
+        a_sin_pad (sin mediciones), se fija en ese valor (el trim aprendido) en vez de
+        extrapolar un pico (16 nov: un cambio de ID 2 a ID 1 dio 1.1 m/s^2 en un cuadro y, con
+        0.5 s a ciegas en el compromiso, la estimacion se fue 30 cm y el dron toco a 59 cm)."""
+        for i, k in enumerate(self.ax[:2]):
+            if k.model in ('ca', 'rel'):
+                if a_sin_pad is not None:
+                    k.x[2] = float(a_sin_pad[i])
+                k.x[2] = min(max(k.x[2], -amax), amax)
+
     def frenar_xy(self):
         """Velocidad (y aceleracion) X-Y estimada = 0. Se usa sin pad: una velocidad
         estimada con ruido, extrapolada, arrastraba al dron (Gazebo 3 nov: 0.35 m/s
@@ -1851,7 +1862,7 @@ class Aterrizaje:
         mon_dif = mon_vib = mon_vplat = math.nan
         n_descentrado = 0
         int_xy = np.zeros(2)       # termino integral X-Y [m/s^2] (trim del dron, corriente de aire)
-        trim_ap = np.zeros(2)      # trim del estimador rel (ultimo a_p con el pad a la vista)
+        trim_ap = np.zeros(2)      # trim del estimador rel: a_p promediado (2 s) con el pad a la vista
 
         os.makedirs(a.logdir, exist_ok=True)
         nombre = time.strftime("aterrizaje_%Y%m%d_%H%M%S.csv")
@@ -1917,6 +1928,12 @@ class Aterrizaje:
                     self.fase_est.observar(t, pp[2])
                 else:                              # sin mediciones: prediccion vertical acotada
                     self.kf.frenar_z(a.v_max_plat_z)
+                # X-Y: aceleracion de la plataforma acotada; a ciegas (> 0.15 s, tambien en el
+                # compromiso) vale el trim aprendido, no el ultimo pico
+                if self.kf.init:
+                    self.kf.acotar_a_xy(a.a_max_plat_xy,
+                                        (trim_ap / max(self.k_ff_acc_xy, 1e-6)) if sin_med > 0.15 and
+                                        self.est_xy == "rel" else None)
 
                 # ---------- altura del EKF creible (MonitorAltura) ----------
                 # En el compromiso (< ~1 s para el contacto) solo se registra: cerca de la
@@ -2228,10 +2245,11 @@ class Aterrizaje:
                 siguiendo = sin_pad_total and not devolver and \
                     sin_med <= a.t_nivelar + a.t_seguir_sin_pad
                 sin_pad = sin_pad_total and not siguiendo
-                if not sin_pad_total and self.est_xy == "rel":
+                if sin_med < 0.15 and self.est_xy == "rel":
                     # trim aprendido por el estimador rel (aceleracion de la plataforma +
-                    # perturbaciones); frenar_xy() lo borra al perder el pad
-                    trim_ap = apL[:2] * self.k_ff_acc_xy
+                    # perturbaciones), promediado 2 s; frenar_xy() lo borra al perder el pad
+                    trim_ap += (np.clip(apL[:2], -a.a_max_plat_xy, a.a_max_plat_xy) *
+                                self.k_ff_acc_xy - trim_ap) * min(1.0, dtc / 2.0)
                 vz_esp = 0.0
                 if sin_pad_total:
                     # solo se aleja si la plataforma (estimada) se le viene encima
@@ -2760,6 +2778,9 @@ def argumentos(argv=None):
                    help="con --al-perder-pad buscar: s que, tras --t-nivelar sin pad, el dron sigue "
                         "la prediccion X-Y (velocidad acotada a --v-max-plat) mientras sube; despues "
                         "se nivela. 0 = como el 3 nov")
+    g.add_argument("--a-max-plat-xy", type=float, default=0.5,
+                   help="aceleracion X-Y maxima creible de la plataforma (+ perturbaciones) en el "
+                        "estimador [m/s^2] (zigzag: 0.25; perturbacion del F450: ~0.1)")
     g.add_argument("--v-max-plat-z", type=float, default=0.30,
                    help="velocidad vertical maxima de la plataforma en la prediccion sin pad [m/s] "
                         "(la carrera de 25 cm a 0.3 Hz da 0.24 m/s)")
