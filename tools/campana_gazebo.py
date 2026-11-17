@@ -365,10 +365,14 @@ def main():
         verificar_parametros(pil, os.path.join(RAIZ, "sitl", "f450_sitl.parm"), log)
         # el EKF necesita unos segundos tras arrancar
         esperar(lambda: any("EKF3 IMU0 is using GPS" in x or "origin set" in x for x in pil.textos), 60)
-        for k in range(a.corridas):
+        # al reanudar una campana interrumpida, los intentos siguen la numeracion (no se
+        # sobrescribe la salida de los que ya terminaron)
+        k0 = len([f for f in os.listdir(dir_out) if f.startswith("intento_")])
+        for k in range(k0, k0 + a.corridas):
             nota = una_corrida(k, a, extra, pil, ver, dir_out, log)
             fila = ultima_fila(os.path.join(dir_out, "resumen.csv")) or {}
-            txt = (f"[{time.strftime('%H:%M:%S')}] {a.nombre} {k + 1}/{a.corridas}: {fila.get('resultado', '-')} "
+            txt = (f"[{time.strftime('%H:%M:%S')}] {a.nombre} intento {k + 1} ({k - k0 + 1}/{a.corridas}): "
+                   f"{fila.get('resultado', '-')} "
                    f"e_xy {fila.get('e_xy_real', '-')} v_rel {fila.get('v_rel_real', '-')} "
                    f"t {fila.get('t_aterrizaje', '-')} ({nota})")
             print(txt, flush=True)
