@@ -57,3 +57,51 @@ Es lo que ya conocían de la rama X-Y (LEEME_REAL.md, secciones 7 y 8), ahora ju
   promediado de los últimos 2 s. Antes, un salto al cambiar de ID 1 a ID 2 podía dar un pico que, a
   ciegas, llevaba el dron 30–60 cm fuera del pad en los últimos centímetros.
 - **Probar:** en los aterrizajes, `graficar_log.py` no debe mostrar `plat_aN`/`plat_aE` fuera de ±0.5 m/s².
+
+## 6. Antes de devolver el control: 1 s subiendo nivelado para recuperar el pad (16 nov)
+- **En vuelo:** al perder el pad (fuera del compromiso), el dron se nivela con el trim y sube a 0.3 m/s
+  hasta 1.2 m (`--h-hover` + 0.4) durante 1 s más (`--t-recuperar`); si el pad reaparece, sigue solo.
+  Si no, devuelve el control en ALT_HOLD como antes. En total: 1.5 s sin pad → ALT_HOLD (antes 0.5 s).
+  Cerca de la plataforma (< 0.5 m) sigue la regla de antes: primero sube, máximo 3 s.
+- **Probar:** en hover a ~0.8 m con el script activo, tapar la cámara 1 s y destaparla: debe seguir solo.
+  Taparla 3 s: `CONTROL DEVUELTO AL PILOTO (ALT_HOLD)` ~1.5 s después de taparla, más alto que donde estaba.
+
+## 7. El script mide la frecuencia de la plataforma (16–17 nov). Ya no hace falta `--freq`
+- **En vuelo:** `--estimador auto` (nuevo valor por defecto): el estimador vertical empieza sin suponer
+  frecuencia y, en cuanto mide el periodo de la oscilación con la cámara (unos 2 periodos: ~20 s a 0.1 Hz,
+  ~7 s a 0.3 Hz), pasa al modelo armónico con ese periodo. La terminal imprime
+  `periodo medido X s (f Hz): Z pasa al modelo armonico`. Con eso el dron sigue mejor la altura de la
+  plataforma (RMS de altura offline 4–6 cm a 0.1–0.2 Hz).
+- **`aterrizaje_real.py` ya no exige `--freq`.** Si se da `--estimador armonico --freq F`, funciona como
+  antes (pero en las pruebas que cuentan no se le pasa la frecuencia).
+- **Probar:** observar sin `--volar` con la plataforma oscilando a 0.2 Hz: el periodo medido debe salir
+  4.5–5.5 s.
+
+## 8. Sincronía por fase (17 nov, nuevo valor por defecto de `--sync`)
+- **En vuelo:** después de alinear, el dron espera a **0.80 m** (`--h-espera`) en vez de a 0.40 m. Con el
+  periodo y la fase medidos, calcula cuándo empezar a bajar para llegar a 0.40 m cuando la plataforma va
+  ~45° antes de cruzar su media subiendo (`--fase-compromiso 315`), y baja sin detenerse. Antes esperaba a
+  0.40 m hasta un periodo entero (10 s a 0.1 Hz) con el pad cerca del borde de la imagen: con la
+  perturbación del F450 eso daba abortos y pad perdido. Si no logra sincronizar en 15 s, baja igual.
+  Offline: |v_rel| al tocar 0.20–0.39 m/s (antes 0.32–0.47).
+- **Lo que verá el piloto:** el dron se queda unos segundos a ~0.8 m sobre la plataforma y luego baja de
+  un tirón hasta tocar (≈ 1.6 s de bajada + ≈ 1.5 s de compromiso).
+- **Probar:** con la plataforma a 0.2 Hz, observar en la terminal `-> compromiso (... fase estimada ~300-330
+  grados ...)` y que el contacto ocurra con la plataforma subiendo o en la cresta (`graficar_log.py`).
+
+## 9. Aborto lateral temprano en el compromiso (17 nov)
+- **En vuelo:** mientras el dron siga por encima de 0.20 m sobre la plataforma y vea el pad, el compromiso
+  aborta (sube y reintenta) si el error lateral pasa de 7 cm (`--comp-abort-xy`). Más abajo no aborta,
+  como antes. Con la perturbación medida el error crecía de 3–5 cm a 10–14 cm en los últimos 40 cm.
+- **Probar:** en los logs, `ABORTO en el compromiso` solo debe aparecer con `h` > 20 cm.
+
+## 10. Predicción y límites (resumen de 3 y 5) y chequeo de relojes (17 nov)
+- El chequeo `Relojes: camara/autopiloto` ahora tolera el retraso de MAVProxy por UART (0.1 + 0.35 s /
+  ventana ≈ 0.24). Con 0.1 fijo, una ráfaga retenida al final de la ventana hacía que el script se negara a
+  volar (`El reloj de la camara avanza 1.12 veces...`). Una desincronización real sigue deteniéndolo.
+
+## Ganancias horizontales: sin cambio
+ωn 1.0 / ζ 0.9 / Ki 0.3. Con la planta medida (retardo 0.13 s + visión → 0.17 s, τ 0.20 s, ganancia de
+inclinación 1.2) el margen de fase es **32.5°**; con ωn 1.1 bajaría a 29° (< 30°), así que no se subieron.
+Con un retardo de 0.21 s o τ 0.27 s el margen baja a 27–28°: si en vuelo se ve oscilación horizontal de
+~0.4 Hz, bajar a `--wn-xy 0.9` (35.8°).
