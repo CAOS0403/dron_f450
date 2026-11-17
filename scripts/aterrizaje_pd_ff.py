@@ -2038,10 +2038,12 @@ class Aterrizaje:
                             wait_since = t
                         if not centrado:
                             bajando_plan, plan_tc = False, None
-                        elif quieta or (P is None and t - wait_since > a.sync_max):
-                            bajando_plan = True        # sin oscilacion medible: bajar ya
+                        elif quieta or t - wait_since > a.sync_max:
+                            # sin oscilacion medible o sin poder arrancar en --sync-max s (el
+                            # periodo aparece y desaparece, r5f: 71 s esperando): bajar ya
+                            bajando_plan = True
                             motivo_sync = "plataforma quieta" if quieta else \
-                                f"sin periodo en {a.sync_max:.0f} s"
+                                f"sin sincronia en {a.sync_max:.0f} s"
                         elif P is not None and not bajando_plan:
                             T_tot = max(h_ref - a.h_commit, 0.0) / a.v_descend
                             tc = self.fase_est.proximo(t, a.fase_compromiso, T_tot)
