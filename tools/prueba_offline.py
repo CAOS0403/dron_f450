@@ -53,6 +53,9 @@ import oscilar_plataforma as osc        # noqa: E402
 import trayectoria_xy                   # noqa: E402
 from vision_pad import ALTO, ANCHO, FUENTE_F450, K, R_FRD_CV, CamaraReal   # noqa: E402
 
+# un hilo de OpenCV por proceso: la prueba corre en tiempo real y varias corridas en paralelo
+# con los hilos por defecto saturaban la maquina (factor de tiempo real 0.36-0.67, 16 nov)
+cv2.setNumThreads(1)
 G = 9.81
 Z_PLAT = 0.45            # altura media de la superficie [m]
 LADO_TEX = 0.30          # lado de la textura del pad [m]

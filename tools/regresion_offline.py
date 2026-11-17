@@ -108,7 +108,9 @@ def correr(a, extra):
                *xy, "--repeticiones", str(a.reps), "--semilla-base", str(semilla_celda - crc),
                *MUNDO_F450, "--", *script]
         salida = open(os.path.join(d, "salida.txt"), "w")
-        procs.append((clave, subprocess.Popen(cmd, stdout=salida, stderr=subprocess.STDOUT, cwd=RAIZ)))
+        env = dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1")
+        procs.append((clave, subprocess.Popen(cmd, stdout=salida, stderr=subprocess.STDOUT, cwd=RAIZ,
+                                              env=env)))
     for clave, p in procs:
         p.wait()
         print(f"  {clave}: terminado (codigo {p.returncode})", flush=True)
