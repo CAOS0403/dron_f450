@@ -1649,8 +1649,12 @@ class Aterrizaje:
                                  "Pixhawk).")
             if None not in (tg0, tg1, tb0, tb1) and tb1 - tb0 > 0.2:
                 razon = (tg1 - tg0) / (tb1 - tb0)
-                print(f"Relojes: camara/autopiloto = {razon:.3f} (debe ser ~1)")
-                if abs(razon - 1.0) > 0.1:
+                # tolerancia: 10 % mas el retraso de entrega de la telemetria (MAVProxy por UART
+                # la retiene hasta ~0.3 s; tb1 es el ultimo ATTITUDE procesado). Con 0.1 fijo,
+                # una retencion al final de la ventana daba 1.12 y el script no volaba (17 nov)
+                tol = 0.1 + 0.35 / (tb1 - tb0)
+                print(f"Relojes: camara/autopiloto = {razon:.3f} (debe ser ~1, tolerancia {tol:.2f})")
+                if abs(razon - 1.0) > tol:
                     problemas.append(f"El reloj de la camara avanza {razon:.2f} veces lo que el "
                                      "del autopiloto. En simulacion: Gazebo y SITL no estan "
                                      "sincronizados (cierra los dos y abre primero Gazebo y "
