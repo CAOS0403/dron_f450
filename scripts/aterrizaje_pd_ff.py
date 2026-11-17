@@ -2227,7 +2227,7 @@ class Aterrizaje:
         elif res == "aterrizo":
             print("Verdad (Gazebo):      no disponible (sin /dynamic_pose/info o /plataforma/joint_state)")
         print(f"Log: {ruta_log}")
-        fila.update(seg_s=round(n_seg / a.rate, 2), salida=a.salida)
+        fila.update(seg_s=round(n_seg / a.rate, 2), salida=a.salida, log=os.path.basename(ruta_log))
         agregar_resumen(os.path.join(a.logdir, "resumen.csv"), fila)
         if contacto_piloto:
             self._sostener_contacto(yaw0)
@@ -2278,7 +2278,8 @@ CAMPOS_RESUMEN = ["fecha", "resultado", "modo", "estimador", "sync", "etiqueta",
                   "e_xy_est", "v_rel_est", "e_xy_real", "v_rel_real", "vz_plat_real",
                   "salida", "seg_s",
                   # 8 nov 2026: plataforma que se traslada en X-Y
-                  "estimador_xy", "rms_xy", "rms_xy_real", "v_rel_xy_real", "v_plat_xy_real"]
+                  "estimador_xy", "rms_xy", "rms_xy_real", "v_rel_xy_real", "v_plat_xy_real",
+                  "log"]
 
 
 def agregar_resumen(ruta, fila):
