@@ -120,8 +120,10 @@ class Piloto:
                 if t == "HEARTBEAT" and msg.type != self.mu.mavlink.MAV_TYPE_GCS:
                     self.estado["modo"] = msg.custom_mode
                     self.estado["armado"] = bool(msg.base_mode & self.mu.mavlink.MAV_MODE_FLAG_SAFETY_ARMED)
-                elif t == "GLOBAL_POSITION_INT":
-                    self.estado["alt"] = msg.relative_alt / 1000.0
+                elif t == "LOCAL_POSITION_NED":
+                    # altura en el marco de las consignas (origen = origen del mundo); la
+                    # relative_alt se mide desde donde se armo (sobre la plataforma)
+                    self.estado["alt"] = -msg.z
                 elif t == "ATTITUDE":
                     self.estado["yaw"] = msg.yaw
                 elif t == "PARAM_VALUE":
