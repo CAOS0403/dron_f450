@@ -31,8 +31,10 @@ Responde en español, con tono formal y técnico.
 3. `cd ~/ardupilot && sim_vehicle.py -v ArduCopter -f gazebo-iris --model JSON --console`
    - Primera vez con el F450: agregar `-w --add-param-file=$HOME/dron_f450_sim/sitl/f450_sitl.parm`.
    - `-w` borra `FRAME_CLASS`/`FRAME_TYPE`: volver a fijar 1 y 1 si aparece el aviso PreArm.
-4. `/usr/bin/python3 scripts/aterrizaje_pd_ff.py --modelo f450 --salida actitud --fuente-z vz --ruido-f450 --retraso-f450 --perdida-f450 --perturbacion-f450 --freq 0.3 --etiqueta <nombre>`
-   (misma `--freq` que el paso 2; sin frecuencia: `--estimador ca --sync`).
+4. `/usr/bin/python3 scripts/aterrizaje_pd_ff.py --modelo f450 --salida actitud --fuente-z vz --ruido-f450 --retraso-f450 --perdida-f450 --perturbacion-f450 --sync --etiqueta <nombre>`
+   (sin `--freq`: desde el 17 nov el estimador `auto` mide la frecuencia en línea y la sincronía es por fase).
+   Automatizado: `tools/campana_gazebo.py` (una condición), `tools/verificar_gazebo.sh` (3 por condición),
+   `tools/campana_b4.sh` (campaña final). Offline: `tools/regresion_offline.py --nombre <version>`.
 5. Analizar con `tools/graficar_log.py` y `tools/comparar_resumen.py`.
 
 ## Reglas
@@ -90,7 +92,8 @@ medición del dron real haría falta.
 - No preguntar en cada paso. Detenerse y preguntar solo si: se necesita cambiar algo de la sección 1; una decisión afecta
   la seguridad del vuelo real; un problema sigue sin resolverse después de tres intentos.
 
-## Pendiente (13 nov 2026)
-- Probar en Gazebo la lógica nueva de la salida actitud (ωn 1.0 / ζ 0.9, `--ki-xy 0.3`, `--k-radio 0.25`) con el modelo F450.
-- Campaña B4: `--ruido-f450 --retraso-f450 --perdida-f450 --perturbacion-f450`.
+## Pendiente (17 nov 2026)
+- Campaña B4 en curso/terminada: `tools/campana_b4.sh`, resultados en `resultados_offline/campana_B4_resumen.md`.
+- El límite en Gazebo es la perturbación horizontal medida (README 14.4). Mediciones del F450 real pendientes:
+  escalones de actitud en hover (retardo, τ, factor ×1.2) y hover de 60 s con `aterrizaje_real.py` observando.
 - El modelo F450 no incluye efecto suelo, contacto real de las patas ni caída de empuje con la batería; la masa (1.10 kg) es provisional.

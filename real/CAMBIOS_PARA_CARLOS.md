@@ -109,6 +109,24 @@ Es lo que ya conocían de la rama X-Y (LEEME_REAL.md, secciones 7 y 8), ahora ju
 - **Probar:** hover de 30 s sobre el pad quieto: en `graficar_log.py` el error horizontal debe quedar en
   pocos cm y `plat_aN`/`plat_aE` en ±0.1–0.2 m/s².
 
+## 12. Sincronía por fase con ventana (17 nov)
+- **En vuelo:** a 0.80 m el dron empieza a bajar en cuanto está asentado y centrado a ≤ 8 cm, si la fase
+  en que llegará a 0.40 m queda a ±60° de la planeada (antes: un solo instante por periodo, uno cada 10 s
+  a 0.1 Hz). `--fase-ventana 0` = como antes.
+- **Probar:** con la plataforma a 0.1 Hz, el tiempo desde `-> descenso` hasta `-> compromiso` no debe pasar
+  de un periodo si el dron está centrado.
+
+## Mediciones que pedimos (17 nov)
+En la simulación, con la perturbación horizontal medida el 12 nov (0.10 m/s²), el dron deriva ±10 cm y
+solo ~1/3 de los aterrizajes se completa; sin ella aterriza 6/6 con < 4 cm. Las ganancias no se pueden subir
+porque, con la respuesta de actitud medida (τ 0.20 s, inclinación ×1.2), el margen de fase bajaría de 30°.
+Pero el 12 nov el dron voló estable con Kp 2.0 / Kd 1.5 (15° con esa planta): los datos parecen pesimistas.
+1. **Escalones de actitud en hover** (GUIDED_NOGPS, ±2° y ±4°, 1.5 s, roll y pitch, con el piloto listo):
+   `tools/escalones_actitud.py` hace lo mismo en Gazebo; con el log de MAVLink (ATTITUDE y comando) se
+   analiza igual (`--solo-analizar`). Interesa: retardo, τ y si la inclinación es de verdad 1.2 × la pedida.
+2. **Hover de 60 s sobre el pad quieto** con `python3 real/aterrizaje_real.py` observando (sin `--volar`)
+   mientras tu script sostiene el hover: da la perturbación horizontal con la medición de la cámara.
+
 ## Ganancias horizontales: sin cambio
 ωn 1.0 / ζ 0.9 / Ki 0.3. Con la planta medida (retardo 0.13 s + visión → 0.17 s, τ 0.20 s, ganancia de
 inclinación 1.2) el margen de fase es **32.5°**; con ωn 1.1 bajaría a 29° (< 30°), así que no se subieron.
