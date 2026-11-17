@@ -1904,7 +1904,13 @@ class Aterrizaje:
                 pp, vp, ap = self.kf.p, self.kf.v, self.kf.a
                 e_xy = math.hypot(pp[0] - p[0], pp[1] - p[1])
                 h_est = p[2] - pp[2]
-                sin_med = t - (self.t_ult_med if self.t_ult_med is not None else t0)
+                # tiempo sin VER el pad: ultima imagen con deteccion (X-Y de inmediato), no la
+                # ultima medicion completa, que espera la telemetria de su instante hasta
+                # --espera-tel (con el retraso de MAVProxy, el pad "se perdia" 0.5 s estando a
+                # la vista y se devolvia el control; r0, 16 nov). La telemetria vieja tiene su
+                # propio limite (--t-tel-max)
+                t_vista = max(x for x in (self.t_ult_med, self.t_ult_xy, t0) if x is not None)
+                sin_med = t - t_vista
                 h_dot = 0.0
                 self.cresta.observar(t, pp[2])
                 if sin_med < a.t_nivelar:          # solo con el pad a la vista (no la prediccion)
