@@ -2799,8 +2799,10 @@ def argumentos(argv=None):
                         "aceleracion del dron (de su actitud) como entrada; es el de la salida actitud. "
                         "ca: aceleracion constante con la posicion del dron (velacc). cv: velocidad "
                         "constante (hasta el 8 nov). Por defecto rel con actitud/--relativo, si no ca")
-    g.add_argument("--r-xy-escala", type=float, default=1.0,
-                   help="escala de la desviacion de la medicion X-Y del pad (0.003 + 0.010 h m)")
+    g.add_argument("--r-xy-escala", type=float, default=None,
+                   help="escala de la desviacion de la medicion X-Y del pad (0.003 + 0.010 h m). Por "
+                        "defecto 2 con la salida actitud (17 nov: con el ruido de Gazebo, 1 hacia que el "
+                        "filtro persiguiera el ruido; regresion 11/36 -> 31/36) y 1 con las demas")
     g.add_argument("--q-xy-ca", type=float, default=3.0,
                    help="densidad del jerk de los estimadores X-Y ca y rel [m^2/s^5]")
     g.add_argument("--k-ff-acc-xy", type=float, default=1.0,
@@ -2896,6 +2898,8 @@ def argumentos(argv=None):
             setattr(a, nombre, con_act if act else normal)
     if a.q_xy is None:
         a.q_xy = 0.5 if (act or a.relativo) else 0.02
+    if a.r_xy_escala is None:
+        a.r_xy_escala = 2.0 if act else 1.0
     if a.perdida_f450:
         a.perdida_det, a.rafaga_det = 0.05, 2.2
     return a
