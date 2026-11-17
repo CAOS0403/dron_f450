@@ -336,6 +336,132 @@ class SincroContacto:
         return False, None
 
 
+class EstimadorFase:
+    """Periodo y fase de la oscilacion vertical de la plataforma, EN LINEA (16 nov 2026).
+    El control no conoce la frecuencia: la mide de la altura estimada de la plataforma
+    (filtro de Kalman, a partir de la camara y de la altura del dron; nunca de la verdad).
+
+    La altura pasa por un paso bajo (tau 0.2 s). Crestas y valles con histeresis
+    delta = max(delta_min, frac * pico a pico); se guarda el instante del extremo (no el de
+    la deteccion, que llega delta despues) y se descartan los extremos que difieren del
+    anterior menos del 40 % del pico a pico (ruido). Semiperiodo = tiempo entre extremos
+    consecutivos; periodo = 2 x mediana de los ultimos n_semi. Fase en grados con la
+    convencion de la sincronia: 0 = cruce de la media subiendo, 90 = cresta, 180 = cruce
+    bajando, 270 = valle. Listo con >= 4 extremos, semiperiodos consistentes (dispersion
+    < 25 %) y pico a pico >= quieta. Sigue observando en todas las fases y entre intentos:
+    un aborto no hace esperar otro periodo."""
+
+    def __init__(self, delta_min=0.02, frac=0.20, quieta=0.02, n_semi=3, p_min=1.5, p_max=20.0,
+                 tau=0.2):
+        self.delta_min, self.frac, self.quieta = delta_min, frac, quieta
+        self.n_semi, self.p_min, self.p_max, self.tau = n_semi, p_min, p_max, tau
+        self.extremos = collections.deque(maxlen=10)   # (t, 'max'/'min', z)
+        self.buscando = None                           # 'max' o 'min'
+        self.cand = None                               # (t, z) del extremo candidato
+        self.hist = collections.deque()                # (t, z filtrada) para el pico a pico
+        self.ventana = 1.5 * p_max
+        self.zf = None
+        self.t_ant = None
+
+    def observar(self, t, z):
+        if self.zf is None:
+            self.zf, self.t_ant = z, t
+        dt = t - self.t_ant
+        if dt <= 0:
+            return
+        self.t_ant = t
+        self.zf += (z - self.zf) * min(1.0, dt / self.tau)
+        z = self.zf
+        self.hist.append((t, z))
+        while self.hist and self.hist[0][0] < t - self.ventana:
+            self.hist.popleft()
+        delta = max(self.delta_min, self.frac * self.pico_a_pico())
+        if self.cand is None:
+            self.cand = (t, z)
+            return
+        if self.buscando is None:                       # primer movimiento claro
+            if z - self.cand[1] > delta:
+                self.buscando, self.cand = "max", (t, z)
+            elif self.cand[1] - z > delta:
+                self.buscando, self.cand = "min", (t, z)
+            return
+        if self.buscando == "max":
+            if z >= self.cand[1]:
+                self.cand = (t, z)
+            elif self.cand[1] - z > delta:
+                self._extremo("max")
+                self.buscando, self.cand = "min", (t, z)
+        else:
+            if z <= self.cand[1]:
+                self.cand = (t, z)
+            elif z - self.cand[1] > delta:
+                self._extremo("min")
+                self.buscando, self.cand = "max", (t, z)
+
+    def _extremo(self, tipo):
+        t, z = self.cand
+        if self.extremos:
+            t0, tipo0, z0 = self.extremos[-1]
+            if t - t0 < 0.5 * self.p_min or abs(z - z0) < 0.4 * self.pico_a_pico():
+                # semiperiodo imposible o salto chico: ruido. Si es del mismo tipo que el
+                # ultimo extremo y mas marcado, lo reemplaza
+                if tipo == tipo0 and ((tipo == "max" and z > z0) or (tipo == "min" and z < z0)):
+                    self.extremos[-1] = (t, tipo, z)
+                return
+            if tipo == tipo0:                           # dos del mismo tipo: quedarse con el mas marcado
+                if (tipo == "max" and z > z0) or (tipo == "min" and z < z0):
+                    self.extremos[-1] = (t, tipo, z)
+                return
+        self.extremos.append((t, tipo, z))
+
+    def pico_a_pico(self):
+        if len(self.hist) < 2:
+            return 0.0
+        zs = [z for _, z in self.hist]
+        return max(zs) - min(zs)
+
+    def _semis(self):
+        ex = list(self.extremos)
+        return [b[0] - a[0] for a, b in zip(ex, ex[1:]) if a[1] != b[1]][-self.n_semi:]
+
+    def periodo(self):
+        semis = self._semis()
+        if not semis:
+            return None
+        P = 2.0 * float(np.median(semis))
+        return P if self.p_min <= P <= self.p_max else None
+
+    def listo(self):
+        semis = self._semis()
+        if len(self.extremos) < 4 or len(semis) < 2 or self.pico_a_pico() < self.quieta:
+            return False
+        m = float(np.median(semis))
+        return self.periodo() is not None and max(abs(x - m) for x in semis) <= 0.25 * m
+
+    def fase(self, t):
+        """Fase [grados] en el instante t, o None si no esta listo."""
+        if not self.listo():
+            return None
+        P = self.periodo()
+        t_e, tipo, _ = self.extremos[-1]
+        # el paso bajo atrasa la senal atan(w tau) / w: el extremo real fue antes
+        w = 2.0 * math.pi / P
+        t_e -= math.atan(w * self.tau) / w
+        base = 90.0 if tipo == "max" else 270.0
+        return (base + 360.0 * (t - t_e) / P) % 360.0
+
+    def proximo(self, t, fase_obj, t_min):
+        """Primer instante >= t + t_min en que la fase vale fase_obj, o None."""
+        f = self.fase(t)
+        if f is None:
+            return None
+        P = self.periodo()
+        dt = ((fase_obj - f) % 360.0) / 360.0 * P
+        while dt < t_min:
+            dt += P
+        return t + dt
+
+
 def sat_vec(v, m):
     n = float(np.linalg.norm(v))
     return v if n <= m else v * (m / n)
@@ -1119,6 +1245,9 @@ class Aterrizaje:
         # al perder el pad (9 nov 2026): 'devolver' = quieto y el control vuelve al piloto
         # (dron real: el piloto vuela a mano y activa la secuencia con GUIDED_NOGPS)
         self.al_perder = a.al_perder_pad or ("devolver" if self.actitud else "buscar")
+        # sincronia por fase (16 nov 2026): periodo y fase medidos en linea; dura todo el vuelo
+        self.fase_est = EstimadorFase(quieta=a.sync_quieta)
+        self.sync_fase = a.sync and a.sync_modo == "fase"
         self.modo_piloto = MODOS[a.modo_piloto]
         self._reiniciar_estimacion()
         self.ult_id = 0
@@ -1693,6 +1822,9 @@ class Aterrizaje:
         t_maniobra = -1e9          # ultima vez que la plataforma acelero en X-Y
         t_xy_malo = None           # desde cuando no se cumplen las condiciones X-Y a h_commit
         t_espera_sync = math.nan
+        plan_tc = None             # sincronia por fase: instante de contacto planeado
+        bajando_plan = False       # ya empezo la bajada planeada desde la altura de espera
+        fase_ini_comp = math.nan   # fase estimada al empezar el compromiso
         motivo_sync = ""
         n_sync_rechazos = 0
         res = None
@@ -1764,6 +1896,8 @@ class Aterrizaje:
                 sin_med = t - (self.t_ult_med if self.t_ult_med is not None else t0)
                 h_dot = 0.0
                 self.cresta.observar(t, pp[2])
+                if sin_med < a.t_nivelar:          # solo con el pad a la vista (no la prediccion)
+                    self.fase_est.observar(t, pp[2])
 
                 # ---------- altura del EKF creible (MonitorAltura) ----------
                 # En el compromiso (< ~1 s para el contacto) solo se registra: cerca de la
@@ -1821,6 +1955,42 @@ class Aterrizaje:
                         else math.inf
                     centrado = e_xy < radio_ok
                     h_dot = -a.v_descend if centrado else 0.0
+                    if self.sync_fase and h_ref <= a.h_espera + 1e-6:
+                        # sincronia por fase (16 nov 2026): a --h-espera se baja solo segun el
+                        # plan (para llegar a h_commit en --fase-compromiso) y sin detenerse.
+                        # Se planea el INICIO del compromiso y no el contacto: la bajada dura lo
+                        # previsto ((h - h_commit) / v_descend), pero el compromiso dura 0.9-2 s
+                        # segun la fase (la plataforma sube hacia el dron o se aleja)
+                        P = self.fase_est.periodo() if self.fase_est.listo() else None
+                        quieta = self.fase_est.pico_a_pico() < a.sync_quieta and \
+                            t - t0 > a.sync_ventana
+                        if wait_since is None:
+                            wait_since = t
+                        if not centrado:
+                            bajando_plan, plan_tc = False, None
+                        elif quieta or (P is None and t - wait_since > a.sync_max):
+                            bajando_plan = True        # sin oscilacion medible: bajar ya
+                            motivo_sync = "plataforma quieta" if quieta else \
+                                f"sin periodo en {a.sync_max:.0f} s"
+                        elif P is not None and not bajando_plan:
+                            T_tot = max(h_ref - a.h_commit, 0.0) / a.v_descend
+                            tc = self.fase_est.proximo(t, a.fase_compromiso, T_tot)
+                            # no arrancar con el dron lejos de la referencia o con velocidad
+                            # vertical relativa (sobrepaso al llegar a h_hover: abortaba por
+                            # error de altura a los 0.5 s de bajar)
+                            asentado = abs(h_est - h_ref) < a.abort_h / 2.0 and \
+                                abs(v[2] - vp[2]) < 0.25
+                            if plan_tc is not None and tc - plan_tc > 0.5 * P:
+                                bajando_plan = asentado    # el instante planeado ya llego
+                                plan_tc = None if not asentado else plan_tc
+                            else:
+                                plan_tc = tc
+                                bajando_plan = asentado and tc - T_tot <= t + dtc
+                            if bajando_plan:
+                                motivo_sync = (f"bajada planeada desde la fase "
+                                               f"{self.fase_est.fase(t):.0f} grados, periodo {P:.2f} s, "
+                                               f"compromiso planeado a {a.fase_compromiso:.0f} grados")
+                        h_dot = -a.v_descend if (centrado and bajando_plan) else 0.0
                     h_ref += h_dot * dtc
                     motivo = None
                     # con --k-radio, lejos de la plataforma se tolera mas error antes de abortar:
@@ -1843,7 +2013,31 @@ class Aterrizaje:
                         n_aborts += 1
                         aligned_since = None
                         wait_since = None
+                        bajando_plan, plan_tc = False, None
                         print(f"[{t - t0:6.2f} s] ABORTO ({motivo}) -> alinear")
+                    elif h_ref <= a.h_commit and self.sync_fase:
+                        # bajada planeada: el compromiso empieza al llegar, si el dron esta
+                        # centrado y sin deslizar; si no, aborta (arriba la camara ve mas) y
+                        # se planea de nuevo con la fase, que se sigue midiendo
+                        h_ref = a.h_commit
+                        v_rel_xy = math.hypot(vp[0] - v[0], vp[1] - v[1])
+                        if e_xy <= a.commit_tol_xy and v_rel_xy <= a.commit_tol_vxy:
+                            fase = "compromiso"
+                            t_espera_sync = t - wait_since if wait_since is not None else 0.0
+                            wait_since = None
+                            bajando_plan, plan_tc = False, None
+                            fase_ini_comp = self.fase_est.fase(t) if self.fase_est.listo() else math.nan
+                            print(f"[{t - t0:6.2f} s] -> compromiso (h_est {h_est * 100:.1f} cm, "
+                                  f"vz plataforma {vp[2]:+.2f} m/s, fase estimada {fase_ini_comp:.0f} "
+                                  f"grados; {motivo_sync}; espera {t_espera_sync:.1f} s)")
+                        else:
+                            fase = "alinear"
+                            n_aborts += 1
+                            aligned_since = None
+                            wait_since = None
+                            bajando_plan, plan_tc = False, None
+                            print(f"[{t - t0:6.2f} s] ABORTO (sin ventana X-Y a h_commit: e_xy "
+                                  f"{e_xy * 100:.1f} cm, v_rel_xy {v_rel_xy:.2f} m/s) -> alinear")
                     elif h_ref <= a.h_commit:
                         h_ref = a.h_commit
                         h_dot = 0.0
@@ -2197,6 +2391,11 @@ class Aterrizaje:
               f"esperas por X-Y {n_xy_rechazos / a.rate:.1f} s)")
         if a.sync and math.isfinite(t_espera_sync):
             print(f"Espera de sincronia:  {t_espera_sync:5.1f} s ({motivo_sync})")
+        if self.sync_fase:
+            P = self.fase_est.periodo()
+            print(f"Periodo estimado en linea: {P:.2f} s" if P else "Periodo estimado en linea: -"
+                  + (f"; fase al empezar el compromiso {fase_ini_comp:.0f} grados"
+                     if math.isfinite(fase_ini_comp) else ""))
         fila = dict(fecha=time.strftime("%Y-%m-%d %H:%M:%S"), resultado=res, modo=modo,
                     estimador=a.estimador, sync=int(a.sync), etiqueta=a.etiqueta,
                     estimador_xy=self.est_xy, rms_xy=round(rms_xy, 4),
@@ -2449,7 +2648,7 @@ def argumentos(argv=None):
                    help="error de altura |h - h_ref| que aborta el descenso [m]")
     g.add_argument("--sync", action="store_true",
                    help="sincronizar el compromiso con la oscilacion (no usa la frecuencia)")
-    g.add_argument("--sync-modo", choices=["subida", "cresta"], default="subida",
+    g.add_argument("--sync-modo", choices=["subida", "cresta", "fase"], default="subida",
                    help="subida (por defecto): empezar el compromiso cuando la plataforma sube "
                         "tras un valle. cresta: justo despues de una cresta")
     g.add_argument("--sync-nivel", type=float, default=0.25,
@@ -2465,6 +2664,12 @@ def argumentos(argv=None):
     g.add_argument("--sync-tol-h", type=float, default=None,
                    help="|h - h_commit| maximo [m] para empezar el compromiso con --sync "
                         "(por defecto no se exige)")
+    g.add_argument("--fase-compromiso", type=float, default=315.0,
+                   help="sync-modo fase: fase de la plataforma en la que se planea empezar el "
+                        "compromiso [grados] (0 = cruce de la media subiendo, 90 = cresta, 270 = valle)")
+    g.add_argument("--h-espera", type=float, default=0.80,
+                   help="sync-modo fase: altura sobre la plataforma donde se espera el instante de "
+                        "bajar [m] (arriba el pad esta lejos del borde de la imagen)")
     g.add_argument("--sync-max", type=float, default=15.0,
                    help="s maximos de espera antes de comprometerse sin sincronia")
     g.add_argument("--sin-ff", action="store_true", help="desactivar el feedforward")
