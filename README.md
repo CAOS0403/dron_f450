@@ -932,3 +932,13 @@ La versión X-Y (8–10 nov: mesa X-Y y zigzag, estimador `rel`, compuertas X-Y 
 
 ### 14.5 Campaña B4
 Principal: Z senoidal + zigzag, 20 por frecuencia; referencia: Z sola, 10 por frecuencia; diagnóstico sin perturbación (no cuenta): Z + zigzag, 10 por frecuencia. `tools/campana_b4.sh`, logs en `logs/B4/` y `logs/B4_diag_sin_perturbacion/`. Resultados en `resultados_offline/campana_B4_resumen.md`.
+
+**Resultados (17 nov, 120 aterrizajes, detalle en `resultados_offline/campana_B4_resumen.md`):**
+
+| Campaña | 0.1 Hz | 0.2 Hz | 0.3 Hz | Total (IC95) |
+|---|---|---|---|---|
+| Principal: Z + zigzag (20 por f) | 8/20 | 12/20 | 8/20 | **28/60, 47 % (35–59 %)** |
+| Referencia: Z sola (10 por f) | 6/10 | 3/10 | 5/10 | **14/30, 47 % (30–64 %)** |
+| Diagnóstico sin perturbación (no cuenta) | 9/10 | 9/10 | 10/10 | 28/30, 93 % (79–98 %) |
+
+42 de los 43 aterrizajes con perturbación tocaron a ≤ 9.5 cm (uno a 13 cm), con |v_rel| ≤ 0.51 m/s. Las fallas son de completar el aterrizaje: 22 por tiempo y 25 por pad perdido (todas en la alineación, con ~25–35 cm de error lateral). La causa probable es la perturbación horizontal medida contra el lazo limitado por el margen de fase (14.4): sin ella, 93 %. Para pasar el criterio hace falta medir en el F450 real la respuesta de actitud y la perturbación (14.4).
