@@ -2172,6 +2172,20 @@ class Aterrizaje:
                             extra = f", {motivo_sync}, espera {t_espera_sync:.1f} s" if a.sync else ""
                             print(f"[{t - t0:6.2f} s] -> compromiso (h_est {h_est * 100:.1f} cm, "
                                   f"vz plataforma {vp[2]:+.2f} m/s{extra})")
+                elif fase == "compromiso" and a.comp_abort_xy > 0 and h_est > a.comp_abort_h and \
+                        sin_med < a.t_nivelar and e_xy > a.comp_abort_xy:
+                    # 16 nov: arriba de --comp-abort-h, con el pad a la vista, el compromiso
+                    # todavia aborta si el dron se descentra (la perturbacion lo desplazaba de 3-5
+                    # a 10-14 cm en los ultimos 40 cm y las ganancias no pueden subir: margen de
+                    # fase 32 grados). Mas abajo ya no aborta: el pad sale de la imagen
+                    fase = "alinear"
+                    n_aborts += 1
+                    aligned_since = None
+                    wait_since = None
+                    bajando_plan, plan_tc = False, None
+                    t_comp_ini = None
+                    print(f"[{t - t0:6.2f} s] ABORTO en el compromiso (e_xy {e_xy * 100:.1f} cm a "
+                          f"h {h_est * 100:.0f} cm) -> alinear")
                 elif fase == "compromiso":
                     h_dot = -a.v_commit
                     h_ref = max(h_ref + h_dot * dtc, -0.10)
@@ -2727,6 +2741,11 @@ def argumentos(argv=None):
     g.add_argument("--t-espera-xy", type=float, default=2.0,
                    help="s esperando a h_commit a que se cumplan las condiciones X-Y del compromiso; "
                         "despues aborta y vuelve a alinear (arriba la camara ve mas)")
+    g.add_argument("--comp-abort-xy", type=float, default=0.07,
+                   help="e_xy que aborta el compromiso mientras h > --comp-abort-h y se ve el pad [m] "
+                        "(0 = el compromiso nunca aborta, como antes del 16 nov)")
+    g.add_argument("--comp-abort-h", type=float, default=0.20,
+                   help="altura sobre la plataforma por debajo de la cual el compromiso ya no aborta [m]")
     g.add_argument("--abort-h", type=float, default=0.25,
                    help="error de altura |h - h_ref| que aborta el descenso [m]")
     g.add_argument("--sync", action="store_true",
