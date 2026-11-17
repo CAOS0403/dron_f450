@@ -109,15 +109,6 @@ Es lo que ya conocían de la rama X-Y (LEEME_REAL.md, secciones 7 y 8), ahora ju
 - **Probar:** hover de 30 s sobre el pad quieto: en `graficar_log.py` el error horizontal debe quedar en
   pocos cm y `plat_aN`/`plat_aE` en ±0.1–0.2 m/s².
 
-## 12. El segundo de verificación de la altura ya no deja el dron a la deriva (17 nov)
-- **En vuelo:** al activar la secuencia, el monitor de altura del EKF revisa 1 s antes de bajar (como desde
-  el 12 nov). Antes, ese segundo el dron estaba nivelado y, sin GPS, seguía con la velocidad que traía.
-  Ahora en ese segundo **sigue al pad en horizontal** y mantiene la altura (sin bajar). Si el monitor ve la
-  altura no creíble, igual que antes: no toma el control y lo devuelve en ALT_HOLD (`NO TOMO EL CONTROL ...`).
-  `--t-verif 0` deja el comportamiento anterior.
-- **Probar:** activar con el pad centrado y la plataforma quieta: la terminal debe decir
-  `Altura del EKF verificada ...` ~1 s después de `Pad detectado` y el dron no debe moverse lateralmente.
-
 ## Ganancias horizontales: sin cambio
 ωn 1.0 / ζ 0.9 / Ki 0.3. Con la planta medida (retardo 0.13 s + visión → 0.17 s, τ 0.20 s, ganancia de
 inclinación 1.2) el margen de fase es **32.5°**; con ωn 1.1 bajaría a 29° (< 30°), así que no se subieron.
