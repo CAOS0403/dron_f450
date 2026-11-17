@@ -238,6 +238,19 @@ class PlatformKF:
             self.ax[0].x[1] *= vmax / n
             self.ax[1].x[1] *= vmax / n
 
+    def z_armonico(self, w, q, c):
+        """--estimador auto (16 nov 2026): el eje Z pasa de 'ca' al modelo armonico con la
+        frecuencia medida en linea (EstimadorFase), conservando la posicion y la velocidad
+        estimadas; c = altura media medida. Si ya es armonico, solo actualiza w."""
+        k = self.ax[2]
+        if k.model == 'harmonic':
+            k.w = w
+            return
+        nuevo = AxisKF('harmonic', q, w)
+        nuevo.x = np.array([k.x[0], k.x[1], c])
+        nuevo.P = np.diag([k.P[0, 0], k.P[1, 1], 0.01])
+        self.ax[2] = nuevo
+
     def frenar_z(self, vmax):
         """Prediccion vertical sin mediciones (16 nov 2026): con 'ca' la aceleracion estimada
         se extrapola sin limite (en el compromiso, sin el pad en la imagen, la altura estimada
@@ -1238,7 +1251,10 @@ class Aterrizaje:
             (0.25 if self.actitud else a.adelanto)
         self.v_sube, self.v_baja = a.v_sube, a.v_baja
         w = 2 * math.pi * a.freq
-        q_z = a.q_ca if a.estimador == "ca" else a.q_harm
+        # --estimador auto (16 nov 2026): Z arranca con 'ca' y pasa al armonico cuando el
+        # periodo medido en linea es confiable (el control no conoce la frecuencia)
+        self.est_auto = a.estimador == "auto"
+        q_z = a.q_ca if a.estimador in ("ca", "auto") else a.q_harm
         # X-Y (8 nov 2026): con salida actitud (sin posicion del dron) el estimador relativo
         # con la aceleracion del dron como entrada; con posicion, aceleracion constante
         est_xy = getattr(a, "estimador_xy", None) or ("rel" if self.relativo else "ca")
@@ -1251,7 +1267,7 @@ class Aterrizaje:
         # feedforward en Z: con 'ca' la aceleracion estimada es casi ruido y la velocidad
         # sale con ganancia > 1 cerca de 0.5 Hz (README, seccion 7): por defecto 0 y 0.5
         def auto(valor, armonico, ca):
-            return valor if valor is not None else (ca if a.estimador == "ca" else armonico)
+            return valor if valor is not None else (ca if a.estimador in ("ca", "auto") else armonico)
         self.k_ff_acc = auto(a.k_ff_acc, 1.0, 0.0)
         self.k_ff_vel = auto(a.k_ff_vel, 1.0, 0.5)
         self.cola = collections.deque()
@@ -1396,7 +1412,8 @@ class Aterrizaje:
         a = self.a
         w, q_z, q_xy = self._kf_args
         with self.lock:
-            self.kf = PlatformKF(w, q_z, q_xy, a.estimador, modelo_xy=self.est_xy,
+            self.kf = PlatformKF(w, q_z, q_xy, "ca" if self.est_auto else a.estimador,
+                                 modelo_xy=self.est_xy,
                                  entrada=self._a_dron if self.est_xy == "rel" else None)
             self.cresta = SincroContacto(modo=a.sync_modo, ventana=a.sync_ventana,
                                          quieta=a.sync_quieta, delta_min=a.sync_delta,
@@ -1554,6 +1571,9 @@ class Aterrizaje:
             if R[2] >= SIN_EJE:              # parcial (solo X-Y): la completa llega despues
                 continue
             self.z_meds.append((t_img, float(z[2])))
+            # el periodo y la fase se miden de las mediciones (camara + altura del dron), no de
+            # la salida del filtro: con --estimador auto el filtro usa ese periodo
+            self.fase_est.observar(t_img, float(z[2]))
             self.t_ult_med = t_img
             self.ult_id, self.ult_hcam = idm, h
             self.n_med += 1
@@ -1880,7 +1900,10 @@ class Aterrizaje:
                       "gt_plat_x", "gt_plat_y", "gt_exy"])
         modo = "SOLO OBSERVAR (no se envian comandos)" if a.solo_observar else \
             f"PD{'+FF' if not a.sin_ff else ''}{(' +sync ' + a.sync_modo) if a.sync else ''} salida={a.salida}"
-        if a.estimador == "ca":
+        if a.estimador == "auto":
+            txt_est = ("estimador auto (ca hasta medir el periodo en linea, despues armonico; "
+                       "frecuencia desconocida)")
+        elif a.estimador == "ca":
             txt_est = "estimador ca (aceleracion constante, frecuencia desconocida)"
         else:
             txt_est = f"estimador armonico, f = {a.freq} Hz"
@@ -1924,10 +1947,19 @@ class Aterrizaje:
                 sin_med = t - t_vista
                 h_dot = 0.0
                 self.cresta.observar(t, pp[2])
-                if sin_med < a.t_nivelar:          # solo con el pad a la vista (no la prediccion)
-                    self.fase_est.observar(t, pp[2])
-                else:                              # sin mediciones: prediccion vertical acotada
+                if sin_med >= a.t_nivelar:         # sin mediciones: prediccion vertical acotada
                     self.kf.frenar_z(a.v_max_plat_z)
+                if self.est_auto and self.fase_est.listo():
+                    P_est = self.fase_est.periodo()
+                    zs = [z for _, z in self.fase_est.hist]
+                    if self.kf.ax[2].model != "harmonic":
+                        print(f"[{t - t0:6.2f} s] periodo medido {P_est:.2f} s "
+                              f"({1.0 / P_est:.3f} Hz): Z pasa al modelo armonico")
+                        if a.k_ff_acc is None:
+                            self.k_ff_acc = 1.0
+                        if a.k_ff_vel is None:
+                            self.k_ff_vel = 1.0
+                    self.kf.z_armonico(2 * math.pi / P_est, a.q_harm, 0.5 * (max(zs) + min(zs)))
                 # X-Y: aceleracion de la plataforma acotada; a ciegas (> 0.15 s, tambien en el
                 # compromiso) vale el trim aprendido, no el ultimo pico
                 if self.kf.init:
@@ -2607,9 +2639,10 @@ def argumentos(argv=None):
     g.add_argument("--lado-chico", type=float, default=0.02, help="lado del ID 2 [m]")
     g.add_argument("--preferir", choices=["grande", "chico"], default="grande",
                    help="marcador que se usa si se ven los dos")
-    g.add_argument("--estimador", choices=["armonico", "ca"], default="armonico",
+    g.add_argument("--estimador", choices=["armonico", "ca", "auto"], default="armonico",
                    help="modelo del eje Z de la plataforma. armonico: necesita --freq (la de "
-                        "oscilar_plataforma.py). ca: aceleracion constante, no usa la frecuencia")
+                        "oscilar_plataforma.py). ca: aceleracion constante, no usa la frecuencia. "
+                        "auto: ca hasta medir el periodo en linea y despues armonico con ese periodo")
     g.add_argument("--freq", type=float, default=0.3,
                    help="frecuencia de la plataforma [Hz] para el estimador armonico "
                         "(la misma de oscilar_plataforma.py; 0 = quieta). Se ignora con --estimador ca")
