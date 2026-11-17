@@ -51,7 +51,7 @@ sys.path.insert(0, os.path.join(RAIZ, "scripts"))
 import aterrizaje_pd_ff as apf          # noqa: E402
 import oscilar_plataforma as osc        # noqa: E402
 import trayectoria_xy                   # noqa: E402
-from vision_pad import ALTO, ANCHO, K, R_FRD_CV   # noqa: E402
+from vision_pad import ALTO, ANCHO, FUENTE_F450, K, R_FRD_CV, CamaraReal   # noqa: E402
 
 G = 9.81
 Z_PLAT = 0.45            # altura media de la superficie [m]
@@ -84,8 +84,24 @@ class Mundo:
 
     def __init__(self, perfil_args, rtf=1.0, semilla=0, r0=(0.15, -0.10, -2.0), viento=0.03,
                  tau_ang=0.25, ruido_z=0.0, kv_z=3.0, tau_z=0.12, sensores=None, arrastre=0.0,
-                 sesgo_nivel=(0.0, 0.0), vibracion=0.0, tapar=None):
+                 sesgo_nivel=(0.0, 0.0), vibracion=0.0, tapar=None, modelo="iris"):
         self.perfil = osc.crear_perfil(perfil_args)
+        # geometria y camara (16 nov 2026): con el F450, la del modelo de Gazebo y el dron real:
+        # imagen ideal de 1440 x 990 (f 900 px, la de models/f450_downcam) convertida con
+        # CamaraReal a la de la OV9281 (calibracion real, distorsion), arriba de la imagen = cola,
+        # lente 0.10 m bajo el Pixhawk y patas a 0.157 m
+        self.f450 = modelo == "f450"
+        if self.f450:
+            ws, hs, fs = FUENTE_F450
+            self.K_src = np.array([[fs, 0.0, (ws - 1) / 2.0], [0.0, fs, (hs - 1) / 2.0], [0.0, 0.0, 1.0]])
+            self.tam_src = (ws, hs)
+            self.R_cam = apf.R_camara("atras")
+            self.cam_bajo = apf.CAM_BAJO_BASE_F450
+            self.alt_patas = apf.ALT_PATAS_F450
+            self.camara = CamaraReal()
+        else:
+            self.K_src, self.tam_src, self.R_cam = K, (ANCHO, ALTO), R_FRD_CV
+            self.cam_bajo, self.alt_patas, self.camara = apf.CAM_BAJO_BASE, apf.ALT_PATAS, None
         self.tray = trayectoria_xy.crear_trayectoria(perfil_args)     # None = quieta en X-Y
         self.arrastre = arrastre                   # arrastre lineal [1/s]
         self.vibracion = math.radians(vibracion)   # sd de la actitud de la camara por cuadro
@@ -182,25 +198,29 @@ class Mundo:
                       [escala, 0.0, -centro_px * escala + off[1]],
                       [0.0, 0.0, d_sup]])
         A[:, 2] -= C
-        return K @ R_wc.T @ A
+        return self.K_src @ R_wc.T @ A
 
     def render(self, t, r, att):
         d_sup = -(Z_PLAT + self.z_plat(t))
         off = self.xy_plat(t)[:2]
-        R_wc = apf.R_ned_frd(*att) @ R_FRD_CV
-        C = r + apf.R_ned_frd(*att) @ np.array([0.0, 0.0, apf.CAM_BAJO_BASE])
+        R_wc = apf.R_ned_frd(*att) @ self.R_cam
+        C = r + apf.R_ned_frd(*att) @ np.array([0.0, 0.0, self.cam_bajo])
+        tam = self.tam_src
         Hf = self._homografia(self.s_fondo, self.c_fondo, d_sup, R_wc, C, off)
-        img = cv2.warpPerspective(self.fondo, Hf, (ANCHO, ALTO), flags=cv2.INTER_LINEAR,
+        img = cv2.warpPerspective(self.fondo, Hf, tam, flags=cv2.INTER_LINEAR,
                                   borderValue=95)
         Hp = self._homografia(self.s_tex, self.tex.shape[1] / 2.0, d_sup, R_wc, C, off)
-        pad = cv2.warpPerspective(self.tex, Hp, (ANCHO, ALTO), flags=cv2.INTER_AREA,
+        pad = cv2.warpPerspective(self.tex, Hp, tam, flags=cv2.INTER_AREA,
                                   borderValue=0)
-        mask = cv2.warpPerspective(np.full_like(self.tex, 255), Hp, (ANCHO, ALTO),
+        mask = cv2.warpPerspective(np.full_like(self.tex, 255), Hp, tam,
                                    flags=cv2.INTER_NEAREST, borderValue=0)
         img = np.where(mask > 0, pad, img)
         img = cv2.GaussianBlur(img, (3, 3), 0.6)
         ruido = self.rng.normal(0.0, 2.0, img.shape)
-        return np.clip(img + ruido, 0, 255).astype(np.uint8)
+        img = np.clip(img + ruido, 0, 255).astype(np.uint8)
+        if self.camara is not None:          # F450: imagen de la OV9281 con su distorsion
+            img = self.camara.aplicar(img)
+        return img
 
     # ---------------- dinamica ----------------
     def _paso(self, dt):
@@ -210,12 +230,12 @@ class Mundo:
             _, tipo, datos = self.cmds.popleft()
             self.cmd = (tipo, datos)
         z_sup = Z_PLAT + self.z_plat(t)
-        pies = -self.r[2] - apf.ALT_PATAS
+        pies = -self.r[2] - self.alt_patas
         if not self.armado:
             if self.contacto or pies <= z_sup + 1e-4:
                 self.contacto = True
                 _, _, vN, vE = self.xy_plat(t)
-                self.r[2] = -(z_sup + apf.ALT_PATAS)
+                self.r[2] = -(z_sup + self.alt_patas)
                 self.v = np.array([vN, vE, -self.vz_plat(t)])     # friccion: va con la plataforma
                 self.r[:2] += self.v[:2] * dt
                 self.a[:] = 0.0
@@ -276,13 +296,13 @@ class Mundo:
 
     def _apoyo(self, t, z_sup):
         pN, pE, vN, vE = self.xy_plat(t)
-        if -self.r[2] - apf.ALT_PATAS < z_sup and math.hypot(self.r[0] - pN, self.r[1] - pE) < 0.35:
-            self.r[2] = -(z_sup + apf.ALT_PATAS)       # apoyado en la plataforma
+        if -self.r[2] - self.alt_patas < z_sup and math.hypot(self.r[0] - pN, self.r[1] - pE) < 0.35:
+            self.r[2] = -(z_sup + self.alt_patas)       # apoyado en la plataforma
             self.v[2] = min(self.v[2], -self.vz_plat(t))
             self.v[:2] = (vN, vE)                       # friccion: va con la plataforma
 
     def contacto_armado(self, t):
-        return -self.r[2] - apf.ALT_PATAS <= Z_PLAT + self.z_plat(t) + 0.005
+        return -self.r[2] - self.alt_patas <= Z_PLAT + self.z_plat(t) + 0.005
 
     def actitud(self):
         """Actitud real (la de la camara)."""
@@ -489,6 +509,7 @@ def una_corrida(perfil_args, argv_script, rtf=1.0, semilla=0, silencioso=False,
     if "--un-intento" not in argv_script:
         argv_script = list(argv_script) + ["--un-intento"]   # una corrida = un intento
     a = apf.argumentos(argv_script)
+    apf.configurar_modelo(a, avisar=False)        # --modelo f450: camara y geometria del F450
     a.semilla_perdida = semilla + 7
     if not any(x.startswith("--logdir") for x in argv_script):
         a.logdir = os.path.join(RAIZ, "logs_offline")
@@ -496,7 +517,8 @@ def una_corrida(perfil_args, argv_script, rtf=1.0, semilla=0, silencioso=False,
     r0 = (rng.uniform(-0.2, 0.2), rng.uniform(-0.2, 0.2), -2.0)
     mundo = Mundo(perfil_args, rtf=rtf, semilla=semilla, r0=r0, viento=viento,
                   tau_ang=tau_ang, ruido_z=ruido_z, kv_z=kv_z, tau_z=tau_z, sensores=sensores,
-                  arrastre=arrastre, sesgo_nivel=sesgo_nivel, vibracion=vibracion, tapar=tapar)
+                  arrastre=arrastre, sesgo_nivel=sesgo_nivel, vibracion=vibracion, tapar=tapar,
+                  modelo=a.modelo)
     if a.salida == "actitud":
         mundo.modo = apf.GUIDED_NOGPS
     # el script arranca en una fase distinta de la oscilacion en cada repeticion
@@ -516,6 +538,11 @@ def una_corrida(perfil_args, argv_script, rtf=1.0, semilla=0, silencioso=False,
             pN, pE, _, _ = mundo.xy_plat(mundo.t)
             mundo.r[:2] = (pN + rng.uniform(-0.15, 0.15), pE + rng.uniform(-0.15, 0.15))
             mundo.v[:2] = 0.0
+            # el lazo de posicion del modo previo debe sostener esta posicion, no la de antes
+            # (16 nov: sin esto el dron volaba de regreso a su punto inicial, a >1 m del pad)
+            mundo.hold = mundo.r.copy()
+            if mundo.cmd[0] == "pos":
+                mundo.cmd = ("pos", mundo.hold.copy())
     fuente = "vz" if a.fuente_z == "vz" else "local"
     ent, veh = EntradasMock(mundo), VehiculoMock(mundo, fuente)
     mundo.t_script = ent.t_sim()

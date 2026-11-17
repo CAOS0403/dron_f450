@@ -2575,23 +2575,30 @@ def argumentos(argv=None):
     return a
 
 
-def main():
-    a = argumentos()
-    camara = None
-    if a.modelo == "f450":
-        # modelo f450_downcam: camara real (calibracion de real/calib.json) montada como en
-        # el dron, con lo de arriba de la imagen hacia la cola
-        camara = CamaraReal()
-        a.K, a.dist = camara.K, camara.dist
-        a.R_cam = R_camara("atras")
-        # geometria de models/f450_downcam (= real/config_dron.json): patas a 0.157 m bajo el
-        # Pixhawk y lente a 0.10 m -> lente a 0.057 m del pad al tocar (medido el 12 nov)
-        a.alt_patas = ALT_PATAS_F450
-        a.t_cam = [0.0, 0.0, CAM_BAJO_BASE_F450]
+def configurar_modelo(a, avisar=True):
+    """--modelo f450: camara real (calibracion de real/calib.json) montada como en el dron,
+    con lo de arriba de la imagen hacia la cola, y la geometria de models/f450_downcam
+    (= real/config_dron.json): patas a 0.157 m bajo el Pixhawk y lente a 0.10 m -> lente a
+    0.057 m del pad al tocar (medido el 12 nov). Devuelve la CamaraReal (o None con el Iris).
+    La usan main() (Gazebo) y tools/prueba_offline.py."""
+    if a.modelo != "f450":
+        return None
+    camara = CamaraReal()
+    a.K, a.dist = camara.K, camara.dist
+    a.R_cam = R_camara("atras")
+    a.alt_patas = ALT_PATAS_F450
+    a.t_cam = [0.0, 0.0, CAM_BAJO_BASE_F450]
+    if avisar:
         if not camara.cubre:
             print("AVISO: la imagen de Gazebo no cubre toda la imagen de la camara real.")
         print("Modelo F450: camara con la calibracion real (distorsion) y arriba de la imagen "
               "hacia la cola. Mundo: plataforma_f450.sdf; SITL con sitl/f450_sitl.parm.")
+    return camara
+
+
+def main():
+    a = argumentos()
+    camara = configurar_modelo(a)
     ent = EntradasGazebo(a.world, a.topic, robot=ROBOT[a.modelo], camara=camara)
     # antes del 4 nov faltaba fuente_z aqui: en simulacion --fuente-z se ignoraba y se
     # usaba siempre LOCAL_POSITION_NED (las corridas "B vz" y "B baro" fueron iguales)
