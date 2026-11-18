@@ -111,7 +111,7 @@ def correr(a, extra):
         semilla_celda = 20000 + 100 * int(round(f * 10)) + (50 if xy else 0)
         cmd = [sys.executable, os.path.join(RAIZ, "tools", "prueba_offline.py"), "--freq", str(f),
                *xy, "--repeticiones", str(a.reps), "--semilla-base", str(semilla_celda - crc),
-               *MUNDO_F450, "--", *script]
+               *MUNDO_F450, *(a.mundo_extra or []), "--", *script]
         salida = open(os.path.join(d, "salida.txt"), "w")
         env = dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1")
         procs.append((clave, subprocess.Popen(cmd, stdout=salida, stderr=subprocess.STDOUT, cwd=RAIZ,
@@ -191,6 +191,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--nombre", help="nombre de la version (carpeta de logs)")
     ap.add_argument("--reps", type=int, default=6)
+    ap.add_argument("--mundo-extra", nargs="+", default=None,
+                    help="opciones extra de prueba_offline.py (el mundo), p. ej. --perturbacion-visible; "
+                         "las semillas no cambian")
     ap.add_argument("--freqs", type=float, nargs="+", default=list(FRECUENCIAS))
     ap.add_argument("--resumir", nargs="+", metavar="NOMBRE", help="solo imprimir las tablas")
     a = ap.parse_args(argv)

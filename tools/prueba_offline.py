@@ -67,7 +67,7 @@ OFF_BOOT = 7.0           # t_sim - t_boot del autopiloto simulado [s]
 # cm/s; sin acople entre la deriva del barometro y la vz.
 SENSORES_BASE = dict(telem_hz=50.0, tau_baro=2.0, ruido_vz=0.02, sesgo_vz=0.0, cuant_vz=0.0,
                      acople_vz=0.2, retraso_f450=False, retardo_act=0.04, falla_vz=None,
-                     k_act=1.0, sesgo_xy=0.0, pert_xy=None)
+                     k_act=1.0, sesgo_xy=0.0, pert_xy=None, pert_visible=False)
 # Respuesta de actitud del F450 (vuelos del 10-11 nov, comando del script -> actitud medida,
 # 3 tramos de GUIDED_NOGPS): retardo 0.10-0.18 s y constante de tiempo 0.15-0.27 s.
 # Se usa 0.13 s + 0.20 s (--actitud-f450).
@@ -252,10 +252,17 @@ class Mundo:
                 # el autopiloto lleva SU estimacion de la actitud al comando: con un sesgo de
                 # nivel, la actitud real queda en comando - sesgo
                 obj = np.array([roll_c, pitch_c]) - self.sesgo
+                vis = self.sens["pert_visible"]
+                if vis:
+                    # --perturbacion-visible (18 nov 2026): la perturbacion entra como en Gazebo
+                    # (PerturbacionActitud): inclina de verdad al dron y la telemetria la ve
+                    d = (self.viento[:2] - self.sens["sesgo_xy"]) / (G * self.sens["k_act"])
+                    obj = obj + np.array([d[1], -d[0]])
                 self.ang += (obj - self.ang) * (dt / self.tau_ang)
                 vc = (th - 0.5) * 2.0 * (self.v_sube if th >= 0.5 else self.v_baja)
                 a_h = self.sens["k_act"] * np.array([-G * math.tan(self.ang[1]),
-                                                     G * math.tan(self.ang[0])]) - self.sens["sesgo_xy"]
+                                                     G * math.tan(self.ang[0])]) - \
+                    (0.0 if vis else self.sens["sesgo_xy"])
                 a_h -= self.arrastre * self.v[:2]
                 a_z = self.kv[2] * (-vc - (self.v[2] + self.sesgo_ekf(t)))
                 self.a[:2] = a_h
@@ -269,7 +276,7 @@ class Mundo:
                 self.t_quieto = self.t_quieto + dt if (apoyado and th < 0.05) else 0.0
                 if self.t_quieto > 1.0:
                     self.armado = False
-                self.v += (self.a + self.viento) * dt
+                self.v += (self.a + (self.viento * np.array([0.0, 0.0, 1.0]) if vis else self.viento)) * dt
                 self.r += self.v * dt
                 self._apoyo(t, z_sup)
                 return
@@ -640,6 +647,9 @@ def main():
                          "mediana 4 ms, p95 ~170 ms, maximo 300 ms)")
     ap.add_argument("--retardo-act", type=float, default=0.04,
                     help="salida actitud: retardo del comando de actitud [s] (F450: 0.13)")
+    ap.add_argument("--perturbacion-visible", action="store_true",
+                    help="con --perturbacion-f450: inyectarla en la actitud (la telemetria la ve), "
+                         "como Gazebo, en vez de como una fuerza invisible")
     ap.add_argument("--actitud-f450", action="store_true",
                     help="respuesta de actitud identificada en el F450 (10-11 nov): "
                          "--tau-ang 0.20 --retardo-act 0.13")
@@ -676,6 +686,8 @@ def main():
     sensores["falla_vz"] = args.falla_vz
     if args.perturbacion_f450:
         sensores.update(PERTURBACION_F450)
+        if args.perturbacion_visible:
+            sensores["pert_visible"] = True
     if args.actitud_f450:
         args.tau_ang = ACTITUD_F450["tau_ang"]
         sensores["retardo_act"] = ACTITUD_F450["retardo_act"]
