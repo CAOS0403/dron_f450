@@ -1396,13 +1396,19 @@ class Aterrizaje:
         h = float(d["punto_cv"][2])
         k = max(1.0, self.a.px_ref / max(d["lado_px"], 1.0))   # marcador pequeno en la imagen
         sxy = (0.003 + 0.010 * h) * k * self.a.r_xy_escala
-        sz = (0.005 + 0.020 * h) * k
+        # profundidad (Z): su error crece como 1/lado_px (18 nov 2026). El ID 2 de 2 cm a
+        # 0.5-1.0 m mide 22-40 px: en B4 dio 3x la dispersion del ID 1 y +2.7 cm de sesgo, y
+        # con el mismo peso que el ID 1 cada cambio de ID movia la altura estimada y el dron
+        # oscilaba en vertical (README 15.1). Con --px-ref-z el ID 1 no cambia (>= 150 px
+        # hasta 1.2 m) y el ID 2 pesa poco en Z hasta muy cerca del pad.
+        kz = max(1.0, self.a.px_ref_z / max(d["lado_px"], 1.0))
+        sz = (0.005 + 0.020 * h) * max(k, kz)
         R = np.array([sxy**2, sxy**2, sz**2]) + 0.005**2
         for i in range(3):
             if i not in ejes:
                 R[i] = SIN_EJE
         with self.lock:
-            self.cola.append((t_img, z, R, d["id"], h))
+            self.cola.append((t_img, z, R, d["id"], h, kz <= 1.0))
         if 2 in ejes:
             self.stats[f"id{d['id']}"] += 1
 
@@ -1552,7 +1558,7 @@ class Aterrizaje:
             meds = list(self.cola)
             self.cola.clear()
         n = 0
-        for t_img, z, R, idm, h in meds:
+        for t_img, z, R, idm, h, z_fiable in meds:
             self.kf.predict_to(t)
             lag = max(t - t_img, 0.0)
             con_xy = R[0] < SIN_EJE
@@ -1573,7 +1579,9 @@ class Aterrizaje:
             self.z_meds.append((t_img, float(z[2])))
             # el periodo y la fase se miden de las mediciones (camara + altura del dron), no de
             # la salida del filtro: con --estimador auto el filtro usa ese periodo
-            self.fase_est.observar(t_img, float(z[2]))
+            # (solo marcadores con profundidad fiable: el ID 2 lejano desplaza crestas y valles)
+            if z_fiable:
+                self.fase_est.observar(t_img, float(z[2]))
             self.t_ult_med = t_img
             self.ult_id, self.ult_hcam = idm, h
             self.n_med += 1
@@ -2648,6 +2656,9 @@ def argumentos(argv=None):
     g.add_argument("--perdida-det", type=float, default=0.0,
                    help="solo simulacion: fraccion de detecciones del pad que se descartan, en "
                         "rafagas (F450 con el pad en la imagen: 0.05; prueba dura: 0.5)")
+    g.add_argument("--semilla", type=int, default=None,
+                   help="semilla del ruido, retraso, perdidas y perturbacion inyectados "
+                        "(comparaciones pareadas; por defecto, aleatoria)")
     g.add_argument("--rafaga-det", type=float, default=2.2,
                    help="largo medio de una rafaga de --perdida-det [cuadros] (F450: 2.2)")
     g.add_argument("--perdida-f450", action="store_true",
@@ -2826,6 +2837,9 @@ def argumentos(argv=None):
                         "plataforma + perturbaciones)")
     g.add_argument("--px-ref", type=float, default=25.0,
                    help="lado en px por debajo del cual se infla el ruido de medicion")
+    g.add_argument("--px-ref-z", type=float, default=150.0,
+                   help="lado en px por debajo del cual se infla el ruido de la profundidad (Z) "
+                        "como px_ref_z/lado_px; 0 = como antes del 18 nov (solo --px-ref)")
     g = ap.add_argument_group("seguridad y fin")
     g.add_argument("--t-perdido", type=float, default=0.5,
                    help="s sin detectar que abortan el descenso (no aplica en el compromiso)")
@@ -2948,13 +2962,18 @@ def main():
     ent = EntradasGazebo(a.world, a.topic, robot=ROBOT[a.modelo], camara=camara)
     # antes del 4 nov faltaba fuente_z aqui: en simulacion --fuente-z se ignoraba y se
     # usaba siempre LOCAL_POSITION_NED (las corridas "B vz" y "B baro" fueron iguales)
-    ruido = RuidoAltura() if a.ruido_f450 else None
-    retraso = RetrasoMAVLink() if a.retraso_f450 else None
+    # --semilla (18 nov 2026): fija el ruido, el retraso, las perdidas y la perturbacion
+    # inyectados para comparar dos versiones con las mismas condiciones (semillas pareadas)
+    sem = (lambda i: None) if a.semilla is None else (lambda i: a.semilla * 10 + i)
+    if a.semilla is not None and getattr(a, "semilla_perdida", None) is None:
+        a.semilla_perdida = sem(2)
+    ruido = RuidoAltura(semilla=sem(0)) if a.ruido_f450 else None
+    retraso = RetrasoMAVLink(semilla=sem(1)) if a.retraso_f450 else None
     veh = Vehiculo(a.mav, ent.t_sim, fuente_z=a.fuente_z, ruido=ruido, retraso=retraso)
     if a.perturbacion_f450:
         if a.salida != "actitud":
             raise SystemExit("--perturbacion-f450 solo aplica con --salida actitud.")
-        veh.perturbacion = PerturbacionActitud(ent.t_sim)
+        veh.perturbacion = PerturbacionActitud(ent.t_sim, semilla=sem(3))
         print("Perturbacion horizontal del F450 activada (sesgo 0.064 m/s^2, aleatoria 0.10 m/s^2).")
     try:
         Aterrizaje(a, ent, veh).correr()

@@ -328,6 +328,40 @@ def una_corrida(k, a, extra, pil, ver, dir_out, log):
     return f"centrado a {e * 100:.0f} cm"
 
 
+def _filas(d):
+    f = os.path.join(d, "resumen.csv")
+    return list(csv.DictReader(open(f))) if os.path.exists(f) else []
+
+
+def correr_pareado(a, extra, pil, ver, dir_out, log):
+    """Pares de corridas validas con la misma semilla; reanudable (cuenta las filas hechas)."""
+    variantes = []
+    for v in a.pareado:
+        nombre, _, opciones = v.partition("=")
+        variantes.append((nombre, opciones.split()))
+        os.makedirs(os.path.join(dir_out, nombre), exist_ok=True)
+    for i in range(a.corridas):
+        for nombre, opciones in variantes:
+            d = os.path.join(dir_out, nombre)
+            if len([r for r in _filas(d) if r["resultado"] != "NO_CORRIDO"]) > i:
+                continue                      # ya hecha (reanudacion)
+            sem = a.semilla_base + i
+            for _ in range(a.intentos_max):
+                n_antes = len(_filas(d))
+                k = len([f for f in os.listdir(d) if f.startswith("intento_")])
+                nota = una_corrida(k, a, [*extra, *opciones, "--semilla", str(sem)], pil, ver, d, log)
+                filas = _filas(d)
+                fila = filas[-1] if len(filas) > n_antes else {"resultado": "NO_CORRIDO"}
+                txt = (f"[{time.strftime('%H:%M:%S')}] {a.nombre} par {i + 1}/{a.corridas} {nombre} "
+                       f"semilla {sem}: {fila.get('resultado', '-')} e_xy {fila.get('e_xy_real', '-')} "
+                       f"v_rel {fila.get('v_rel_real', '-')} t {fila.get('t_aterrizaje', '-')} ({nota})")
+                print(txt, flush=True)
+                log.write(txt + "\n")
+                log.flush()
+                if len(filas) > n_antes:
+                    break
+
+
 def main():
     extra = []
     argv = sys.argv[1:]
@@ -350,6 +384,13 @@ def main():
                     help="SOLO DIAGNOSTICO (no cuenta para la campana): sin --perturbacion-f450")
     ap.add_argument("--sin-lanzar", action="store_true", help="Gazebo, oscilador y SITL ya corren")
     ap.add_argument("--dejar", action="store_true", help="no cerrar Gazebo/SITL al final")
+    ap.add_argument("--pareado", nargs="+", metavar="NOMBRE=OPCIONES", default=None,
+                    help="comparacion pareada (18 nov 2026): alterna las variantes en la misma sesion "
+                         "y le da a la i-esima corrida valida de cada una la misma --semilla, p. ej. "
+                         "--pareado 'rxy1=--r-xy-escala 1' 'rxy2=--r-xy-escala 2'. --corridas = pares")
+    ap.add_argument("--semilla-base", type=int, default=100)
+    ap.add_argument("--intentos-max", type=int, default=4,
+                    help="con --pareado: intentos por corrida valida (los que no llegan a correr se repiten)")
     a = ap.parse_args(argv)
     if "--freq" in extra:
         raise SystemExit("No le pases --freq al control: no conoce la frecuencia de la plataforma.")
@@ -368,6 +409,9 @@ def main():
         esperar(lambda: any("EKF3 IMU0 is using GPS" in x or "origin set" in x for x in pil.textos), 60)
         # al reanudar una campana interrumpida, los intentos siguen la numeracion (no se
         # sobrescribe la salida de los que ya terminaron)
+        if a.pareado:
+            correr_pareado(a, extra, pil, ver, dir_out, log)
+            return
         k0 = len([f for f in os.listdir(dir_out) if f.startswith("intento_")])
         for k in range(k0, k0 + a.corridas):
             n_antes = len(list(csv.DictReader(open(os.path.join(dir_out, "resumen.csv"))))) \
