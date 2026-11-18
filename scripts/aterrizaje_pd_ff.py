@@ -2828,8 +2828,8 @@ def argumentos(argv=None):
                         "constante (hasta el 8 nov). Por defecto rel con actitud/--relativo, si no ca")
     g.add_argument("--r-xy-escala", type=float, default=None,
                    help="escala de la desviacion de la medicion X-Y del pad (0.003 + 0.010 h m). Por "
-                        "defecto 1 (el 17 nov fue 2 con actitud; en Gazebo pareado 1 contra 2 dio 8/20 "
-                        "contra 11/20, sin diferencia clara: README 15.2)")
+                        "defecto 2 con la salida actitud y 1 con las demas (Gazebo pareado 1 contra 2: "
+                        "8/20 contra 11/20; offline 13/36 contra 32/36: README 15.2)")
     g.add_argument("--q-xy-ca", type=float, default=3.0,
                    help="densidad del jerk de los estimadores X-Y ca y rel [m^2/s^5]")
     g.add_argument("--k-ff-acc-xy", type=float, default=1.0,
@@ -2931,9 +2931,10 @@ def argumentos(argv=None):
     if a.q_xy is None:
         a.q_xy = 0.5 if (act or a.relativo) else 0.02
     if a.r_xy_escala is None:
-        # 18 nov 2026: de vuelta a 1 tambien con actitud. Gazebo pareado (Z + zigzag, 10 pares
-        # a 0.2 y 0.3 Hz): 1 -> 8/20, 2 -> 11/20, McNemar p = 0.55: sin diferencia clara
-        a.r_xy_escala = 1.0
+        # 2 con actitud. 18 nov 2026: Gazebo pareado (Z + zigzag, 10 pares a 0.2 y 0.3 Hz)
+        # 1 -> 8/20, 2 -> 11/20 (p = 0.55); offline con las mismas semillas 13/36 contra 32/36.
+        # Sin diferencia significativa en Gazebo, pero las dos pruebas apuntan a 2 (README 15.2)
+        a.r_xy_escala = 2.0 if act else 1.0
     if a.perdida_f450:
         a.perdida_det, a.rafaga_det = 0.05, 2.2
     return a
