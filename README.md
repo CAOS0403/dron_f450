@@ -942,3 +942,26 @@ Principal: Z senoidal + zigzag, 20 por frecuencia; referencia: Z sola, 10 por fr
 | Diagnóstico sin perturbación (no cuenta) | 9/10 | 9/10 | 10/10 | 28/30, 93 % (79–98 %) |
 
 42 de los 43 aterrizajes con perturbación tocaron a ≤ 9.5 cm (uno a 13 cm), con |v_rel| ≤ 0.51 m/s. Las fallas son de completar el aterrizaje: 22 por tiempo y 25 por pad perdido (todas en la alineación; error lateral real al perderlo de 8–38 cm, mediana 22 cm, en las 23 corridas con ese dato). La causa probable es la perturbación horizontal medida contra el lazo limitado por el margen de fase (14.4): sin ella, 93 %. Para pasar el criterio hace falta medir en el F450 real la respuesta de actitud y la perturbación (14.4).
+
+## 15. Revisión para el paper (18 nov 2026, rama `revision-paper`)
+
+El código por defecto es equivalente al que corrió B4 (`8e29577`): todo lo nuevo son opciones que, con su valor por defecto, no cambian nada. B4 sigue valiendo.
+
+### 15.1 Variación de altura en la alineación
+En la figura de altura de B4 (zigzag 0.3 Hz, corrida 7) la altura sobre la plataforma va de 0.36 a 1.15 m con la referencia en 0.80 m. Pasa en casi todas las corridas, pero no es una oscilación del lazo vertical:
+- con la referencia fija desde hace ≥ 3 s, la desviación (verdad de Gazebo) es de 3–7 cm (crece con la frecuencia);
+- de las muestras con error > 20 cm, el 49 % cae en los 3 s después de un aborto (la referencia sube en escalón y el dron vuelve a 0.80 m), el 41 % después de perder el pad > 0.3 s (subida nivelada hasta h_hover + 0.4 = 1.2 m, cambio 6 de la sección 14) y el 9 % después de usar el ID 2; 0.4 % en el resto. La prueba offline da lo mismo;
+- el ID 2 (2 cm) a 0.5–1.0 m mide 22–40 px: su altura tiene +2.7 cm de sesgo respecto al ID 1 y 3 veces su dispersión (4.1 contra 1.4 cm), y se usa en el 14 % de las muestras (82 de 84 corridas).
+Pruebas: `--px-ref-z 150` (la profundidad del ID 2 lejano pesa poco): offline 29 → 32/36, Gazebo 7/9 → 6/9 (3 pares por frecuencia, `logs/rev/pxz_zz_*`), sin cambio en la desviación de altura (9.1 → 8.9 cm). Una cota de ±0.15 m/s a la corrección vertical fuera del compromiso: 32/36 contra 32/36 y 8.1 → 8.4 cm (descartada). **`--px-ref-z` queda en 0 (sin efecto).**
+
+### 15.2 `--r-xy-escala` 1 contra 2
+Gazebo con semillas pareadas (`tools/revision_paper.sh`, `logs/rev/rxy_zz_*`): 1 → 8/20, 2 → 11/20 (0.2 Hz 6/10 y 6/10; 0.3 Hz 2/10 y 5/10), McNemar p = 0.55. Offline con las mismas semillas: 13/36 contra 32/36. Decisión de Alberto: **se queda 2** con la salida actitud.
+
+### 15.3 Por qué la prueba offline fue optimista en B4
+Offline (configuración de B4, `--r-xy-escala 2`) dio 28–32/36 contra 6/18 en la verificación de Gazebo y 42/90 en B4. No es la planta (offline: retardo 0.13 s, τ 0.20 s, ×1.2; Gazebo: 0.13 s, 0.13 s, ×1.03) ni la perturbación (aceleración no explicada por el comando 0.069 contra 0.075 m/s², sesgo 0.056 contra 0.068) ni la dispersión de la aceleración estimada (0.23 contra 0.25 m/s²). Es la **estructura del ruido de medición**: error de la estimación X-Y por debajo de 0.5 Hz 0.40 cm offline contra 0.72 cm en Gazebo (por encima de 2 Hz 0.71 contra 0.61 cm). El ruido offline (`--vibracion`, por cuadro) es casi blanco y el filtro con `--r-xy-escala 2` lo promedia; el de Gazebo está más correlacionado. Por eso 2 sube offline de 13 a 32/36 y en Gazebo de 8 a 11/20. Efecto menor: offline la perturbación entraba como una fuerza invisible a la telemetría; inyectada por la actitud como en Gazebo (`prueba_offline.py --perturbacion-visible`), el error lateral real sube de 9.5 a 11.5 cm (Gazebo 11.6 cm) y el éxito va de 13 a 17/36 (con `--r-xy-escala 1`).
+
+### 15.4 Infraestructura
+- `aterrizaje_pd_ff.py --semilla N`: fija ruido, retraso, pérdidas y perturbación inyectados (comparaciones pareadas).
+- `campana_gazebo.py --pareado 'A=opciones' 'B=opciones'`: alterna variantes con la misma semilla; relanza Gazebo/SITL cuando el dron no puede volar.
+- `prueba_offline.py --perturbacion-visible` y `regresion_offline.py --mundo-extra`.
+- Incidencias: entre 23:51 y 00:00 del 17 nov corrieron dos lanzadores a la vez (corridas descartadas en `logs/rev_descartado_dos_sesiones/`); de 00:54 a 06:45 SITL no dejó armar («Accels inconsistent»), causa no determinada.
