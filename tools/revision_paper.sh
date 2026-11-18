@@ -4,7 +4,7 @@
 #  1. ID 2 lejano con poco peso en Z: --px-ref-z 150 (defecto) contra 0, Z + zigzag, 3 pares/frec.
 #  2. --r-xy-escala 1 contra 2, Z + zigzag a 0.2 y 0.3 Hz, 10 pares por frecuencia.
 cd "$(dirname "$0")/.."
-for rep in 1 2; do
+for rep in $(seq 1 15); do
   for f in 0.1 0.2 0.3; do
     /usr/bin/python3 tools/campana_gazebo.py --nombre rev/pxz_zz_$f --freq $f --xy zigzag --corridas 3 \
       --semilla-base 300 --pareado "pxz150=" "pxz0=--px-ref-z 0"

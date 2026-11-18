@@ -360,6 +360,11 @@ def correr_pareado(a, extra, pil, ver, dir_out, log):
                 log.flush()
                 if len(filas) > n_antes:
                     break
+                if nota in ("sin_vuelo", "sin_centrar"):
+                    # el dron quedo fuera de la plataforma o inclinado (Arm: Leaning): solo se
+                    # recupera relanzando Gazebo y SITL; el lanzador vuelve a llamar (reanudable)
+                    log.write("  sesion terminada para relanzar Gazebo y SITL\n")
+                    return
 
 
 def main():
@@ -396,6 +401,11 @@ def main():
         raise SystemExit("No le pases --freq al control: no conoce la frecuencia de la plataforma.")
     dir_out = os.path.join(RAIZ, "logs", a.nombre)
     os.makedirs(dir_out, exist_ok=True)
+    if a.pareado and all(
+            len([r for r in _filas(os.path.join(dir_out, v.partition("=")[0]))
+                 if r["resultado"] != "NO_CORRIDO"]) >= a.corridas for v in a.pareado):
+        print(f"{a.nombre}: los {a.corridas} pares ya estan hechos")
+        return
     log = open(os.path.join(dir_out, "campana.txt"), "a")
     log.write(f"\n=== {time.strftime('%Y-%m-%d %H:%M:%S')} {' '.join(sys.argv)}\n")
     if not a.sin_lanzar:
