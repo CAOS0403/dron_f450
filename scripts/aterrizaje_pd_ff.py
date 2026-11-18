@@ -2828,8 +2828,8 @@ def argumentos(argv=None):
                         "constante (hasta el 8 nov). Por defecto rel con actitud/--relativo, si no ca")
     g.add_argument("--r-xy-escala", type=float, default=None,
                    help="escala de la desviacion de la medicion X-Y del pad (0.003 + 0.010 h m). Por "
-                        "defecto 2 con la salida actitud (17 nov: con el ruido de Gazebo, 1 hacia que el "
-                        "filtro persiguiera el ruido; regresion 11/36 -> 31/36) y 1 con las demas")
+                        "defecto 1 (el 17 nov fue 2 con actitud; en Gazebo pareado 1 contra 2 dio 8/20 "
+                        "contra 11/20, sin diferencia clara: README 15.2)")
     g.add_argument("--q-xy-ca", type=float, default=3.0,
                    help="densidad del jerk de los estimadores X-Y ca y rel [m^2/s^5]")
     g.add_argument("--k-ff-acc-xy", type=float, default=1.0,
@@ -2837,9 +2837,11 @@ def argumentos(argv=None):
                         "plataforma + perturbaciones)")
     g.add_argument("--px-ref", type=float, default=25.0,
                    help="lado en px por debajo del cual se infla el ruido de medicion")
-    g.add_argument("--px-ref-z", type=float, default=150.0,
+    g.add_argument("--px-ref-z", type=float, default=0.0,
                    help="lado en px por debajo del cual se infla el ruido de la profundidad (Z) "
-                        "como px_ref_z/lado_px; 0 = como antes del 18 nov (solo --px-ref)")
+                        "como px_ref_z/lado_px (p. ej. 150: el ID 2 lejano casi no pesa en Z). Por "
+                        "defecto 0 = sin efecto: offline 29 -> 32/36 y Gazebo 7/9 -> 6/9, sin "
+                        "diferencia clara (README 15.1)")
     g = ap.add_argument_group("seguridad y fin")
     g.add_argument("--t-perdido", type=float, default=0.5,
                    help="s sin detectar que abortan el descenso (no aplica en el compromiso)")
@@ -2929,7 +2931,9 @@ def argumentos(argv=None):
     if a.q_xy is None:
         a.q_xy = 0.5 if (act or a.relativo) else 0.02
     if a.r_xy_escala is None:
-        a.r_xy_escala = 2.0 if act else 1.0
+        # 18 nov 2026: de vuelta a 1 tambien con actitud. Gazebo pareado (Z + zigzag, 10 pares
+        # a 0.2 y 0.3 Hz): 1 -> 8/20, 2 -> 11/20, McNemar p = 0.55: sin diferencia clara
+        a.r_xy_escala = 1.0
     if a.perdida_f450:
         a.perdida_det, a.rafaga_det = 0.05, 2.2
     return a

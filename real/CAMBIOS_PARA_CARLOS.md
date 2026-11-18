@@ -100,7 +100,7 @@ Es lo que ya conocían de la rama X-Y (LEEME_REAL.md, secciones 7 y 8), ahora ju
   ventana ≈ 0.24). Con 0.1 fijo, una ráfaga retenida al final de la ventana hacía que el script se negara a
   volar (`El reloj de la camara avanza 1.12 veces...`). Una desincronización real sigue deteniéndolo.
 
-## 11. Filtro X-Y menos nervioso: ruido de medición del doble (17 nov)
+## 11. Filtro X-Y menos nervioso: ruido de medición del doble (17 nov) — REVERTIDO el 18 nov (ver 13)
 - **En vuelo:** el filtro horizontal supone que la medición del pad tiene el doble de ruido que antes
   (`--r-xy-escala 2`, solo con la salida actitud). Con la cámara del F450 moviéndose, el filtro anterior
   "perseguía" el ruido: la aceleración estimada de la plataforma (que entra directo al comando) variaba
@@ -115,6 +115,16 @@ Es lo que ya conocían de la rama X-Y (LEEME_REAL.md, secciones 7 y 8), ahora ju
   a 0.1 Hz). `--fase-ventana 0` = como antes.
 - **Probar:** con la plataforma a 0.1 Hz, el tiempo desde `-> descenso` hasta `-> compromiso` no debe pasar
   de un periodo si el dron está centrado.
+
+## 13. Se revierte el 11: ruido de medición X-Y como antes (18 nov)
+- **En vuelo:** `--r-xy-escala` vuelve a 1 también con la salida actitud: el filtro horizontal se comporta
+  como antes del 17 nov. En Gazebo, con semillas pareadas (Z + zigzag, 10 pares a 0.2 y 0.3 Hz), 1 dio
+  8/20 y 2 dio 11/20 (McNemar p = 0.55): no hay diferencia clara, así que se queda el valor anterior.
+  Si en el hover de prueba `plat_aN`/`plat_aE` varían más de ±0.3 m/s² con el dron quieto, probar
+  `--r-xy-escala 2`.
+- **Probar:** lo mismo que en el 11 (hover de 30 s sobre el pad quieto).
+- **Opción nueva sin efecto por defecto:** `--px-ref-z` (peso de la altura medida con el ID 2 lejano). Vale 0,
+  así que no cambia nada en vuelo.
 
 ## Mediciones que pedimos (17 nov)
 En la simulación, con la perturbación horizontal medida el 12 nov (0.10 m/s²), el dron deriva ±10 cm y
