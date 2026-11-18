@@ -43,7 +43,7 @@ plataforma sin conocer su frecuencia (RMS 2.5–8.8 cm). **Lo que no se cumple:*
    correlación), el dron deriva ±10–25 cm. De los 315 abortos de B4, 232 fueron por error lateral en el
    descenso, 59 por no lograr la ventana X-Y a 0.40 m y 16 por error lateral al empezar el compromiso; solo 6
    por altura y 2 por detección. Los 25 pad perdido ocurrieron en la alineación (todos), a 0.48–1.27 m
-   (mediana 0.82 m): el pad sale por el lado corto de la imagen del F450 (41°) con ~25–35 cm de error.
+   (mediana 0.82 m): el pad sale por el lado corto de la imagen del F450 (41°); error lateral real en la última detección de 8–38 cm (mediana 22 cm; 23 de las 25 corridas tienen ese dato).
    **Causa probable: la perturbación contra un lazo horizontal limitado a ωn 1.0** (margen de fase 32.5° con la
    planta medida; ωn 1.1 bajaría de 30°). El error de esa combinación es del orden de a/ωn² ≈ 10 cm.
    **Evidencia:** sin la perturbación, las mismas condiciones dan 28/30 con e_xy mediano 1.2–4.1 cm y la cuarta
