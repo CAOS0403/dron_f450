@@ -410,11 +410,19 @@ def informe(v, ref, cond, freq, carpetas):
          nota="Gazebo da ~1.0; el F450 medido 1.2")
     if v.get("act_T") and v.get("act_tau") and v.get("act_K"):
         mf = margen_con(v["act_T"]["med"], v["act_tau"]["med"], v["act_K"]["med"])
-        w(f"\n**Margen de fase del lazo horizontal con la planta de este vuelo** (ωn {MODELO['wn_xy']}, "
-          f"ζ {MODELO['zeta_xy']}, + {T_VISION * 1000:.0f} ms de visión): **{mf:.1f}°** "
-          f"(con el modelo: {MODELO['margen_fase']}°; mínimo aceptado 30°).")
-        if mf < 30:
-            w("  → Por debajo de 30°: no subir ganancias; considerar `--wn-xy 0.9` (README de paquete_pi, §6).")
+        refs = []
+        for c, nombre in ((cond, "simulación, esta condición"), ("sin", "simulación sin perturbación")):
+            x = ref["condiciones"].get(c) if ref else None
+            if x and x.get("act_T") and x.get("act_tau") and x.get("act_K"):
+                refs.append(f"{nombre}: {margen_con(x['act_T']['med'], x['act_tau']['med'], x['act_K']['med']):.1f}°")
+        w(f"\n**Margen de fase con la planta ajustada** (ωn {MODELO['wn_xy']}, ζ {MODELO['zeta_xy']}, "
+          f"+ {T_VISION * 1000:.0f} ms de visión): vuelo **{mf:.1f}°**; misma receta en "
+          + ("; ".join(refs) if refs else "la simulación: —") + ".")
+        w("\nEste ajuste se hace en lazo cerrado y sobreestima τ y K: en Gazebo, cuya planta verdadera (escalones) "
+          "tiene ~42° de margen (retardo 0.13 s, τ 0.13 s, K 1.0), la receta da los valores de arriba. **El margen del vuelo solo se interpreta frente "
+          "a esos números:** si es claramente menor, la planta real es más lenta que la simulada y no conviene subir "
+          "ganancias (con vaivén de ~0.4 Hz, `--wn-xy 0.9`). El margen absoluto sale de escalones de actitud en "
+          f"hover (modelo actual: {MODELO['margen_fase']}°).")
     else:
         w("\nSin tramos con el script mandando (modo OBSERVAR) o sin ajuste confiable: la respuesta de "
           "actitud sale del grabador con `tools/analizar_vuelo_f450.py` (objetivo → actitud).")

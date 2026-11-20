@@ -355,9 +355,12 @@ Notas sobre la receta (para no malinterpretar el vuelo):
 - La detección de la simulación incluye la pérdida inyectada de 5 % y los huecos del final del compromiso, que son a ciegas por diseño.
 
 Cómo leerlo:
-- **Respuesta de actitud** (solo con `--volar`: necesita los tramos en que el programa mandaba). El informe calcula el
-  margen de fase con la planta del vuelo. Si baja de 30°, las ganancias no deben subirse; con oscilación de ~0.4 Hz,
-  `--wn-xy 0.9`. En modo OBSERVAR, la respuesta sale del grabador (objetivo → actitud).
+- **Respuesta de actitud** (solo con `--volar`: necesita los tramos en que el programa mandaba). El ajuste se hace
+  en lazo cerrado y sobreestima τ y K: en Gazebo, cuya planta verdadera tiene ~42° de margen, la receta da 31° sin
+  perturbación y 22–25° con ella. Por eso el informe da el margen del vuelo **junto al de la simulación con la misma
+  receta**: si el del vuelo es claramente menor, la planta real es más lenta que la simulada y no conviene subir
+  ganancias (con oscilación de ~0.4 Hz, `--wn-xy 0.9`). El margen absoluto requiere escalones de actitud en hover.
+  En modo OBSERVAR, la respuesta sale del grabador (objetivo → actitud).
 - **Perturbación horizontal:** es lo que limitó la tasa de éxito en la simulación (47 % con ella, 93 % sin ella). Si
   el vuelo da un sesgo y una desviación cercanos a la columna «sin perturbación», el modelo de la simulación es
   pesimista. El mejor dato es un hover de 60 s sobre el pad quieto con el programa observando.

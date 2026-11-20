@@ -12,7 +12,12 @@
 #   informe_vs_simulacion.md         tools/comparar_vuelo_sim.py: vuelo frente a la campana B4
 set -uo pipefail
 if [ $# -lt 1 ]; then sed -n '2,13p' "$0"; exit 1; fi
-BASE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+AQUI="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# paquete: pc/tools junto a este script; repositorio: paquete_pi/analisis -> ../../tools
+if [ -d "$AQUI/tools" ]; then BASE="$AQUI"; else BASE="$(cd "$AQUI/../.." && pwd)"; fi
+for h in graficar_log comparar_resumen comparar_vuelo_sim analizar_vuelo_f450; do
+    [ -f "$BASE/tools/$h.py" ] || { echo "No encuentro $BASE/tools/$h.py" >&2; exit 1; }
+done
 PY="${PYTHON:-python3}"
 V="$(cd "$1" && pwd)"; shift
 LR="$V/logs_real"; [ -d "$LR" ] || LR="$V"
