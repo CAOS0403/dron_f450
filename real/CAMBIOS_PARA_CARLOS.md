@@ -128,6 +128,8 @@ Es lo que ya conocían de la rama X-Y (LEEME_REAL.md, secciones 7 y 8), ahora ju
 - **Probar:** `python3 real/aterrizaje_real.py --perturbacion-f450` debe terminar con
   `opciones solo para la simulacion`; sin opciones debe arrancar en OBSERVAR y dejar el archivo de consola.
   En la PC: `tools/probar_lanzador_real.py` (sin hardware).
+- **Instalación:** ahora con `instalar_pi.sh` del paquete (venv con versiones fijas) y
+  `real/verificar_instalacion.py`; ver el README del paquete (`paquete_pi/README.md`).
 
 ## Mediciones que pedimos (17 nov)
 En la simulación, con la perturbación horizontal medida el 12 nov (0.10 m/s²), el dron deriva ±10 cm y

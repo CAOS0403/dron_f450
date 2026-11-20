@@ -942,3 +942,33 @@ Principal: Z senoidal + zigzag, 20 por frecuencia; referencia: Z sola, 10 por fr
 | Diagnóstico sin perturbación (no cuenta) | 9/10 | 9/10 | 10/10 | 28/30, 93 % (79–98 %) |
 
 42 de los 43 aterrizajes con perturbación tocaron a ≤ 9.5 cm (uno a 13 cm), con |v_rel| ≤ 0.51 m/s. Las fallas son de completar el aterrizaje: 22 por tiempo y 25 por pad perdido (todas en la alineación; error lateral real al perderlo de 8–38 cm, mediana 22 cm, en las 23 corridas con ese dato). La causa probable es la perturbación horizontal medida contra el lazo limitado por el margen de fase (14.4): sin ella, 93 %. Para pasar el criterio hace falta medir en el F450 real la respuesta de actitud y la perturbación (14.4).
+
+## 15. Paquete para el F450 real (rama `vuelo-real`, 19 nov 2026)
+
+El programa pasa al dron: Carlos y su Claude lo integran, lo prueban y se encargan de la seguridad. Esta rama
+(desde `union-xy`) solo prepara lo necesario para la Raspberry Pi 5; **no cambia ningún valor por defecto del
+control ni de `config_dron.json`**. Nota: `revision-paper` no entra; sus cambios de código (`--px-ref-z`, por
+defecto 0, y `--semilla`) no tienen efecto con los valores por defecto.
+
+- **`paquete_pi/`**: `README.md` para Carlos (qué es, en qué difiere de su control, módulos, interfaz del detector
+  para el pad con anillo, instalación, lanzamiento, requisitos del Pixhawk, análisis, cambios, limitaciones),
+  `instalar_pi.sh` y `requisitos_{trixie,bookworm}.txt` (versiones y hashes fijos), `analisis/` (copia de logs,
+  análisis encadenado, referencia de la simulación). `tools/empaquetar_pi.sh <destino>` arma la entrega con
+  `pi/` (solo lo que corre en el dron) y `pc/`.
+- **Lanzador** (`real/aterrizaje_real.py`): rechaza toda opción de solo simulación revisando su valor final
+  (argparse aceptaba `--pert` por `--perturbacion-f450`), comprueba que no hay verdad de terreno ni
+  perturbaciones en el enlace y copia la consola a `logs_real/consola_<fecha>.txt`. Prueba sin hardware:
+  `tools/probar_lanzador_real.py` (también confirma que los valores de control son los de la simulación con
+  la salida actitud).
+- **`real/verificar_instalacion.py`**: versiones, API de ArUco, autoprueba del detector con el pad anidado y cámara.
+- **Versiones en la Pi:** con Raspberry Pi OS Trixie, las mismas que la simulación (OpenCV 5.0.0, numpy 2.2.6,
+  pymavlink 2.4.50). Con Bookworm, `python3-picamera2` de apt está compilado contra numpy 1.24 y OpenCV 5 exige
+  numpy ≥ 2: se usa OpenCV 4.10.0.84. `tools/comparar_aruco_versiones.py` (168 imágenes sintéticas de la cámara
+  del F450, `resultados_offline/aruco_versiones_19nov.txt`): 4.10 detecta igual que 5.0 (5 imágenes con otro ID
+  entre 0.3 y 0.6 m, ≤ 1.2 mm); el OpenCV 4.6 de apt (API anterior a 4.7) cambia de ID 1 a ID 2 más abajo
+  (13 imágenes, ≤ 2.7 mm) y no se usa.
+- **Análisis después del vuelo:** `tools/comparar_vuelo_sim.py` calcula con la misma receta, para el vuelo y para
+  los logs de B4, la respuesta de actitud (comando → actitud y margen de fase con esa planta), la perturbación
+  horizontal compensada (a_plataforma + integral), la detección, las latencias y, si hubo aterrizaje, e_xy y
+  |v_rel| estimados. Referencia: `paquete_pi/analisis/referencia_simulacion.json`. `--exportar-hover` deja los
+  logs en el formato de los `hover_*.csv` de Carlos para `tools/analizar_vuelo_f450.py --hover`.
