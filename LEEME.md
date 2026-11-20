@@ -40,3 +40,6 @@ No se suben a git:
 
 - `notas_claude/` – notas que Claude Code guardó sobre el proyecto (modo osc, control de la simulación en el dron real).
 - `traer_codigo_pi.sh` – copia el código y la calibración del Pi (`~/aruco`, `~/mav`, …) a `pi_respaldo/` para subirlos.
+- `pi_respaldo/` – copia del código del Pi (`aruco`, `mav`, `grabador_vuelo`, `dron_f450_sim`, `datos_alberto`, `calib_20261110`) del 2026-11-20.
+  Las 94 sesiones del grabador van comprimidas en `pi_respaldo/grabador_vuelo/datos_comprimidos/` (una por archivo); para abrir una:
+  `tar --zstd -xf sesion_048.tar.zst` (crea `sesion_048/`).

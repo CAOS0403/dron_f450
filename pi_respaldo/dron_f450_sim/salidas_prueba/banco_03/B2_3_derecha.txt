@@ -1,0 +1,20 @@
+Video: cuadros en /dev/shm/video_banco.jpg (pagina en http://10.42.0.1:8000)
+Calibracion: fx 1125.7 fy 1127.6 cx 620.7 cy 441.7, dist [-0.4633, 0.2929, -0.0005, -0.0004, -0.108]
+Camara: timestamp del sensor en base 'mono'
+ID 1 (270 px): adelante   +6.2 cm  derecha   +5.0 cm  abajo   83.4 cm  (patas a  68.4 cm del pad)
+ID 1 (269 px): adelante   +5.7 cm  derecha   +4.2 cm  abajo   83.9 cm  (patas a  68.9 cm del pad)
+ID 1 (269 px): adelante   +5.4 cm  derecha   +4.0 cm  abajo   83.9 cm  (patas a  68.9 cm del pad)
+ID 1 (269 px): adelante   +5.4 cm  derecha   +0.8 cm  abajo   84.0 cm  (patas a  69.0 cm del pad)
+ID 1 (268 px): adelante   +4.6 cm  derecha   -3.3 cm  abajo   84.2 cm  (patas a  69.2 cm del pad)
+ID 1 (268 px): adelante   +3.2 cm  derecha   -3.3 cm  abajo   84.1 cm  (patas a  69.1 cm del pad)
+ID 1 (265 px): adelante   +5.0 cm  derecha   -9.0 cm  abajo   83.9 cm  (patas a  68.9 cm del pad)
+ID 1 (263 px): adelante   +5.5 cm  derecha  -12.6 cm  abajo   83.4 cm  (patas a  68.4 cm del pad)
+ID 1 (260 px): adelante   +3.1 cm  derecha  -16.5 cm  abajo   83.1 cm  (patas a  68.1 cm del pad)
+ID 1 (258 px): adelante   +2.2 cm  derecha  -18.3 cm  abajo   82.9 cm  (patas a  67.9 cm del pad)
+ID 1 (256 px): adelante   +2.1 cm  derecha  -20.4 cm  abajo   82.6 cm  (patas a  67.6 cm del pad)
+
+============ RESUMEN DE LA PRUEBA ============
+Camara:       56.7 cuadros/s procesados
+Detecciones:  56.7 Hz  (ID1 338, ID2 3)  [OK >= 25 Hz]
+Deteccion + PnP: mediana 17.2 ms, p95 19.9 ms
+Latencia camara: mediana 9.3 ms, p95 13.7 ms (el filtro la compensa; anotarla)

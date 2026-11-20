@@ -1,0 +1,8 @@
+    >>> cinta 7 cm   vision: lente-pad 12.6 cm (dif +5.6)   usa ID 2 de 174 px   60 det/s (ID1 0, ID2 477)   <<< NO COINCIDE con la cinta: revisa que midas desde el LENTE
+    >>> cinta 10 cm   vision: lente-pad 18.3 cm (dif +8.3)   usa ID 2 de 122 px   60 det/s (ID1 0, ID2 477)   <<< NO COINCIDE con la cinta: revisa que midas desde el LENTE
+    >>> cinta 15 cm   vision: lente-pad 22.6 cm (dif +7.6)   usa ID 2 de 97 px   60 det/s (ID1 0, ID2 476)   <<< NO COINCIDE con la cinta: revisa que midas desde el LENTE
+    >>> cinta 20 cm   vision: lente-pad 25.6 cm (dif +5.6)   usa ID 2 de 86 px   60 det/s (ID1 0, ID2 477)   <<< NO COINCIDE con la cinta: revisa que midas desde el LENTE
+    >>> cinta 30 cm   vision: lente-pad 34.8 cm (dif +4.8)   usa ID 2 de 63 px   60 det/s (ID1 0, ID2 477)   <<< NO COINCIDE con la cinta: revisa que midas desde el LENTE
+    >>> cinta 50 cm   vision: lente-pad 54.2 cm (dif +4.2)   usa ID 1 de 362 px   54 det/s (ID1 430, ID2 0)
+    >>> cinta 80 cm   vision: lente-pad 83.7 cm (dif +3.7)   usa ID 1 de 236 px   54 det/s (ID1 421, ID2 8)
+    >>> cinta 100 cm   vision: lente-pad 105.8 cm (dif +5.8)   usa ID 1 de 190 px   54 det/s (ID1 436, ID2 0)

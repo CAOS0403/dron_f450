@@ -1,0 +1,46 @@
+# B5 hora real:    en_flight_cage: s
+## ganancia 2
+Video: cuadros en /dev/shm/video_banco.jpg (pagina en http://10.42.0.1:8000)
+Calibracion: fx 1125.7 fy 1127.6 cx 620.7 cy 441.7, dist [-0.4633, 0.2929, -0.0005, -0.0004, -0.108]
+Camara: timestamp del sensor en base 'mono'
+Guardado /home/drones/dron_f450_sim/logs_real/cuadro_0.png
+Guardado /home/drones/dron_f450_sim/logs_real/cuadro_1.png
+Guardado /home/drones/dron_f450_sim/logs_real/cuadro_2.png
+Guardado /home/drones/dron_f450_sim/logs_real/cuadro_3.png
+Guardado /home/drones/dron_f450_sim/logs_real/cuadro_4.png
+
+============ RESUMEN DE LA PRUEBA ============
+Camara:       58.0 cuadros/s procesados
+Detecciones:   0.0 Hz  (ID1 0, ID2 0)  [NO >= 25 Hz]
+Deteccion + PnP: mediana 10.0 ms, p95 11.9 ms
+Latencia camara: mediana 7.5 ms, p95 8.0 ms (el filtro la compensa; anotarla)
+## ganancia 4
+Video: cuadros en /dev/shm/video_banco.jpg (pagina en http://10.42.0.1:8000)
+Calibracion: fx 1125.7 fy 1127.6 cx 620.7 cy 441.7, dist [-0.4633, 0.2929, -0.0005, -0.0004, -0.108]
+Camara: timestamp del sensor en base 'mono'
+Guardado /home/drones/dron_f450_sim/logs_real/cuadro_0.png
+Guardado /home/drones/dron_f450_sim/logs_real/cuadro_1.png
+Guardado /home/drones/dron_f450_sim/logs_real/cuadro_2.png
+Guardado /home/drones/dron_f450_sim/logs_real/cuadro_3.png
+Guardado /home/drones/dron_f450_sim/logs_real/cuadro_4.png
+
+============ RESUMEN DE LA PRUEBA ============
+Camara:       57.8 cuadros/s procesados
+Detecciones:   0.0 Hz  (ID1 0, ID2 0)  [NO >= 25 Hz]
+Deteccion + PnP: mediana 16.3 ms, p95 19.7 ms
+Latencia camara: mediana 8.4 ms, p95 11.6 ms (el filtro la compensa; anotarla)
+## ganancia 6
+Video: cuadros en /dev/shm/video_banco.jpg (pagina en http://10.42.0.1:8000)
+Calibracion: fx 1125.7 fy 1127.6 cx 620.7 cy 441.7, dist [-0.4633, 0.2929, -0.0005, -0.0004, -0.108]
+Camara: timestamp del sensor en base 'mono'
+Guardado /home/drones/dron_f450_sim/logs_real/cuadro_0.png
+Guardado /home/drones/dron_f450_sim/logs_real/cuadro_1.png
+Guardado /home/drones/dron_f450_sim/logs_real/cuadro_2.png
+Guardado /home/drones/dron_f450_sim/logs_real/cuadro_3.png
+Guardado /home/drones/dron_f450_sim/logs_real/cuadro_4.png
+
+============ RESUMEN DE LA PRUEBA ============
+Camara:       37.0 cuadros/s procesados
+Detecciones:   0.0 Hz  (ID1 0, ID2 0)  [NO >= 25 Hz]
+Deteccion + PnP: mediana 26.0 ms, p95 32.1 ms
+Latencia camara: mediana 9.1 ms, p95 14.0 ms (el filtro la compensa; anotarla)

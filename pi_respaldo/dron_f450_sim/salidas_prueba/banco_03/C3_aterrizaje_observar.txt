@@ -1,0 +1,29 @@
+# C3 hora real: 
+Video: cuadros en /dev/shm/video_banco.jpg (pagina en http://10.42.0.1:8000)
+==================================================================
+MODO: OBSERVAR (no manda nada al Pixhawk)
+Camara 1280x800, fx 1125.7, cx 620.7, cy 441.7; pad ID1 18 cm, ID2 2 cm
+==================================================================
+Conectando a udpin:127.0.0.1:14552 ...
+Camara: timestamp del sensor en base 'mono'
+Autopiloto: sistema 1, componente 1
+Altura del dron desde: vz
+Telemetria: vz a 38 Hz, ATTITUDE a 38 Hz
+Salida actitud: empuje = tasa de ascenso (sube 2.50 m/s, baja 1.50 m/s a fondo), angulo max 8.0 grados. GUID_TIMEOUT 3.0, FS_GCS_ENABLE 0.0
+Buscando el pad ...
+Pad detectado (ID 1). Estimador inicializado.
+Control: SOLO OBSERVAR (no se envian comandos). estimador armonico, f = 0.0 Hz, X-Y relativo al pad, limite de acercamiento activo, 50 Hz de lazo. Log: /home/drones/dron_f450_sim/logs_real/aterrizaje_20261022_205912.csv
+  [ArduPilot] PreArm: Hardware safety switch
+
+Interrumpido por el usuario.
+
+================ RESUMEN ================
+Resultado:            interrumpido
+Tiempo de aterrizaje:   39.9 s simulados   (criterio <= 90 s)
+Abortos:              1
+Limite de acercamiento activo: 0 ciclos (0.0 s)
+Detecciones del pad:   51.0 Hz (s simulado)  ID1 1911, ID2 139, imagenes 2051
+Edad de las imagenes al procesarlas: mediana 19 ms, p95 27 ms
+RMS error de altura en el descenso:   6.1 cm
+Log: /home/drones/dron_f450_sim/logs_real/aterrizaje_20261022_205912.csv
+Latencia de la camara (llegada - exposicion): mediana 11 ms, p95 15 ms

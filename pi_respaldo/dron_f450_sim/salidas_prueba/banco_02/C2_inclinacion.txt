@@ -1,0 +1,85 @@
+# C2  hora real: 19:47
+Video: cuadros en /dev/shm/video_banco.jpg (pagina en http://10.42.0.1:8000)
+Calibracion: fx 1125.7 fy 1127.6 cx 620.7 cy 441.7, dist [-0.4633, 0.2929, -0.0005, -0.0004, -0.108]
+Conectando a udpin:127.0.0.1:14552 ...
+Camara: timestamp del sensor en base 'mono'
+Autopiloto: sistema 1, componente 1
+Fuente de altura del dron: vz
+  GUID_OPTIONS     = 0.0
+  WP_SPD_UP        = 2.5
+  WP_SPD_DN        = 1.5
+  WPNAV_SPEED_UP   = None
+  [ArduPilot] PreArm: Hardware safety switch
+  WPNAV_SPEED_DN   = None
+  FS_GCS_ENABLE    = 0.0
+  GUID_TIMEOUT     = 3.0
+ID 1 (293 px): adelante   +9.5 cm  derecha   +1.7 cm  abajo   76.9 cm  (patas a  61.9 cm del pad) | roll  +4.0 pitch  +5.4 -> nivelado adelante  +16.8 derecha   -3.7
+ID 1 (294 px): adelante   +8.9 cm  derecha   +1.5 cm  abajo   77.0 cm  (patas a  62.0 cm del pad) | roll  +4.1 pitch  +4.9 -> nivelado adelante  +15.5 derecha   -3.9
+ID 1 (294 px): adelante   +8.7 cm  derecha   +1.0 cm  abajo   77.0 cm  (patas a  62.0 cm del pad) | roll  +4.1 pitch  +4.7 -> nivelado adelante  +14.9 derecha   -4.5
+ID 1 (294 px): adelante   +8.3 cm  derecha   +0.5 cm  abajo   77.1 cm  (patas a  62.1 cm del pad) | roll  +4.2 pitch  +4.3 -> nivelado adelante  +14.1 derecha   -5.1
+ID 1 (293 px): adelante   +8.8 cm  derecha   +0.3 cm  abajo   77.1 cm  (patas a  62.1 cm del pad) | roll  +4.2 pitch  +4.6 -> nivelado adelante  +15.0 derecha   -5.4
+ID 1 (293 px): adelante   +8.9 cm  derecha   +0.4 cm  abajo   77.3 cm  (patas a  62.3 cm del pad) | roll  +4.2 pitch  +4.7 -> nivelado adelante  +15.2 derecha   -5.4
+ID 1 (292 px): adelante   +9.1 cm  derecha   -0.1 cm  abajo   77.5 cm  (patas a  62.5 cm del pad) | roll  +4.6 pitch  +4.9 -> nivelado adelante  +15.6 derecha   -6.4
+ID 1 (292 px): adelante   +9.4 cm  derecha   +0.3 cm  abajo   77.4 cm  (patas a  62.4 cm del pad) | roll  +4.3 pitch  +5.1 -> nivelado adelante  +16.2 derecha   -5.5
+ID 1 (291 px): adelante   +9.3 cm  derecha   +0.2 cm  abajo   77.6 cm  (patas a  62.6 cm del pad) | roll  +4.4 pitch  +5.2 -> nivelado adelante  +16.3 derecha   -5.7
+ID 1 (292 px): adelante   +8.6 cm  derecha   +0.9 cm  abajo   77.4 cm  (patas a  62.4 cm del pad) | roll  +3.9 pitch  +4.8 -> nivelado adelante  +15.0 derecha   -4.4
+ID 1 (291 px): adelante   +7.4 cm  derecha   -0.2 cm  abajo   77.8 cm  (patas a  62.8 cm del pad) | roll  +4.5 pitch  +4.2 -> nivelado adelante  +13.0 derecha   -6.3
+ID 1 (291 px): adelante   +8.5 cm  derecha   -0.4 cm  abajo   77.6 cm  (patas a  62.6 cm del pad) | roll  +4.4 pitch  +4.9 -> nivelado adelante  +15.2 derecha   -6.4
+ID 1 (291 px): adelante   +9.5 cm  derecha   -0.2 cm  abajo   77.5 cm  (patas a  62.5 cm del pad) | roll  +3.8 pitch  +6.4 -> nivelado adelante  +18.0 derecha   -5.4
+ID 1 (293 px): adelante   +8.1 cm  derecha   +0.3 cm  abajo   77.5 cm  (patas a  62.5 cm del pad) | roll  +3.0 pitch  +6.6 -> nivelado adelante  +16.9 derecha   -3.7
+ID 1 (293 px): adelante   +4.6 cm  derecha   -0.5 cm  abajo   77.7 cm  (patas a  62.7 cm del pad) | roll  +3.1 pitch  +5.7 -> nivelado adelante  +12.3 derecha   -4.6
+ID 1 (294 px): adelante   +0.7 cm  derecha   -1.0 cm  abajo   77.8 cm  (patas a  62.8 cm del pad) | roll  +3.1 pitch  +4.1 -> nivelado adelante   +6.3 derecha   -5.2
+ID 2 (32 px): adelante   -0.4 cm  derecha   -1.4 cm  abajo   79.2 cm  (patas a  64.2 cm del pad) | roll  +3.1 pitch  +3.4 -> nivelado adelante   +4.4 derecha   -5.7
+ID 1 (294 px): adelante   +1.4 cm  derecha   -1.7 cm  abajo   77.7 cm  (patas a  62.7 cm del pad) | roll  +3.4 pitch  +4.2 -> nivelado adelante   +7.0 derecha   -6.3
+ID 1 (293 px): adelante   +1.7 cm  derecha   -1.8 cm  abajo   77.9 cm  (patas a  62.9 cm del pad) | roll  +3.5 pitch  +4.2 -> nivelado adelante   +7.4 derecha   -6.6
+ID 1 (293 px): adelante   +1.6 cm  derecha   -1.7 cm  abajo   78.0 cm  (patas a  63.0 cm del pad) | roll  +3.5 pitch  +4.2 -> nivelado adelante   +7.3 derecha   -6.4
+ID 1 (292 px): adelante   +2.0 cm  derecha   -1.8 cm  abajo   78.2 cm  (patas a  63.2 cm del pad) | roll  +3.8 pitch  +4.5 -> nivelado adelante   +8.0 derecha   -6.9
+ID 1 (292 px): adelante   +1.5 cm  derecha   -1.3 cm  abajo   78.2 cm  (patas a  63.2 cm del pad) | roll  +3.7 pitch  +4.0 -> nivelado adelante   +7.0 derecha   -6.3
+ID 1 (293 px): adelante   +2.3 cm  derecha   -1.3 cm  abajo   78.1 cm  (patas a  63.1 cm del pad) | roll  +3.6 pitch  +4.2 -> nivelado adelante   +8.1 derecha   -6.1
+ID 1 (292 px): adelante   +1.9 cm  derecha   -1.4 cm  abajo   78.2 cm  (patas a  63.2 cm del pad) | roll  +3.6 pitch  +3.8 -> nivelado adelante   +7.1 derecha   -6.2
+ID 1 (293 px): adelante   +2.1 cm  derecha   -1.0 cm  abajo   77.9 cm  (patas a  62.9 cm del pad) | roll  +3.5 pitch  +3.7 -> nivelado adelante   +7.1 derecha   -5.8
+ID 1 (295 px): adelante   +1.4 cm  derecha   -0.9 cm  abajo   77.5 cm  (patas a  62.5 cm del pad) | roll  +3.4 pitch  +3.5 -> nivelado adelante   +6.2 derecha   -5.5
+ID 1 (298 px): adelante   +0.7 cm  derecha   -0.2 cm  abajo   76.8 cm  (patas a  61.8 cm del pad) | roll  +3.0 pitch  +3.3 -> nivelado adelante   +5.2 derecha   -4.2
+ID 1 (296 px): adelante   +2.4 cm  derecha   -0.5 cm  abajo   77.2 cm  (patas a  62.2 cm del pad) | roll  +3.1 pitch  +4.1 -> nivelado adelante   +7.9 derecha   -4.7
+ID 1 (296 px): adelante   +1.9 cm  derecha   -0.4 cm  abajo   77.3 cm  (patas a  62.3 cm del pad) | roll  +3.2 pitch  +3.6 -> nivelado adelante   +6.8 derecha   -4.6
+ID 1 (296 px): adelante   +1.6 cm  derecha   -0.2 cm  abajo   77.2 cm  (patas a  62.2 cm del pad) | roll  +3.0 pitch  +3.9 -> nivelado adelante   +6.8 derecha   -4.3
+ID 1 (297 px): adelante   +1.2 cm  derecha   +0.2 cm  abajo   77.1 cm  (patas a  62.1 cm del pad) | roll  +2.8 pitch  +3.7 -> nivelado adelante   +6.1 derecha   -3.6
+ID 1 (296 px): adelante   +1.2 cm  derecha   +0.2 cm  abajo   77.2 cm  (patas a  62.2 cm del pad) | roll  +2.8 pitch  +3.6 -> nivelado adelante   +6.0 derecha   -3.6
+ID 1 (295 px): adelante   +1.7 cm  derecha   -0.0 cm  abajo   77.4 cm  (patas a  62.4 cm del pad) | roll  +3.0 pitch  +3.8 -> nivelado adelante   +6.8 derecha   -4.0
+ID 1 (296 px): adelante   +0.9 cm  derecha   +0.0 cm  abajo   77.3 cm  (patas a  62.3 cm del pad) | roll  +2.9 pitch  +3.3 -> nivelado adelante   +5.4 derecha   -3.9
+ID 1 (297 px): adelante   +0.6 cm  derecha   +0.5 cm  abajo   77.1 cm  (patas a  62.1 cm del pad) | roll  +2.7 pitch  +3.2 -> nivelado adelante   +4.9 derecha   -3.1
+ID 1 (297 px): adelante   +1.4 cm  derecha   +0.4 cm  abajo   77.0 cm  (patas a  62.0 cm del pad) | roll  +2.8 pitch  +3.7 -> nivelado adelante   +6.3 derecha   -3.3
+ID 1 (297 px): adelante   +1.2 cm  derecha   +0.6 cm  abajo   77.1 cm  (patas a  62.1 cm del pad) | roll  +2.7 pitch  +3.4 -> nivelado adelante   +5.8 derecha   -3.0
+ID 1 (296 px): adelante   +2.4 cm  derecha   +0.3 cm  abajo   77.2 cm  (patas a  62.2 cm del pad) | roll  +2.8 pitch  +4.0 -> nivelado adelante   +7.7 derecha   -3.5
+ID 1 (299 px): adelante   +0.2 cm  derecha   +1.7 cm  abajo   76.6 cm  (patas a  61.6 cm del pad) | roll  +2.1 pitch  +2.7 -> nivelado adelante   +3.9 derecha   -1.1
+ID 1 (297 px): adelante   +5.1 cm  derecha   +2.1 cm  abajo   76.7 cm  (patas a  61.7 cm del pad) | roll  +1.8 pitch  +6.4 -> nivelado adelante  +13.6 derecha   -0.4
+ID 1 (292 px): adelante  +15.7 cm  derecha   +0.2 cm  abajo   75.8 cm  (patas a  60.8 cm del pad) | roll  +3.0 pitch +13.4 -> nivelado adelante  +32.8 derecha   -3.8
+ID 2 (32 px): adelante  +18.7 cm  derecha   +1.2 cm  abajo   77.0 cm  (patas a  62.0 cm del pad) | roll  +2.4 pitch +14.6 -> nivelado adelante  +37.5 derecha   -2.0
+ID 1 (293 px): adelante  +15.8 cm  derecha   -1.4 cm  abajo   75.5 cm  (patas a  60.5 cm del pad) | roll  +4.0 pitch +12.9 -> nivelado adelante  +32.2 derecha   -6.7
+ID 1 (295 px): adelante  +12.1 cm  derecha   -2.6 cm  abajo   75.9 cm  (patas a  60.9 cm del pad) | roll  +4.8 pitch +11.1 -> nivelado adelante  +26.3 derecha   -9.0
+ID 1 (295 px): adelante  +13.5 cm  derecha   -4.9 cm  abajo   75.5 cm  (patas a  60.5 cm del pad) | roll  +6.3 pitch +12.3 -> nivelado adelante  +29.1 derecha  -13.1
+ID 1 (295 px): adelante  +12.4 cm  derecha   -5.1 cm  abajo   75.6 cm  (patas a  60.6 cm del pad) | roll  +6.5 pitch +12.2 -> nivelado adelante  +27.9 derecha  -13.6
+ID 1 (295 px): adelante   +8.8 cm  derecha   -5.1 cm  abajo   76.6 cm  (patas a  61.6 cm del pad) | roll  +6.5 pitch +11.8 -> nivelado adelante  +24.0 derecha  -13.7
+ID 1 (294 px): adelante   +5.5 cm  derecha   -5.2 cm  abajo   77.2 cm  (patas a  62.2 cm del pad) | roll  +6.5 pitch +12.0 -> nivelado adelante  +21.2 derecha  -14.0
+ID 1 (294 px): adelante   +0.4 cm  derecha   -3.8 cm  abajo   77.4 cm  (patas a  62.4 cm del pad) | roll  +5.7 pitch  +7.9 -> nivelado adelante  +10.9 derecha  -11.6
+ID 2 (33 px): adelante  -11.8 cm  derecha   -3.0 cm  abajo   77.5 cm  (patas a  62.5 cm del pad) | roll  +5.6 pitch  -4.5 -> nivelado adelante  -17.8 derecha  -10.6
+ID 1 (296 px): adelante  -10.9 cm  derecha   -1.6 cm  abajo   76.2 cm  (patas a  61.2 cm del pad) | roll  +5.2 pitch  -7.1 -> nivelado adelante  -20.1 derecha   -8.5
+ID 1 (302 px): adelante  -10.4 cm  derecha   +2.6 cm  abajo   74.8 cm  (patas a  59.8 cm del pad) | roll  +2.4 pitch  -8.5 -> nivelado adelante  -21.4 derecha   -0.4
+ID 1 (306 px): adelante   -6.3 cm  derecha   +5.7 cm  abajo   74.1 cm  (patas a  59.1 cm del pad) | roll  +0.9 pitch  -7.9 -> nivelado adelante  -16.4 derecha   +4.6
+ID 1 (310 px): adelante   -1.4 cm  derecha  +11.8 cm  abajo   72.3 cm  (patas a  57.3 cm del pad) | roll  -2.8 pitch  -6.8 -> nivelado adelante   -9.8 derecha  +15.4
+ID 1 (311 px): adelante   +0.1 cm  derecha  +14.1 cm  abajo   71.4 cm  (patas a  56.4 cm del pad) | roll  -4.1 pitch  -7.1 -> nivelado adelante   -8.6 derecha  +19.3
+ID 1 (310 px): adelante   -0.2 cm  derecha  +12.7 cm  abajo   72.0 cm  (patas a  57.0 cm del pad) | roll  -3.2 pitch  -7.0 -> nivelado adelante   -8.8 derecha  +16.7
+ID 1 (310 px): adelante   +4.8 cm  derecha  +16.4 cm  abajo   70.4 cm  (patas a  55.4 cm del pad) | roll  -5.8 pitch  -1.8 -> nivelado adelante   +2.6 derecha  +23.4
+ID 1 (315 px): adelante   +7.4 cm  derecha  +16.9 cm  abajo   69.1 cm  (patas a  54.1 cm del pad) | roll  -6.6 pitch  +2.2 -> nivelado adelante   +9.9 derecha  +24.7
+  [ArduPilot] PreArm: Hardware safety switch
+ID 1 (313 px): adelante  +10.1 cm  derecha  +16.8 cm  abajo   69.1 cm  (patas a  54.1 cm del pad) | roll  -7.6 pitch  +5.9 -> nivelado adelante  +16.9 derecha  +25.8
+
+============ RESUMEN DE LA PRUEBA ============
+Camara:       59.3 cuadros/s procesados
+Detecciones:  59.3 Hz  (ID1 1704, ID2 77)  [OK >= 25 Hz]
+Deteccion + PnP: mediana 15.6 ms, p95 19.1 ms
+Latencia camara: mediana 8.3 ms, p95 11.5 ms (el filtro la compensa; anotarla)
+Telemetria: GLOBAL_POSITION_INT 50 Hz, ATTITUDE 50 Hz [OK >= 20 Hz]
+Altura 'global' (ultimos 8 s, quieto): sd 8.2 cm, pico a pico 34.6 cm
+Altura 'vz' (ultimos 8 s, quieto): sd 1.7 cm, pico a pico 6.1 cm
+nivelado_estable: n

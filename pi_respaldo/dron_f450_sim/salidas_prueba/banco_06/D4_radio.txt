@@ -1,0 +1,1 @@
+  D4: sin filas de RC_CHANNELS en esos 10 s (el grabador corre?)

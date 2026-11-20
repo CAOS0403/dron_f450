@@ -1,0 +1,37 @@
+# D3  hora laptop: 2026-11-06 16:44:40 CST  hora Pi (sin NTP): Thu 22 Oct 18:57:13 CST 2026
+# Grabador en segundo plano por 14551; a los ~25 s: kill -9 (no se corto la energia de la Pi: no hay nadie junto al dron)
+kill -9 1827 en t_mono=398.034206446, sesion datos/sesion_003
+bash: line 18:  1827 Killed                  nohup python3 grabador_vuelo.py --url udpin:127.0.0.1:14551 > /tmp/d3.log 2>&1
+proceso muerto
+AHRS.csv                     filas_ok     92  ultima_fila_completa True   ultimo t_mono 397.148  (+0.89 s antes del kill)
+AHRS2.csv                    filas_ok     92  ultima_fila_completa True   ultimo t_mono 397.148  (+0.89 s antes del kill)
+ATTITUDE.csv                 filas_ok   1142  ultima_fila_completa True   ultimo t_mono 397.310  (+0.72 s antes del kill)
+ATTITUDE_TARGET.csv          filas_ok   1154  ultima_fila_completa True   ultimo t_mono 397.291  (+0.74 s antes del kill)
+COMMAND_ACK.csv              filas_ok    161  ultima_fila_completa True   ultimo t_mono 396.266  (+1.77 s antes del kill)
+EKF_STATUS_REPORT.csv        filas_ok     92  ultima_fila_completa True   ultimo t_mono 397.153  (+0.88 s antes del kill)
+GLOBAL_POSITION_INT.csv      filas_ok   1142  ultima_fila_completa True   ultimo t_mono 397.310  (+0.72 s antes del kill)
+GPS_RAW_INT.csv              filas_ok     92  ultima_fila_completa True   ultimo t_mono 397.151  (+0.88 s antes del kill)
+HEARTBEAT.csv                filas_ok     24  ultima_fila_completa True   ultimo t_mono 397.215  (+0.82 s antes del kill)
+MEMINFO.csv                  filas_ok     92  ultima_fila_completa True   ultimo t_mono 397.148  (+0.89 s antes del kill)
+MISSION_CURRENT.csv          filas_ok     92  ultima_fila_completa True   ultimo t_mono 397.149  (+0.89 s antes del kill)
+NAV_CONTROLLER_OUTPUT.csv    filas_ok   1142  ultima_fila_completa True   ultimo t_mono 397.311  (+0.72 s antes del kill)
+PARAM_VALUE.csv              filas_ok     22  ultima_fila_completa True   ultimo t_mono 395.754  (+2.28 s antes del kill)
+POWER_STATUS.csv             filas_ok     92  ultima_fila_completa True   ultimo t_mono 397.148  (+0.89 s antes del kill)
+RAW_IMU.csv                  filas_ok     92  ultima_fila_completa True   ultimo t_mono 397.149  (+0.89 s antes del kill)
+RC_CHANNELS.csv              filas_ok   1141  ultima_fila_completa True   ultimo t_mono 397.290  (+0.74 s antes del kill)
+SCALED_IMU.csv               filas_ok   1154  ultima_fila_completa True   ultimo t_mono 397.291  (+0.74 s antes del kill)
+SCALED_PRESSURE.csv          filas_ok    447  ultima_fila_completa True   ultimo t_mono 397.295  (+0.74 s antes del kill)
+SERVO_OUTPUT_RAW.csv         filas_ok   1142  ultima_fila_completa True   ultimo t_mono 397.311  (+0.72 s antes del kill)
+STATUSTEXT.csv               filas_ok      1  ultima_fila_completa True   ultimo t_mono 395.751  (+2.28 s antes del kill)
+SYSTEM_TIME.csv              filas_ok     92  ultima_fila_completa True   ultimo t_mono 397.151  (+0.88 s antes del kill)
+SYS_STATUS.csv               filas_ok    113  ultima_fila_completa True   ultimo t_mono 397.250  (+0.78 s antes del kill)
+TERRAIN_REPORT.csv           filas_ok     92  ultima_fila_completa True   ultimo t_mono 397.151  (+0.88 s antes del kill)
+TIMESYNC.csv                 filas_ok      3  ultima_fila_completa True   ultimo t_mono 394.412  (+3.62 s antes del kill)
+VFR_HUD.csv                  filas_ok   1142  ultima_fila_completa True   ultimo t_mono 397.310  (+0.72 s antes del kill)
+VIBRATION.csv                filas_ok    113  ultima_fila_completa True   ultimo t_mono 397.250  (+0.78 s antes del kill)
+eventos.csv                  filas_ok      7  ultima_fila_completa True   ultimo t_mono 395.751  (+2.28 s antes del kill)
+archivos con la ultima fila cortada: 0
+--- eventos.csv (final) ---
+4342,383.271065,388993,tasas,cpu 4.7% re-peticiones 0 | AHRS=3.6 AHRS2=3.6 ATTITUDE=45.1 ATTITUDE_TARGET=45.1 COMMAND_ACK=6.4 EKF_STATUS_REPORT=3.6 GLOBAL_POSITION_INT=45.0 GPS_RAW_INT=3.6 HEARTBEAT=1
+9037,393.271005,398993,tasas,cpu 4.7% re-peticiones 6 | AHRS=4.0 AHRS2=4.0 ATTITUDE=48.8 ATTITUDE_TARGET=50.0 COMMAND_ACK=7.1 EKF_STATUS_REPORT=4.0 GLOBAL_POSITION_INT=48.9 GPS_RAW_INT=4.0 HEARTBEAT=1
+10226,395.751091,401473,statustext,[2] PreArm: Hardware safety switch

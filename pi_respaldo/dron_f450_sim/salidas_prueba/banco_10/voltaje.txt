@@ -1,0 +1,3 @@
+897.88 throttled=0x0 5.09602000V temp=34.0'C
+898.90 throttled=0x0 5.18848000V temp=32.3'C
+899.92 throttled=0x0 5.14426000V temp=34.0'C

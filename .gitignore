@@ -7,3 +7,6 @@ __pycache__/
 
 # Estado de ejecución de SITL (se regenera al simular)
 f450_sim_panel/sitl_run/
+
+# Sesiones crudas del grabador del Pi (2.9 GB): se suben comprimidas en datos_comprimidos/
+pi_respaldo/grabador_vuelo/datos/

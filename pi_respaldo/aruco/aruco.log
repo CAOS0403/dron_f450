@@ -1,0 +1,11 @@
+[0:01:34.492655460] [1997]  INFO Camera camera_manager.cpp:340 libcamera v0.7.2+rpt20261009
+[0:01:34.501229533] [1998]  INFO RPI pisp.cpp:725 libpisp version v1.7.0 07-08-2026 (09:22:13)
+[0:01:34.509828388] [1998]  INFO IPAProxy ipa_proxy.cpp:184 Using tuning file /usr/share/libcamera/ipa/rpi/pisp/ov9281_mono.json
+[0:01:34.510883443] [1998]  INFO Camera camera_manager.cpp:223 Adding camera '/base/axi/pcie@1000120000/rp1/i2c@88000/ov9281@60' for pipeline handler rpi/pisp
+[0:01:34.510897204] [1998]  INFO RPI pisp.cpp:1186 Registered camera /base/axi/pcie@1000120000/rp1/i2c@88000/ov9281@60 to CFE device /dev/media1 and ISP device /dev/media0 using PiSP variant BCM2712_C0
+[0:01:34.513190031] [1998]  WARN V4L2 v4l2_pixelformat.cpp:346 Unsupported V4L2 pixel format Nc30
+[0:01:34.513211646] [1998]  WARN V4L2 v4l2_pixelformat.cpp:346 Unsupported V4L2 pixel format Nc12
+[0:01:34.513569579] [1997]  INFO Camera camera.cpp:1216 configuring streams: (0) 1280x800-YUV420/Rec709 (1) 1280x800-MONO_PISP_COMP1/RAW
+[0:01:34.513636535] [1998]  INFO RPI pisp.cpp:1502 Sensor: /base/axi/pcie@1000120000/rp1/i2c@88000/ov9281@60 - Selected sensor format: 1280x800-Y10_1X10/RAW - Selected CFE format: 1280x800-PC1M/RAW/Linear/Rec601/Limited
+Video en http://192.168.137.242:8000  (Ctrl+C para salir)
+Marcadores: ninguno

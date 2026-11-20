@@ -1,0 +1,1 @@
+La Pi se apago al empezar D2 (desconectar el USB del Pixhawk). D2, D4 y A2-despues no se hicieron. Ver REPORTE.

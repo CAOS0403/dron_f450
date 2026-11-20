@@ -1,0 +1,9 @@
+# A2 despues   hora real: [B[B[B[B[B[B[B[B[B[B[B[B[B[B[B[B[B[B[B[B   uptime 389.23s
+throttled=0x50000
+     EXT5V_V volt(24)=4.91378000V
+temp=47.2'C
+avisos de bajo voltaje desde el arranque: 2
+[    5.726425] hwmon hwmon3: Undervoltage detected!
+[    7.746403] hwmon hwmon3: Voltage normalised
+[   13.794418] hwmon hwmon3: Undervoltage detected!
+[   15.806407] hwmon hwmon3: Voltage normalised

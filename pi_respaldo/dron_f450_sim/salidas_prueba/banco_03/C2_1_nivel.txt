@@ -1,0 +1,33 @@
+Video: cuadros en /dev/shm/video_banco.jpg (pagina en http://10.42.0.1:8000)
+Calibracion: fx 1125.7 fy 1127.6 cx 620.7 cy 441.7, dist [-0.4633, 0.2929, -0.0005, -0.0004, -0.108]
+Conectando a udpin:127.0.0.1:14552 ...
+Camara: timestamp del sensor en base 'mono'
+Autopiloto: sistema 1, componente 1
+Fuente de altura del dron: vz
+  GUID_OPTIONS     = 0.0
+  WP_SPD_UP        = 2.5
+  WP_SPD_DN        = 1.5
+  WPNAV_SPEED_UP   = None
+  WPNAV_SPEED_DN   = None
+  FS_GCS_ENABLE    = 0.0
+  GUID_TIMEOUT     = 3.0
+ID 1 (347 px): adelante   +2.4 cm  derecha   +6.1 cm  abajo   66.6 cm  (patas a  51.6 cm del pad) | roll  +0.2 pitch  +3.0 -> nivelado adelante   +5.9 derecha   +6.0
+ID 1 (346 px): adelante   +2.4 cm  derecha   +6.2 cm  abajo   66.7 cm  (patas a  51.7 cm del pad) | roll  +0.1 pitch  +3.0 -> nivelado adelante   +5.9 derecha   +6.0
+ID 1 (346 px): adelante   +2.2 cm  derecha   +6.1 cm  abajo   66.8 cm  (patas a  51.8 cm del pad) | roll  +0.2 pitch  +2.7 -> nivelado adelante   +5.4 derecha   +5.9
+ID 1 (346 px): adelante   +2.2 cm  derecha   +6.2 cm  abajo   66.8 cm  (patas a  51.8 cm del pad) | roll  +0.2 pitch  +2.7 -> nivelado adelante   +5.4 derecha   +6.0
+ID 1 (346 px): adelante   +1.7 cm  derecha   +6.4 cm  abajo   66.7 cm  (patas a  51.7 cm del pad) | roll  +0.0 pitch  +2.4 -> nivelado adelante   +4.4 derecha   +6.3
+ID 1 (346 px): adelante   +2.0 cm  derecha   +6.4 cm  abajo   66.7 cm  (patas a  51.7 cm del pad) | roll  -0.0 pitch  +2.6 -> nivelado adelante   +5.0 derecha   +6.5
+ID 1 (346 px): adelante   +1.8 cm  derecha   +6.5 cm  abajo   66.7 cm  (patas a  51.7 cm del pad) | roll  -0.1 pitch  +2.5 -> nivelado adelante   +4.8 derecha   +6.6
+ID 1 (346 px): adelante   +1.7 cm  derecha   +6.4 cm  abajo   66.8 cm  (patas a  51.8 cm del pad) | roll  -0.0 pitch  +2.5 -> nivelado adelante   +4.6 derecha   +6.4
+ID 1 (346 px): adelante   +1.6 cm  derecha   +6.5 cm  abajo   66.8 cm  (patas a  51.8 cm del pad) | roll  -0.1 pitch  +2.4 -> nivelado adelante   +4.4 derecha   +6.6
+ID 1 (345 px): adelante   +1.6 cm  derecha   +6.5 cm  abajo   66.9 cm  (patas a  51.9 cm del pad) | roll  -0.0 pitch  +2.4 -> nivelado adelante   +4.4 derecha   +6.5
+ID 1 (345 px): adelante   +1.7 cm  derecha   +6.5 cm  abajo   66.8 cm  (patas a  51.8 cm del pad) | roll  -0.0 pitch  +2.5 -> nivelado adelante   +4.6 derecha   +6.5
+
+============ RESUMEN DE LA PRUEBA ============
+Camara:       54.1 cuadros/s procesados
+Detecciones:  54.1 Hz  (ID1 325, ID2 0)  [OK >= 25 Hz]
+Deteccion + PnP: mediana 18.1 ms, p95 21.7 ms
+Latencia camara: mediana 8.4 ms, p95 13.3 ms (el filtro la compensa; anotarla)
+Telemetria: GLOBAL_POSITION_INT 50 Hz, ATTITUDE 50 Hz [OK >= 20 Hz]
+Altura 'global' (ultimos 8 s, quieto): sd 10.9 cm, pico a pico 56.1 cm
+Altura 'vz' (ultimos 8 s, quieto): sd 0.7 cm, pico a pico 2.8 cm

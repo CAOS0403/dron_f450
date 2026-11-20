@@ -1,0 +1,4 @@
+  ROLL : inclinacion 15.2 grados   se movio sin compensar   4.0 cm   nivelado  21.5 cm
+  NIVEL: inclinacion  0.1 grados   se movio sin compensar   0.8 cm   nivelado   0.9 cm
+  PITCH: inclinacion 20.6 grados   se movio sin compensar   5.1 cm   nivelado  25.4 cm
+  C2: FALLA. 'nivelado' se movio 25.4 cm (debe ser < 4 cm).

@@ -1,0 +1,74 @@
+{
+  "_nota": "Configuracion del dron real (datos de Carlos, 3 nov 2026: REPORTE_F450.md). Las claves que empiezan con _ son comentarios. Lo marcado VERIFICAR se comprueba con prueba_camara.py antes de volar (LEEME_REAL.md, paso 1).",
+  "camara": {
+    "_nota": "Inno-Maker CAM-OV9281, mono, global shutter, por CSI. Modo del sensor 1280x800 sin recorte, 60 fps reales medidos.",
+    "ancho": 1280,
+    "alto": 800,
+    "fps": 60,
+    "formato": "YUV420",
+    "_nota_exposicion": "Fija para limitar el barrido por movimiento. Con AE automatico la camara eligio 6.2-6.9 ms con buena luz y 15 ms con poca luz; 15 ms a 30 grados/s de giro son unos 9 px de barrido. 4 ms con ganancia 2 equivale en brillo a 8 ms con ganancia 1. VERIFICAR con prueba_camara.py --guardar en la Flight Cage: si la imagen sale oscura, subir la ganancia (no la exposicion). null en ambos = AE automatico como en precland.py.",
+    "exposicion_us": 4000,
+    "ganancia": 2.0,
+    "_nota_calibracion": "Calibracion del 3 nov 2026: 40 imagenes, tablero 9x6 de 25 mm, RMS 0.121 px, a 1280x800. Pocas muestras en la columna derecha y la esquina superior derecha.",
+    "calibracion": "calib.npz",
+    "resolucion_calibracion": [
+      1280,
+      800
+    ],
+    "_nota_K": "Solo se usan si 'calibracion' es null. Copia de calib.json.",
+    "K": [
+      [
+        1125.6554,
+        0.0,
+        620.7464
+      ],
+      [
+        0.0,
+        1127.5714,
+        441.6546
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "dist": [
+      -0.463287,
+      0.292941,
+      -0.0005,
+      -0.000356,
+      -0.107965
+    ],
+    "_nota_orientacion": "La parte de ARRIBA de la imagen apunta al lado del boton de inicio, que es la nariz (prueba de signos de Carlos del 20 oct: 97 %). VERIFICAR con prueba_camara.py: mover el pad hacia la nariz debe aumentar 'adelante'. Si el boton no esta en la nariz, poner aqui hacia donde queda: atras, derecha o izquierda.",
+    "arriba_imagen": "adelante",
+    "R_cam": null,
+    "_nota_t_cam": "Lente en el centro del dron, 10 cm debajo del centro del Pixhawk (ejes adelante, derecha, abajo).",
+    "t_cam_m": [
+      0.0,
+      0.0,
+      0.1
+    ]
+  },
+  "dron": {
+    "_nota": "Centro del Pixhawk a 15 cm del piso con el dron apoyado. Con t_cam_m, el lente queda a 5 cm del pad en el contacto.",
+    "alt_patas_m": 0.15
+  },
+  "pad": {
+    "_nota": "Pad anidado: ID 1 de 18 cm con el ID 2 de 2 cm dentro de su celda (2, 2), igual que pad_anidado_ID1_180mm_ID2_20mm.pdf y la simulacion. centro_chico_m null = esa geometria. VERIFICAR con regla el lado del cuadro negro de cada marcador en el pad impreso. Si no se imprimio desde ese PDF, medir el centro del ID 2 respecto al del ID 1 [x a la derecha, y hacia arriba del dibujo del ID 1] y ponerlo aqui.",
+    "lado_grande_m": 0.18,
+    "lado_chico_m": 0.02,
+    "centro_chico_m": null,
+    "_nota_preferir": "grande: se usa el ID 1 mientras se vea (hasta que el lente queda a ~25 cm) y despues el ID 2, ya de 90 px o mas. Con 'chico' se usaba el ID 2 desde ~1 m, con 20-30 px y mas error.",
+    "preferir": "grande"
+  },
+  "mavlink": {
+    "_nota": "La 14551 la usan fc.py y precland.py. Para este script hay que agregar --out=udp:127.0.0.1:14552 a mavproxy_start.sh en la Pi (no es un cambio del Pixhawk) y reiniciar: systemctl --user restart mavproxy. El baud no aplica a UDP; por USB CDC la velocidad real no depende de el.",
+    "url": "udpin:127.0.0.1:14552",
+    "baud": 115200,
+    "_nota_fuente_z": "vz = altura obtenida integrando la velocidad vertical del EKF (GLOBAL_POSITION_INT.vz). Sin GPS, relative_alt del barometro se mueve 0.65 m pico a pico en 60 s con el dron quieto (sd 0.12 m); la vz tiene sd 0.012 m/s. El control vertical es relativo al pad, asi que la deriva lenta de la integral no importa (LEEME_REAL.md, seccion 2.1).",
+    "fuente_z": "vz",
+    "_nota_tasa": "Tasa minima de la telemetria vertical para permitir --volar. MAVProxy publica a 4 Hz; el script pide 50 Hz con SET_MESSAGE_INTERVAL y lo repite cada 2 s.",
+    "tasa_min_hz": 20
+  }
+}

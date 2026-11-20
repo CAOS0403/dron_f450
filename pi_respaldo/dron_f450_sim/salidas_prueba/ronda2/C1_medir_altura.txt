@@ -1,0 +1,17 @@
+# C1 ronda 2  hora Pi 22:44:29 (sin NTP)  uptime 40.36 123.43s  Pixhawk por UART 921600; dron quieto, desarmado; LiPo 11.25 V
+Conectando a udpin:127.0.0.1:14552 ...
+Autopiloto: sistema 1, componente 1
+  EK3_SRC1_VELZ   = 3
+  EK3_SRC1_POSZ   = 1
+Midiendo 60 s ...
+  [ArduPilot] PreArm: Hardware safety switch
+  [ArduPilot] PreArm: Hardware safety switch
+
+Tasas: GLOBAL_POSITION_INT 50 Hz, LOCAL_POSITION_NED 0 Hz
+altura   muestras  sd [cm]  p-p [cm]  deriva [cm/min]  sd vz [cm/s]
+global       2950      9.8      65.0             -5.6          0.44
+vz           2950      2.6       7.7              5.4          0.44
+local           0   (no llega)
+
+F450 real: relative_alt sd 12 cm y 65 cm p-p; vz sd 1.2 cm/s.
+FIN
