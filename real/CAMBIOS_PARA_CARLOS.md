@@ -116,6 +116,19 @@ Es lo que ya conocían de la rama X-Y (LEEME_REAL.md, secciones 7 y 8), ahora ju
 - **Probar:** con la plataforma a 0.1 Hz, el tiempo desde `-> descenso` hasta `-> compromiso` no debe pasar
   de un periodo si el dron está centrado.
 
+## 13. Lanzador del dron real: opciones de simulación bloqueadas y consola en archivo (19 nov)
+- **En vuelo:** nada en el control. `aterrizaje_real.py` ahora rechaza cualquier opción de solo simulación
+  (`--ruido-f450`, `--retraso-f450`, `--perdida-f450`, `--perdida-det`, `--rafaga-det`, `--perturbacion-f450`,
+  `--modelo`, `--world`, `--topic`, `--z-plat`, `--plat-xy`) aunque se escriba abreviada (`--pert`) o con `=`:
+  revisa el valor final de cada una contra su valor por defecto. Antes se revisaban cinco y no todas las
+  variantes. Al arrancar comprueba además que la cámara no da verdad de terreno y que el enlace no lleva
+  perturbaciones inyectadas.
+- **Nuevo:** todo lo que imprime el script se copia a `logs_real/consola_<fecha>.txt` (latencia de la
+  cámara, edad de las imágenes, tasa de detección y resumen de cada intento), para el análisis después del vuelo.
+- **Probar:** `python3 real/aterrizaje_real.py --perturbacion-f450` debe terminar con
+  `opciones solo para la simulacion`; sin opciones debe arrancar en OBSERVAR y dejar el archivo de consola.
+  En la PC: `tools/probar_lanzador_real.py` (sin hardware).
+
 ## Mediciones que pedimos (17 nov)
 En la simulación, con la perturbación horizontal medida el 12 nov (0.10 m/s²), el dron deriva ±10 cm y
 solo ~1/3 de los aterrizajes se completa; sin ella aterriza 6/6 con < 4 cm. Las ganancias no se pueden subir

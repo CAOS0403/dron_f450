@@ -25,15 +25,25 @@ Seguridad, igual que el control de Carlos:
     hasta que el piloto lo desarme.
   - Limite de acercamiento siempre activo.
 
-Uso:
-  python3 real/aterrizaje_real.py --freq 0                 # observar, plataforma quieta
-  python3 real/aterrizaje_real.py --freq 0.2 --volar       # volar, plataforma a 0.2 Hz
-  python3 real/aterrizaje_real.py --freq 0.2 --volar --etiqueta "real 0.2 Hz"
-Cualquier otra opcion de aterrizaje_pd_ff.py se puede agregar (p. ej. --wn-xy 1.0).
+Opciones de solo simulacion (19 nov 2026): --ruido-f450, --retraso-f450, --perdida-f450,
+--perdida-det, --rafaga-det, --perturbacion-f450, --modelo, --world, --topic, --z-plat y
+--plat-xy no se pueden activar desde aqui (tampoco abreviadas: se revisa el valor final).
+La verdad de Gazebo no existe en el dron: EntradasPi.verdad() devuelve None y se comprueba
+al arrancar.
+
+Consola: todo lo que imprime el script se copia a logs_real/consola_<fecha>.txt (lo usa
+tools/comparar_vuelo_sim.py para la latencia y la tasa de deteccion).
+
+Uso (desde el 17 nov no hace falta --freq: el estimador 'auto' mide la frecuencia):
+  python3 real/aterrizaje_real.py                          # observar (no manda nada)
+  python3 real/aterrizaje_real.py --volar                  # volar
+  python3 real/aterrizaje_real.py --volar --etiqueta "real 0.2 Hz"
+Cualquier otra opcion de aterrizaje_pd_ff.py se puede agregar (p. ej. --wn-xy 0.9).
 """
 import argparse
 import os
 import sys
+import time
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.dirname(AQUI)
@@ -42,6 +52,54 @@ sys.path.insert(0, os.path.join(RAIZ, "scripts"))
 
 import aterrizaje_pd_ff as apf                                             # noqa: E402
 from entradas_pi import EntradasPi, cargar_calibracion, cargar_config, geometria  # noqa: E402
+
+# Opciones de aterrizaje_pd_ff.py que solo tienen sentido en la simulacion (perturbaciones
+# inyectadas, modelo y mundo de Gazebo, posicion de la plataforma para la verdad de terreno).
+# Se comparan con su valor por defecto DESPUES de interpretar la linea de comandos: asi no
+# pasan ni abreviadas (argparse acepta --pert por --perturbacion-f450) ni con '='.
+SOLO_SIMULACION = ("ruido_f450", "retraso_f450", "perdida_f450", "perdida_det", "rafaga_det",
+                   "perturbacion_f450", "modelo", "world", "topic", "z_plat", "plat_xy")
+
+
+def opcion(dest):
+    return "--" + dest.replace("_", "-")
+
+
+def revisar_solo_simulacion(a, defecto):
+    """SystemExit si alguna opcion de SOLO_SIMULACION no tiene su valor por defecto."""
+    activas = [opcion(d) for d in SOLO_SIMULACION if getattr(a, d) != getattr(defecto, d)]
+    if activas:
+        raise SystemExit(f"{', '.join(activas)}: opciones solo para la simulacion; en el dron real "
+                         "no se pueden usar.")
+
+
+class Consola:
+    """Copia stdout a un archivo (logs_real/consola_<fecha>.txt) sin dejar de imprimir."""
+
+    def __init__(self, ruta):
+        os.makedirs(os.path.dirname(ruta), exist_ok=True)
+        self.ruta = ruta
+        self.f = open(ruta, "a", buffering=1)
+        self.orig = sys.stdout
+
+    def write(self, txt):
+        self.orig.write(txt)
+        try:
+            self.f.write(txt)
+        except ValueError:          # archivo ya cerrado al salir
+            pass
+        return len(txt)
+
+    def flush(self):
+        self.orig.flush()
+        try:
+            self.f.flush()
+        except ValueError:
+            pass
+
+    def cerrar(self):
+        sys.stdout = self.orig
+        self.f.close()
 
 
 def main():
@@ -69,15 +127,12 @@ def main():
     a = apf.argumentos(base + resto)
 
     # --- comprobaciones que el script de simulacion no necesita ---
+    revisar_solo_simulacion(a, apf.argumentos(base))
     if a.salida != "actitud":
         raise SystemExit("En el dron real la salida es 'actitud' (GUIDED_NOGPS, sin GPS).")
     if a.estimador == "armonico" and "--freq" not in resto:
         raise SystemExit("Indica --freq (la frecuencia que programaron en el Arduino de la plataforma; "
                          "0 = quieta) o usa --estimador ca.")
-    if a.ruido_f450 or a.retraso_f450 or a.perdida_det > 0 or a.perturbacion_f450 or a.modelo != "iris":
-        raise SystemExit("--ruido-f450, --retraso-f450, --perdida-det/--perdida-f450, --perturbacion-f450 y --modelo "
-                         "son solo "
-                         "para la simulacion.")
     if a.sin_monitor and propios.volar:
         raise SystemExit("--sin-monitor no se permite con --volar: el monitor de altura detecta "
                          "el fallo del EKF por vibracion del 10 nov.")
@@ -90,6 +145,9 @@ def main():
     a.centro_chico = cfg["pad"].get("centro_chico_m")
     a.R_cam, a.t_cam, a.alt_patas = geometria(cfg)
 
+    consola = Consola(os.path.join(a.logdir, time.strftime("consola_%Y%m%d_%H%M%S.txt")))
+    sys.stdout = consola
+    print("Linea de comandos:", " ".join(sys.argv))
     print("=" * 66)
     print("MODO:", "VOLAR (manda comandos en GUIDED_NOGPS)" if not a.solo_observar else
           "OBSERVAR (no manda nada al Pixhawk)")
@@ -102,16 +160,26 @@ def main():
         print(f"({a.modo_piloto}) si pierde el pad: palanca de aceleracion AL CENTRO al activar.")
     print("=" * 66)
 
-    ent = EntradasPi(cfg["camara"])
-    veh = apf.Vehiculo(a.mav, ent.t_sim, baud=a.baud, fuente_z=a.fuente_z)
+    ent = veh = None
     try:
+        ent = EntradasPi(cfg["camara"])
+        if ent.verdad() is not None:      # en el dron no hay verdad de terreno
+            raise SystemExit("EntradasPi.verdad() debe devolver None en el dron real.")
+        veh = apf.Vehiculo(a.mav, ent.t_sim, baud=a.baud, fuente_z=a.fuente_z)
+        if veh.ruido is not None or veh.retraso is not None or veh.perturbacion is not None:
+            raise SystemExit("Perturbaciones de simulacion en el enlace con el Pixhawk.")
         apf.Aterrizaje(a, ent, veh).correr()
     finally:
-        med, p95 = ent.latencia()
-        print(f"Latencia de la camara (llegada - exposicion): mediana {med * 1000:.0f} ms, "
-              f"p95 {p95 * 1000:.0f} ms")
-        veh.cerrar()
-        ent.cerrar()
+        if ent is not None:
+            med, p95 = ent.latencia()
+            print(f"Latencia de la camara (llegada - exposicion): mediana {med * 1000:.0f} ms, "
+                  f"p95 {p95 * 1000:.0f} ms")
+        if veh is not None:
+            veh.cerrar()
+        if ent is not None:
+            ent.cerrar()
+        print(f"Consola: {consola.ruta}")
+        consola.cerrar()
 
 
 if __name__ == "__main__":
