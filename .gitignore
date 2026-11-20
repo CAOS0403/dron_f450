@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.pyc
+
+# Metadatos de Windows
+*:Zone.Identifier
+
+# Paquetes comprimidos (copias redundantes de carpetas ya incluidas; algunos >50 MB)
+*.zip
+*.tgz
+
+# Estado de ejecución de SITL
+f450_sim_panel/sitl_run/

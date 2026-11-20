@@ -1,0 +1,18 @@
+[Unit]
+Description=Grabador de vuelo F450 (MAVLink -> CSV, solo lectura)
+After=mavproxy.service
+Wants=mavproxy.service
+
+[Service]
+# Espera a que MAVProxy arranque; si no corre, el grabador usa el USB del Pixhawk.
+ExecStartPre=/bin/sleep 5
+ExecStart=/usr/bin/python3 %h/grabador_vuelo/grabador_vuelo.py
+Restart=always
+RestartSec=5
+# SIGTERM cierra los archivos; despues de 10 s systemd lo mata.
+KillSignal=SIGTERM
+TimeoutStopSec=10
+Nice=5
+
+[Install]
+WantedBy=default.target

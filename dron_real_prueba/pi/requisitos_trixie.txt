@@ -1,0 +1,13 @@
+# Raspberry Pi OS 13 (Trixie, Python 3.13): las MISMAS versiones que la simulacion (OpenCV 5.0.0.93, numpy 2.2.6).
+# picamera2 y libcamera vienen de apt (python3-picamera2); el venv usa --system-site-packages.
+# Generado el 19 nov 2026; instalar con: pip install --only-binary=:all: --require-hashes -r este_archivo
+numpy==2.2.6 \
+    --hash=sha256:f92729c95468a2f4f15e9bb94c432a9229d0d50de67304399627a943201baa2f
+opencv-python-headless==5.0.0.93 \
+    --hash=sha256:10818d91510e05c04568ae12b5cd120779c70c01bf897b001a6221fe430df80f
+pymavlink==2.4.50 \
+    --hash=sha256:d13af1ac7ecd0aa80d76af15f79faf7c6faa74340c1803b26c3759f242cf04cf
+lxml==6.1.3 \
+    --hash=sha256:611a51e61c92f62345a50b0035df6fc0d678f9299f33728826d831598862f59d
+fastcrc==0.5.0 \
+    --hash=sha256:4cf1921ed7f6c48c520bade25f1d2eea8bf813e4b9a4feb2fceb6a758df60f81

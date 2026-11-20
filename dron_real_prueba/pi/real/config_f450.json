@@ -1,0 +1,85 @@
+{
+  "_nota": "Copia de config_dron.json del paquete ajustada al F450 actual (19 nov 2026). Unicos cambios: pad.centro_chico_m medido (pad_layout_20261119.json) y pad.anillo_layout (IDs 10-17, solo con --anillo). config_dron.json queda intacto (sha256 de VERSION.txt).",
+  "camara": {
+    "_nota": "Inno-Maker CAM-OV9281, mono, global shutter, por CSI. Modo del sensor 1280x800 sin recorte, 60 fps reales medidos.",
+    "ancho": 1280,
+    "alto": 800,
+    "fps": 60,
+    "formato": "YUV420",
+    "_nota_exposicion": "Fija para limitar el barrido por movimiento. Con AE automatico la camara eligio 6.2-6.9 ms con buena luz y 15 ms con poca luz; 15 ms a 30 grados/s de giro son unos 9 px de barrido. 4 ms con ganancia 2 equivale en brillo a 8 ms con ganancia 1. VERIFICAR con prueba_camara.py --guardar en la Flight Cage: si la imagen sale oscura, subir la ganancia (no la exposicion). null en ambos = AE automatico como en precland.py.",
+    "exposicion_us": 4000,
+    "ganancia": 2.0,
+    "_nota_calibracion": "Calibracion del 3 nov 2026: 40 imagenes, tablero 9x6 de 25 mm, RMS 0.121 px, a 1280x800. Pocas muestras en la columna derecha y la esquina superior derecha.",
+    "calibracion": "calib.npz",
+    "resolucion_calibracion": [
+      1280,
+      800
+    ],
+    "_nota_K": "Solo se usan si 'calibracion' es null. Copia de calib.json.",
+    "K": [
+      [
+        1125.6554,
+        0.0,
+        620.7464
+      ],
+      [
+        0.0,
+        1127.5714,
+        441.6546
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "dist": [
+      -0.463287,
+      0.292941,
+      -0.0005,
+      -0.000356,
+      -0.107965
+    ],
+    "_nota_orientacion": "Nariz = flecha del Pixhawk (brazos rojos; FRAME_TYPE 18). ARRIBA de la imagen = COLA (cam_yaw 180 en hover_1m.py). Medido en vuelo (11 nov, 3 vuelos, 1200-3200 cuadros): con la orientacion correcta el error compensado no cambia al inclinarse; pendiente 0.06-0.66 m/rad con 180 contra 1.7-2.8 con 0 (Carlos y tools/analizar_vuelo_f450.py coinciden). CONFIRMADO en vuelo el 12 nov (hover de 72 s y aterrizaje con cam_yaw 180). La revision visual con la flecha del video fallo el 11 nov: comprobar moviendo el pad 25 cm (prueba_camara.py: hacia la nariz debe crecer 'adelante'). Si se vuelve a desmontar la camara, repetir.",
+    "arriba_imagen": "atras",
+    "R_cam": null,
+    "_nota_t_cam": "Lente en el centro del dron, 10 cm debajo del centro del Pixhawk (ejes adelante, derecha, abajo).",
+    "t_cam_m": [
+      0.0,
+      0.0,
+      0.1
+    ]
+  },
+  "dron": {
+    "_nota": "MEDIDO el 12 nov con la camara (ID 2, dron apoyado en el pad): el lente queda a 0.057 m del pad. Con t_cam_m[2] = 0.10 (lente bajo el Pixhawk, aun SIN medir con cinta), el centro del Pixhawk queda a 0.157 m. Lo que importa para el contacto es la suma: alt_patas_m - t_cam_m[2] = 0.057. Si se mide t_cam_m, ajustar alt_patas_m para conservar esa diferencia.",
+    "alt_patas_m": 0.157,
+    "alt_lente_posado_m": 0.057,
+    "_nota_hover": "Solo informativo (no lo usa el script): MOT_THST_HOVER aprendido 0.525 (12 nov; 0.569 el 11 nov), PWM de hover 1712-1740 us, 11.1 A, bateria a 10.0-10.5 V bajo carga (gastada o descargada). Masa sin pesar.",
+    "mot_thst_hover": 0.525,
+    "pwm_hover_us": 1712
+  },
+  "pad": {
+    "_nota": "Pad anidado: ID 1 de 18 cm con el ID 2 de 2 cm dentro de su celda (2, 2), igual que pad_anidado_ID1_180mm_ID2_20mm.pdf y la simulacion. centro_chico_m null = esa geometria. VERIFICAR con regla el lado del cuadro negro de cada marcador en el pad impreso. Si no se imprimio desde ese PDF, medir el centro del ID 2 respecto al del ID 1 [x a la derecha, y hacia arriba del dibujo del ID 1] y ponerlo aqui.",
+    "lado_grande_m": 0.18,
+    "lado_chico_m": 0.02,
+    "centro_chico_m": [
+      -0.01475,
+      0.01573
+    ],
+    "_nota_preferir": "grande: se usa el ID 1 mientras se vea (hasta que el lente queda a ~25 cm) y despues el ID 2, ya de 90 px o mas. Con 'chico' se usaba el ID 2 desde ~1 m, con 20-30 px y mas error.",
+    "preferir": "grande",
+    "_nota_centro_chico_f450": "Medido con calibrar_pad.py el 19 nov (pad_layout_20261119.json): centro del ID 2 en (-14.75, +15.73) mm del centro del ID 1; la geometria del PDF da (-15.0, +15.0). Lado del ID 2 medido 19.4 mm (se deja 0.02).",
+    "_nota_anillo": "Anillo de IDs 10-17 (30 mm). Solo se usa con --anillo (real/aterrizaje_f450.py -> real/detector_anillo.py). Ruta relativa a real/.",
+    "anillo_layout": "pad_layout_20261119.json"
+  },
+  "mavlink": {
+    "_nota": "Pi <-> Pixhawk por UART (TELEM2, 921600) a traves de MAVProxy, que reparte: 14551 scripts de control, 14552 lecturas, 14553 grabador_vuelo, 14550 estaciones de tierra (entrega 3, 11 nov). Este script es de control: usa la 14551 y NO se corre a la vez que hover_1m.py. El grabador puede seguir corriendo (14553). El baud no aplica a UDP. MAVProxy entrega en rafagas (p95 ~170 ms, max ~300 ms): el script espera la telemetria de cada foto (--espera-tel); conviene mavlink-router.",
+    "url": "udpin:127.0.0.1:14551",
+    "baud": 115200,
+    "_nota_fuente_z": "vz = altura obtenida integrando la velocidad vertical del EKF (GLOBAL_POSITION_INT.vz). Sin GPS, relative_alt del barometro se mueve 0.65 m pico a pico en 60 s con el dron quieto (sd 0.12 m); la vz tiene sd 0.012 m/s. El control vertical es relativo al pad, asi que la deriva lenta de la integral no importa (LEEME_REAL.md, seccion 2.1).",
+    "fuente_z": "vz",
+    "_nota_tasa": "Tasa minima de la telemetria vertical para permitir --volar. MAVProxy publica a 4 Hz; el script pide 50 Hz con SET_MESSAGE_INTERVAL y lo repite cada 2 s.",
+    "tasa_min_hz": 20,
+    "_nota_monitor": "El script pide ademas SCALED_PRESSURE (20 Hz), VIBRATION (10 Hz) y EKF_STATUS_REPORT (5 Hz) para el monitor de altura (fallo del EKF por vibracion del 10 nov; LEEME_REAL.md seccion 2.5). Si no llegan, esas pruebas no se hacen y lo avisa."
+  }
+}

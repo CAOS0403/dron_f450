@@ -1,0 +1,24 @@
+# C2 (parcial)  hora laptop: 2026-11-06 16:50:03 CST
+# prueba_camara.py --mav no termino: la Pi se reinicio sola al arrancar la camara (~16:33 hora laptop) y el archivo de salida quedo vacio.
+# Aqui solo se leen los parametros con PARAM_REQUEST_READ (solo lectura) por udpin:127.0.0.1:14551.
+GUID_OPTIONS     = 0.0
+WP_SPD_UP        = 2.5
+WP_SPD_DN        = 1.5
+FS_GCS_ENABLE    = 0.0
+GUID_TIMEOUT     = 3.0
+FLTMODE_CH       = 5.0
+FLTMODE1         = 0.0
+FLTMODE2         = 0.0
+FLTMODE3         = 0.0
+FLTMODE4         = 0.0
+FLTMODE5         = 0.0
+FLTMODE6         = 0.0
+LOG_BITMASK      = 180222.0
+LOG_DISARMED     = 2.0
+MOT_THST_HOVER   = 0.6875
+MOT_HOVER_LEARN  = 2.0
+EK3_SRC1_VELZ    = 3.0
+EK3_SRC1_POSZ    = 1.0
+EK3_ALT_M_NSE    = 2.0
+BRD_SAFETY_DEFLT = 1.0
+RC_PROTOCOLS     = 1.0

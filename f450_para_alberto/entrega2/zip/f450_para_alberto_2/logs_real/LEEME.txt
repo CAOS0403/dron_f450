@@ -1,0 +1,1 @@
+Vacía: C3 (aterrizaje_real.py --freq 0) no se corrió; logs_real/ no existe en la Pi. Ver REPORTE_F450_2.md.

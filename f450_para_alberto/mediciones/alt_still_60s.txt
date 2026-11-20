@@ -1,0 +1,12 @@
+duracion 60 s
+LOCAL_POSITION_NED   NO LLEGA
+GLOBAL_POSITION_INT  240 msgs  4.00 Hz
+    relative_alt [m]       media -0.2608  sd 0.1214  min -0.5950  max +0.0550
+    vz_arriba [m/s]        media -0.0028  sd 0.0120  min -0.0300  max +0.0300
+    alt AMSL [m]           media -0.0300  sd 0.0000  min -0.0300  max -0.0300
+VFR_HUD              240 msgs  4.00 Hz
+    alt [m]                media -0.0300  sd 0.0000  min -0.0300  max -0.0300
+    climb [m/s]            media -0.0033  sd 0.0161  min -0.0337  max +0.0367
+ATTITUDE             241 msgs  4.00 Hz
+EKF_STATUS_REPORT    240 msgs  4.00 Hz
+EKF_STATUS_REPORT.flags = 0xa7

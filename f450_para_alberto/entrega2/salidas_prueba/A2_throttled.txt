@@ -1,0 +1,51 @@
+# A2 antes  Thu 22 Oct 18:53:05 CST 2026 up 427.29s
+throttled=0x50000
+     EXT5V_V volt(24)=4.83338000V
+temp=40.6'C
+# A2 despues (Pi reiniciada sola al arrancar la camara en C2, ~16:33 hora laptop; volvio 16:38)
+# lectura justo despues del reinicio (18:51 hora Pi): throttled=0x50005, EXT5V 4.858 V
+# lectura final  hora laptop: 2026-11-06 16:48:59 CST  up 631.30s
+throttled=0x50000
+     EXT5V_V volt(24)=4.82534000V
+temp=45.5'C
+max_current PSU (device-tree):        3000
+usb_max_current_enable: usb_max_current_enable=0
+throttled=0x50000
+throttled=0x50000
+throttled=0x50000
+throttled=0x50000
+throttled=0x50000
+[    5.662414] hwmon hwmon3: Undervoltage detected!
+[   19.774385] hwmon hwmon3: Voltage normalised
+[   21.790382] hwmon hwmon3: Undervoltage detected!
+[   23.806395] hwmon hwmon3: Voltage normalised
+[   50.014378] hwmon hwmon3: Undervoltage detected!
+[   52.131048] hwmon hwmon3: Voltage normalised
+[  201.407704] hwmon hwmon3: Undervoltage detected!
+[  207.454669] hwmon hwmon3: Voltage normalised
+[  225.598391] hwmon hwmon3: Undervoltage detected!
+[  229.726653] hwmon hwmon3: Voltage normalised
+[  241.826379] hwmon hwmon3: Undervoltage detected!
+[  245.854570] hwmon hwmon3: Voltage normalised
+[  276.190388] hwmon hwmon3: Undervoltage detected!
+[  284.254664] hwmon hwmon3: Voltage normalised
+[  336.674378] hwmon hwmon3: Undervoltage detected!
+[  340.702375] hwmon hwmon3: Voltage normalised
+[  346.750385] hwmon hwmon3: Undervoltage detected!
+[  350.878569] hwmon hwmon3: Voltage normalised
+[  375.071278] hwmon hwmon3: Undervoltage detected!
+[  381.118668] hwmon hwmon3: Voltage normalised
+[  451.774384] hwmon hwmon3: Undervoltage detected!
+[  457.822658] hwmon hwmon3: Voltage normalised
+[  463.874380] hwmon hwmon3: Undervoltage detected!
+[  469.918661] hwmon hwmon3: Voltage normalised
+[  490.078374] hwmon hwmon3: Undervoltage detected!
+[  494.110589] hwmon hwmon3: Voltage normalised
+[  510.243695] hwmon hwmon3: Undervoltage detected!
+[  516.286673] hwmon hwmon3: Voltage normalised
+[  544.510375] hwmon hwmon3: Undervoltage detected!
+[  550.558573] hwmon hwmon3: Voltage normalised
+[  560.643277] hwmon hwmon3: Undervoltage detected!
+[  566.690682] hwmon hwmon3: Voltage normalised
+[  621.118381] hwmon hwmon3: Undervoltage detected!
+[  625.150652] hwmon hwmon3: Voltage normalised

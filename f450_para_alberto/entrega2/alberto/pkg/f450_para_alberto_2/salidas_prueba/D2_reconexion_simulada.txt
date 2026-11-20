@@ -1,0 +1,48 @@
+# D2 (simulada)  hora laptop: 2026-11-06 16:45:58 CST  hora Pi (sin NTP): Thu 22 Oct 18:58:31 CST 2026
+# No se desconecto el USB (nadie junto al dron). Se simula la caida del enlace con: systemctl --user restart mavproxy (sin cambiar su configuracion).
+t_mono=462.453  systemctl --user restart mavproxy
+exit grabador (SIGTERM) = 0
+sesion datos/sesion_004
+--- eventos.csv ---
+n,t_mono,tb_ms_est,evento,detalle
+1,450.653108,,inicio,sesion_004 pid 1866 throttled 0x50000
+2,451.211403,,conectado,"udpin:127.0.0.1:14551 (udp), sistema 1 comp 1, enlace 1"
+3,451.211720,,estado_inicial,"desarmado, modo STABILIZE"
+168,451.526796,457252,parametros,"conexion: 21 leidos; MOT_THST_HOVER=0.6875, LOG_BITMASK=180222"
+3150,457.778830,463505,statustext,[2] PreArm: Hardware safety switch
+4451,460.654084,466380,tasas,cpu 5.0% re-peticiones 6 | AHRS=3.8 AHRS2=3.8 ATTITUDE=46.0 ATTITUDE_TARGET=47.1 COMMAND_ACK=7.1 EKF_STATUS_REPORT=3.8 GLOBAL_POSITION_INT=46.0 GPS_RAW_INT=3.8 HEARTBEAT=1
+5849,463.953802,469680,statustext,[6] ArduCopter V4.7.1 (dbe79216)
+5851,463.954052,469680,statustext,[6] ChibiOS: d103983f
+5853,463.954420,469681,statustext,[6] Pixhawk1 00330028 3133510D 38393337
+5855,463.954668,469681,statustext,[6] IOMCU: 0 0 411FC231
+5857,463.954897,469681,statustext,[6] RCOut: PWM:1-14
+5859,463.955128,469681,statustext,[6] IMU0: fast sampling enabled 8.0kHz/1.0kHz
+5861,463.955720,469682,statustext,[6] Frame: QUAD/X
+8982,470.665605,476392,tasas,cpu 4.9% re-peticiones 14 | AHRS=3.9 AHRS2=3.9 ATTITUDE=46.4 ATTITUDE_TARGET=46.4 COMMAND_ACK=6.4 EKF_STATUS_REPORT=3.9 FILE_TRANSFER_PROTOCOL=5.0 GLOBAL_POSITION_INT=46.3
+13598,480.665913,486393,tasas,cpu 4.5% re-peticiones 20 | AHRS=4.0 AHRS2=4.0 ATTITUDE=47.6 ATTITUDE_TARGET=50.0 COMMAND_ACK=7.1 EKF_STATUS_REPORT=4.0 GLOBAL_POSITION_INT=47.7 GPS_RAW_INT=4.0 HEARTBEAT
+16925,487.642495,493370,fin,filas 16924
+--- huecos en ATTITUDE.csv (enlace = numero de conexion) ---
+filas 1749 ultima fila enlace 1
+active
+
+# D2 (simulada, intento 2)  hora laptop: 2026-11-06 16:46:56 CST  hora Pi (sin NTP): Thu 22 Oct 18:59:29 CST 2026
+# El reinicio de MAVProxy dejo <0.5 s sin datos (umbral 3 s): no hubo perdida que registrar. Ahora se congela MAVProxy 8 s con systemctl --user kill -s SIGSTOP / SIGCONT.
+t_mono=520.747  SIGSTOP a mavproxy
+t_mono=528.78  SIGCONT a mavproxy
+exit grabador (SIGTERM) = 0
+sesion datos/sesion_005
+--- eventos.csv ---
+n,t_mono,tb_ms_est,evento,detalle
+1,508.938346,,inicio,sesion_005 pid 1912 throttled 0x50005
+2,509.208467,,conectado,"udpin:127.0.0.1:14551 (udp), sistema 1 comp 1, enlace 1"
+3,509.208785,,estado_inicial,"desarmado, modo STABILIZE"
+152,509.488906,515218,parametros,"conexion: 21 leidos; MOT_THST_HOVER=0.6875, LOG_BITMASK=180222"
+5534,523.837546,529567,enlace_perdido,3 s sin mensajes (udp)
+5535,528.839738,534569,enlace_recuperado,"udpin:127.0.0.1:14551 (udp), sistema 1 comp 1, enlace 2"
+5757,529.124285,534854,parametros,"reconexion: 21 leidos; MOT_THST_HOVER=0.6875, LOG_BITMASK=180222"
+12686,543.796426,549527,fin,filas 12685
+hueco de 8.12 s en t_mono 520.741454..528.857754; tb_ms 526470..534532; enlace 1 -> 2
+hueco de 0.62 s en t_mono 532.844803..533.466718; tb_ms 538574..538595; enlace 2 -> 2
+filas 1315
+active
+Ssl
