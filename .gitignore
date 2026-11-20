@@ -5,9 +5,5 @@ __pycache__/
 # Metadatos de Windows
 *:Zone.Identifier
 
-# Paquetes comprimidos (copias redundantes de carpetas ya incluidas; algunos >50 MB)
-*.zip
-*.tgz
-
-# Estado de ejecución de SITL
+# Estado de ejecución de SITL (se regenera al simular)
 f450_sim_panel/sitl_run/

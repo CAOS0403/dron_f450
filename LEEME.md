@@ -35,5 +35,8 @@ Los scripts asumen rutas fijas, así que conviene replicarlas:
    ```
    y pedir la contraseña / copiar tu llave con `ssh-copy-id pi`.
 
-No se suben a git: los `.zip`/`.tgz` (copias de carpetas que ya están aquí descomprimidas),
+No se suben a git:
 `__pycache__/` y `f450_sim_panel/sitl_run/` (se regenera al simular).
+
+- `notas_claude/` – notas que Claude Code guardó sobre el proyecto (modo osc, control de la simulación en el dron real).
+- `traer_codigo_pi.sh` – copia el código y la calibración del Pi (`~/aruco`, `~/mav`, …) a `pi_respaldo/` para subirlos.
