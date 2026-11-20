@@ -1,0 +1,30 @@
+# 19 nov 2026: deteccion del pad con distintas versiones de OpenCV (tools/comparar_aruco_versiones.py)
+# 168 imagenes sinteticas de la camara del F450 (calibracion real, distorsion), lente a 0.07-2.0 m del pad,
+# 4 desplazamientos (0-13 cm) x 3 inclinaciones (0, 4/-3, -8/6 grados). Sin barrido por movimiento.
+# 5.0.0 = simulacion; 4.10.0.84 = la que instala paquete_pi en Bookworm; 4.6.0 = python3-opencv de apt en Bookworm.
+
+Versiones:
+  cv500.json: OpenCV 5.0.0 [ArucoDetector (>= 4.7)], numpy 2.2.6, 7.6 ms por cuadro (PC), ID 1 por imagen reducida 65
+  cv4.10.0.84.json: OpenCV 4.10.0 [ArucoDetector (>= 4.7)], numpy 1.24.4, 8.2 ms por cuadro (PC), ID 1 por imagen reducida 71
+  cv4.6.0.66.json: OpenCV 4.6.0 [detectMarkers + DetectorParameters_create (< 4.7)], numpy 1.24.4, 9.2 ms por cuadro (PC), ID 1 por imagen reducida 0
+
+Por altura (n imagenes por fila = 12). err = |punto - verdad| mediana; dif ref = |punto - punto de 5.0.0| maxima con el mismo ID
+lente-pad [m] | 5.0.0: ID1/ID2/nada  err [mm]  dif ref [mm] | 4.10.0: ID1/ID2/nada  err [mm]  dif ref [mm] | 4.6.0: ID1/ID2/nada  err [mm]  dif ref [mm]
+         0.07 |  0/ 1/11     0.2    0.00 |  0/ 1/11     0.2    0.00 |  0/ 1/11     0.2    0.00
+         0.10 |  0/ 4/ 8     0.2    0.00 |  0/ 4/ 8     0.2    0.00 |  0/ 4/ 8     0.2    0.00
+         0.15 |  0/ 7/ 5     0.3    0.00 |  0/ 7/ 5     0.3    0.00 |  0/ 7/ 5     0.3    0.01
+         0.20 |  0/ 8/ 4     0.5    0.00 |  0/ 9/ 3     0.5    0.00 |  0/ 9/ 3     0.5    0.00
+         0.25 |  0/ 9/ 3     1.1    0.00 |  0/ 9/ 3     1.1    0.00 |  0/ 9/ 3     1.0    0.20
+         0.30 |  1/ 9/ 2     1.1    0.00 |  0/10/ 2     1.1    0.00 |  4/ 6/ 2     0.8    0.68
+         0.40 |  5/ 6/ 1     0.8    0.00 |  6/ 5/ 1     0.5    0.00 |  7/ 4/ 1     0.6    1.10
+         0.50 |  4/ 8/ 0     1.2    0.00 |  6/ 6/ 0     0.7    0.12 | 10/ 2/ 0     0.4    2.35
+         0.60 |  9/ 3/ 0     0.7    0.00 | 10/ 2/ 0     0.7    0.41 | 11/ 1/ 0     0.6    2.73
+         0.80 | 12/ 0/ 0     1.2    0.00 | 12/ 0/ 0     1.3    0.55 | 12/ 0/ 0     1.1    0.54
+         1.00 | 12/ 0/ 0     1.4    0.00 | 12/ 0/ 0     1.0    0.56 | 12/ 0/ 0     1.2    1.07
+         1.20 | 12/ 0/ 0     1.2    0.00 | 12/ 0/ 0     1.3    0.73 | 12/ 0/ 0     1.5    0.79
+         1.50 | 12/ 0/ 0     1.6    0.00 | 12/ 0/ 0     1.3    1.15 | 12/ 0/ 0     1.6    1.09
+         2.00 | 12/ 0/ 0     6.1    0.00 | 12/ 0/ 0     6.1    0.12 | 12/ 0/ 0     6.1    0.00
+
+Resumen contra la referencia:
+  4.10.0: detecta 135/168 (referencia 134); usa otro ID en 5 imagenes; con el mismo ID la diferencia del punto es mediana 0.000 mm, maxima 1.15 mm
+  4.6.0: detecta 135/168 (referencia 134); usa otro ID en 13 imagenes; con el mismo ID la diferencia del punto es mediana 0.123 mm, maxima 2.73 mm
