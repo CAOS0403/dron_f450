@@ -10,3 +10,30 @@ En el Pi (`ssh pi` por cable, `ssh pi-wifi` por Wi-Fi) el código vive en
 `~/aruco`, `~/mav`, `~/grabador_vuelo`, `~/dron_f450_sim`, `~/datos_alberto`, `~/calib_20261110`.
 - `dron_real_prueba/` – OTRO control (el de la simulación, `aterrizaje_pd_ff.py`) adaptado al F450:
   `instalar_en_pi.sh` lo pone en `~/dron_real` del Pi y `~/dron_real/dron_real.sh` lo lanza. Ver `dron_real_prueba/LEEME_F450.md`.
+
+## Usar el repo en otra computadora
+
+Los scripts asumen rutas fijas, así que conviene replicarlas:
+
+1. **Clonar en `~/dron_f450`** (los scripts usan `~/dron_f450/...`):
+   `git clone https://github.com/CAOS0403/dron_f450.git ~/dron_f450`
+2. **ArduPilot SITL 4.7.1 en `~/ardupilot`** (solo para `f450_sim_panel/simular.sh`):
+   ```
+   git clone --recurse-submodules -b Copter-4.7.1 https://github.com/ArduPilot/ardupilot.git ~/ardupilot
+   cd ~/ardupilot && Tools/environment_install/install-prereqs-ubuntu.sh -y && ./waf configure --board sitl && ./waf copter
+   ```
+3. **Entorno Python `~/venv_sitl`**:
+   `python3 -m venv ~/venv_sitl && ~/venv_sitl/bin/pip install pymavlink MAVProxy flask numpy opencv-python matplotlib pandas scipy`
+4. **Acceso al Pi** (usuario `drones`): añadir a `~/.ssh/config`
+   ```
+   Host pi
+       HostName 192.168.137.242
+       User drones
+   Host pi-wifi
+       HostName 10.42.0.1
+       User drones
+   ```
+   y pedir la contraseña / copiar tu llave con `ssh-copy-id pi`.
+
+No se suben a git: los `.zip`/`.tgz` (copias de carpetas que ya están aquí descomprimidas),
+`__pycache__/` y `f450_sim_panel/sitl_run/` (se regenera al simular).

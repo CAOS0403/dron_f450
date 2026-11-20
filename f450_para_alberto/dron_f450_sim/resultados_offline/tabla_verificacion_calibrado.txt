@@ -1,0 +1,10 @@
+dron_f450_sim/resultados_offline/verificacion_calibrado_resumen.csv: 14 corridas. Exito = aterrizo con e_xy <= 5 cm, |v_rel| <= 0.6 m/s, t <= 90 s (verdad de Gazebo)
+
+condicion               n  exito  IC95      e_xy med/max [cm]  |v_rel| med/max  RMS_h med [cm]  t med (aterrizajes) [s]  espera med [s]  no aterrizo
+----------------------  -  -----  --------  -----------------  ---------------  --------------  -----------------------  --------------  -----------
+cambio 0.2<->0.4 | ca   2  2/2    34-100 %  1.2 / 2.0          0.31 / 0.47      9.1             13.8                     3.6             -          
+seno 0.2 Hz | ca        2  2/2    34-100 %  1.2 / 1.4          0.38 / 0.39      6.6             11.5                     5.2             -          
+seno 0.3 Hz | armonico  2  2/2    34-100 %  1.6 / 2.0          0.38 / 0.40      4.6             8.2                      1.8             -          
+seno 0.3 Hz | ca        3  3/3    44-100 %  1.6 / 2.0          0.30 / 0.32      7.9             8.0                      2.2             -          
+seno 0.5 Hz | armonico  3  3/3    44-100 %  0.7 / 3.1          0.34 / 0.37      7.3             7.0                      0.7             -          
+suma 0.2+0.45 | ca      2  2/2    34-100 %  1.3 / 1.3          0.30 / 0.32      6.6             9.5                      3.5             -          
