@@ -1,0 +1,24 @@
+resultados_offline/campana_xy_9nov_resumen.csv: 40 corridas. Exito = aterrizo con e_xy <= 5 cm, |v_rel| <= 0.6 m/s, t <= 90 s (verdad de Gazebo)
+
+condicion                                                   n  exito  IC95      e_xy med/max [cm]  |v_rel| med/max  RMS_h med [cm]  RMS_xy med [cm]  v_xy med/max  abortos  t med [s]  espera med [s]  no aterrizo  
+----------------------------------------------------------  -  -----  --------  -----------------  ---------------  --------------  ---------------  ------------  -------  ---------  --------------  -------------
+zigzag 0.10 m/s + z 0.2 Hz | actitud cv | armonico          2  1/2    9-91 %    4.1 / 6.0          0.39 / 0.39      5.9             6.2              0.05 / 0.05   9        54.0       3.9             -            
+zigzag 0.10 m/s + z 0.2 Hz | actitud rel | armonico         2  2/2    34-100 %  2.4 / 4.2          0.39 / 0.40      6.9             3.6              0.05 / 0.07   0        11.8       2.6             -            
+zigzag 0.10 m/s + z 0.2 Hz | actitud wn 1.2 rel | armonico  2  2/2    34-100 %  3.5 / 4.7          0.38 / 0.38      6.1             2.7              0.07 / 0.10   0        11.1       2.6             -            
+zigzag 0.10 m/s + z 0.2 Hz | velacc ca | armonico           2  2/2    34-100 %  1.8 / 2.1          0.39 / 0.41      3.6             2.5              0.04 / 0.06   0        12.0       6.0             -            
+zigzag 0.10 m/s + z 0.2 Hz | velacc cv | armonico           2  2/2    34-100 %  1.2 / 1.4          0.41 / 0.41      5.0             5.8              0.04 / 0.04   6        34.6       3.6             -            
+zigzag 0.10 m/s + z 0.3 Hz | actitud cv | armonico          2  2/2    34-100 %  1.3 / 2.2          0.30 / 0.32      7.8             5.9              0.13 / 0.14   13       64.2       2.8             -            
+zigzag 0.10 m/s + z 0.3 Hz | actitud rel | armonico         2  2/2    34-100 %  1.4 / 1.9          0.29 / 0.29      5.0             3.7              0.05 / 0.09   1        16.5       2.5             -            
+zigzag 0.10 m/s + z 0.3 Hz | actitud wn 1.2 rel | armonico  2  2/2    34-100 %  3.3 / 5.0          0.29 / 0.29      5.6             3.3              0.08 / 0.09   1        13.5       2.7             -            
+zigzag 0.10 m/s + z 0.3 Hz | velacc ca | armonico           2  2/2    34-100 %  2.4 / 2.6          0.30 / 0.30      5.5             2.4              0.06 / 0.07   0        8.1        2.3             -            
+zigzag 0.10 m/s + z 0.3 Hz | velacc cv | armonico           2  0/2    0-66 %    8.6 / 10.9         0.29 / 0.32      5.7             5.0              0.09 / 0.13   0        9.8        1.6             -            
+zigzag 0.10 m/s, z quieta | actitud cv | armonico           2  1/2    9-91 %    3.5 / 5.3          0.40 / 0.47      5.6             6.5              0.07 / 0.13   2        17.6       0.8             -            
+zigzag 0.10 m/s, z quieta | actitud rel | armonico          2  1/2    9-91 %    4.1 / 7.4          0.40 / 0.44      5.6             4.3              0.06 / 0.07   2        14.6       0.0             -            
+zigzag 0.10 m/s, z quieta | actitud wn 1.2 rel | armonico   2  1/2    9-91 %    4.2 / 5.8          0.36 / 0.36      4.0             2.4              0.02 / 0.03   0        9.1        0.0             -            
+zigzag 0.10 m/s, z quieta | velacc ca | armonico            2  2/2    34-100 %  1.1 / 1.4          0.36 / 0.37      3.8             2.1              0.08 / 0.11   0        6.3        0.0             -            
+zigzag 0.10 m/s, z quieta | velacc cv | armonico            2  2/2    34-100 %  1.3 / 1.7          0.36 / 0.37      6.8             6.1              0.03 / 0.04   3        11.9       0.4             -            
+zigzag 0.15 m/s, z quieta | actitud cv | armonico           2  0/2    0-66 %    5.4 / 5.4          0.34 / 0.34      5.2             10.2             0.16 / 0.16   2        33.5       0.0             tiempo 1     
+zigzag 0.15 m/s, z quieta | actitud rel | armonico          2  0/2    0-66 %    5.5 / 5.5          0.38 / 0.38      4.7             7.4              0.11 / 0.11   2        20.1       0.0             pad_perdido 1
+zigzag 0.15 m/s, z quieta | actitud wn 1.2 rel | armonico   2  2/2    34-100 %  2.1 / 2.4          0.32 / 0.32      4.0             4.4              0.03 / 0.04   0        8.2        0.0             -            
+zigzag 0.15 m/s, z quieta | velacc ca | armonico            2  2/2    34-100 %  2.2 / 2.3          0.36 / 0.38      4.1             3.2              0.03 / 0.04   0        6.5        0.0             -            
+zigzag 0.15 m/s, z quieta | velacc cv | armonico            2  0/2    0-66 %    9.3 / 10.9         0.34 / 0.35      4.3             8.5              0.15 / 0.15   1        22.6       0.0             -            

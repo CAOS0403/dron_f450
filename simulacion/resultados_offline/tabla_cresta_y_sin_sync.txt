@@ -1,0 +1,24 @@
+dron_f450_sim/resultados_offline/sync_cresta_y_sin_sync_resumen.csv: 58 corridas. Exito = aterrizo con e_xy <= 5 cm, |v_rel| <= 0.6 m/s, t <= 90 s (verdad de Gazebo)
+
+condicion                                                         n  exito  IC95      e_xy med/max [cm]  |v_rel| med/max  RMS_h med [cm]  t med (aterrizajes) [s]  espera med [s]  no aterrizo
+----------------------------------------------------------------  -  -----  --------  -----------------  ---------------  --------------  -----------------------  --------------  -----------
+aleatorio 0.1-0.5 | armonico (f=0.1) · sync cresta                3  3/3    44-100 %  1.0 / 2.3          0.46 / 0.48      4.6             7.6                      1.9             -          
+aleatorio 0.1-0.5 | ca · sync cresta                              3  3/3    44-100 %  2.2 / 2.9          0.41 / 0.43      4.1             6.5                      1.1             -          
+cambio 0.2<->0.4 | armonico (f=0.2) · sync cresta                 3  3/3    44-100 %  1.2 / 2.5          0.43 / 0.44      4.0             14.5                     3.3             -          
+cambio 0.2<->0.4 | ca SIN sync                                    3  2/3    21-94 %   2.0 / 2.8          0.45 / 0.61      5.3             5.9                      -               -          
+cambio 0.2<->0.4 | ca · sync cresta                               3  1/3    6-79 %    1.1 / 2.1          0.61 / 0.62      8.7             8.4                      2.8             -          
+seno 0.1 Hz | armonico · sync cresta                              3  3/3    44-100 %  1.9 / 2.5          0.43 / 0.44      2.0             15.1                     9.4             -          
+seno 0.1 Hz | ca · sync cresta                                    3  3/3    44-100 %  1.1 / 1.3          0.42 / 0.42      3.0             13.0                     7.7             -          
+seno 0.2 Hz | armonico · sync cresta                              3  3/3    44-100 %  1.1 / 2.2          0.43 / 0.47      2.4             10.3                     5.0             -          
+seno 0.2 Hz | ca · sync cresta                                    3  3/3    44-100 %  1.2 / 2.2          0.39 / 0.40      6.5             7.9                      2.3             -          
+seno 0.3 Hz | armonico · sync cresta                              3  3/3    44-100 %  0.5 / 0.7          0.46 / 0.46      3.1             9.5                      3.5             -          
+seno 0.3 Hz | ca SIN sync                                         3  3/3    44-100 %  1.7 / 1.9          0.50 / 0.50      6.1             5.2                      -               -          
+seno 0.3 Hz | ca · sync cresta                                    3  3/3    44-100 %  1.1 / 1.2          0.46 / 0.47      6.4             8.0                      2.6             -          
+seno 0.5 Hz | armonico SIN sync                                   3  3/3    44-100 %  2.1 / 2.8          0.42 / 0.55      3.2             5.2                      -               -          
+seno 0.5 Hz | armonico con f equivocada (0.3) · sync cresta       2  1/2    9-91 %    1.7 / 1.7          0.56 / 0.92      11.7            27.7                     1.4             -          
+seno 0.5 Hz | armonico · sync cresta                              3  3/3    44-100 %  1.5 / 4.0          0.57 / 0.58      4.2             7.1                      2.0             -          
+seno 0.5 Hz | ca · sync cresta                                    3  0/3    0-56 %    2.1 / 2.1          0.78 / 0.78      14.2            57.1                     2.2             tiempo 2   
+suma 0.2+0.45 | armonico (f=0.2) · sync cresta                    3  3/3    44-100 %  1.8 / 2.3          0.60 / 0.60      7.1             8.0                      1.6             -          
+suma 0.2+0.45 | ca SIN sync                                       3  3/3    44-100 %  1.2 / 1.3          0.45 / 0.46      4.5             5.4                      -               -          
+suma 0.2+0.45 | ca · sync cresta                                  3  3/3    44-100 %  0.8 / 2.1          0.48 / 0.50      6.7             6.5                      1.0             -          
+validacion: seno 0.5 | armonico f=0.3 sin FF (como Gazebo 13:50)  2  0/2    0-66 %    - / -              - / -            -               -                        -               tiempo 2   

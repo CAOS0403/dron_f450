@@ -1,0 +1,29 @@
+# Prueba offline 12 nov 2026: respuesta de actitud identificada en el F450 (entrega 3), perdidas de deteccion y ganancias X-Y
+# Todas: salida actitud, --fuente-z vz, --sync, armonico, --sensores-f450 --retraso-f450, semilla-base 500, 4 corridas por celda (C5: 3)
+# C0 modelo de actitud anterior (tau 0.25 s, 0.04 s) | C1 --actitud-f450 (0.13 s + tau 0.20 s) | C2 C1 + --perdida-f450 (5 %, rafagas de 2.2 cuadros)
+# C3 C2 con wn 0.75 / zeta 0.8 | C4 C2 con Kp 2.0 / Kd 1.5 / 7 grados (hover_1m.py) | C5 C1 + --perdida-det 0.5
+# Monitor de altura activo en todas: 0 falsas alarmas en 43 corridas
+
+
+condicion                                             n  exito  IC95      e_xy med/max [cm]  |v_rel| med/max  RMS_h med [cm]  t med (aterrizajes) [s]  espera med [s]  no aterrizo  
+----------------------------------------------------  -  -----  --------  -----------------  ---------------  --------------  -----------------------  --------------  -------------
+C0 actitud anterior, wn0.8 | 0.2 | armonico           4  3/4    30-95 %   3.2 / 5.5          0.40 / 0.41      6.7             11.1                     2.3             -            
+C0 actitud anterior, wn0.8 | 0.3 | armonico           4  3/4    30-95 %   2.4 / 5.8          0.28 / 0.31      6.5             11.4                     2.4             -            
+C1 F450, wn0.8 | 0.2 | armonico                       4  4/4    51-100 %  3.1 / 4.7          0.38 / 0.40      7.3             17.4                     3.3             -            
+C1 F450, wn0.8 | 0.3 | armonico                       4  2/4    15-85 %   4.6 / 7.0          0.27 / 0.49      10.4            21.5                     2.5             -            
+C2 F450 + perdida, wn0.8 | 0.2 | armonico             4  0/4    0-49 %    6.6 / 10.0         0.38 / 0.38      6.5             11.6                     3.1             -            
+C2 F450 + perdida, wn0.8 | 0.3 | armonico             4  3/4    30-95 %   2.9 / 5.8          0.24 / 0.25      7.3             10.9                     2.1             -            
+C3 F450 + perdida, wn0.75 z0.8 | 0.2 | armonico       4  3/4    30-95 %   3.2 / 6.3          0.40 / 0.41      6.5             18.9                     4.4             -            
+C3 F450 + perdida, wn0.75 z0.8 | 0.3 | armonico       4  1/4    5-70 %    4.6 / 7.8          0.26 / 0.26      9.1             18.7                     2.1             pad_perdido 1
+C4 F450 + perdida, Carlos kp2 kd1.5 | 0.2 | armonico  4  2/4    15-85 %   3.2 / 3.4          0.35 / 0.36      6.8             13.0                     4.3             tiempo 2     
+C4 F450 + perdida, Carlos kp2 kd1.5 | 0.3 | armonico  4  0/4    0-49 %    1.9 / 1.9          0.40 / 0.40      11.1            -                        -               tiempo 4     
+C5 F450 + perdida 0.5, wn0.8 | 0.2 | armonico         3  2/3    21-94 %   3.5 / 5.2          0.38 / 0.40      7.8             24.4                     4.8             -            
+
+# C4: en las 6 corridas sin aterrizar, el dron oscila en X-Y a 0.37-0.56 Hz (e_xy real mediana 11-18 cm, maximo 28-54 cm) y nunca baja de la tolerancia de alineacion
+#     (margen de fase 16 grados, zeta 0.19 con la planta identificada). Con el defecto (C1/C2): 16/16 aterrizajes, e_xy <= 5 cm en 9/16.
+
+# Falla del EKF (--falla-vz: la vz del EKF va a +4 m/s en 1 s y el lazo vertical del vehiculo la usa, como el 10 nov):
+[  6.19 s] ALTURA DEL EKF NO CREIBLE: la plataforma parece moverse a -2.3 m/s (altura del dron - distancia de la camara).
+Resultado:            altura_inconsistente
+#   deteccion ~1.0 s despues del inicio de la falla (prueba de la camara: plataforma aparente a -2.3 m/s); el dron real subio 14 cm en ese tiempo
+#   falla 2 (empezo durante el compromiso): el monitor solo registra en el compromiso; aterrizo
