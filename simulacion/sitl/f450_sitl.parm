@@ -1,7 +1,7 @@
 # Parametros del F450 real para SITL (modelo f450_downcam de Gazebo).
 # GENERADO por tools/parametros_sitl.py desde f450_20261112.param: 115 parametros.
 # Uso: sim_vehicle.py -v ArduCopter -f gazebo-iris --model JSON --map --console \
-#          -w --add-param-file=$HOME/dron_f450_sim/sitl/f450_sitl.parm
+#          -w --add-param-file=$HOME/dron_f450/simulacion/sitl/f450_sitl.parm
 # (-w solo la primera vez; despues, el mismo comando sin -w ni --add-param-file).
 # Los nombres son los de ArduCopter 4.7. Un SITL mas viejo ignora los que no conoce.
 FRAME_CLASS 1

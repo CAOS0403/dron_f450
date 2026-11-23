@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Instala el paquete dron_f450_sim en Ubuntu 22.04 + Gazebo Harmonic.
-# Uso:  bash ~/dron_f450_sim/install.sh
+# Instala la simulacion del F450 (carpeta simulacion/ del repositorio dron_f450) en Ubuntu 22.04 + Gazebo Harmonic.
+# Uso:  bash ~/dron_f450/simulacion/install.sh
 set -e
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 echo "Paquete en: $DIR"

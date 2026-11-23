@@ -37,7 +37,7 @@ def main():
         f.write(f"# Parametros del F450 real para SITL (modelo f450_downcam de Gazebo).\n"
                 f"# GENERADO por tools/parametros_sitl.py desde {os.path.basename(a.param)}: {len(filas)} parametros.\n"
                 "# Uso: sim_vehicle.py -v ArduCopter -f gazebo-iris --model JSON --map --console \\\n"
-                "#          -w --add-param-file=$HOME/dron_f450_sim/sitl/f450_sitl.parm\n"
+                "#          -w --add-param-file=$HOME/dron_f450/simulacion/sitl/f450_sitl.parm\n"
                 "# (-w solo la primera vez; despues, el mismo comando sin -w ni --add-param-file).\n"
                 "# Los nombres son los de ArduCopter 4.7. Un SITL mas viejo ignora los que no conoce.\n"
                 "FRAME_CLASS 1\nFRAME_TYPE 1\n")

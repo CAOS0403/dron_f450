@@ -3,7 +3,7 @@
 Grafica y diagnostica un log de aterrizaje_pd_ff.py.
 
 Uso:
-  python3 graficar_log.py                      # el log mas reciente de ~/dron_f450_sim/logs
+  python3 graficar_log.py                      # el log mas reciente de simulacion/logs
   python3 graficar_log.py logs/aterrizaje_20261029_214500.csv
 
 Genera <log>.png al lado del CSV e imprime un diagnostico:

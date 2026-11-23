@@ -2,7 +2,7 @@
 #
 # Uso (la primera vez con -w para borrar los parametros guardados de corridas anteriores):
 #   sim_vehicle.py -v ArduCopter -f gazebo-iris --model JSON --map --console -w \
-#       --add-param-file=$HOME/dron_f450_sim/sitl/f450_realismo.parm
+#       --add-param-file=$HOME/dron_f450/simulacion/sitl/f450_realismo.parm
 # Para volver al SITL de siempre: correr otra vez con -w y sin --add-param-file.
 #
 # Lo que NO se copia del F450 y por que:

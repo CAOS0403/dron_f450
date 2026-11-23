@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Arma el paquete para el dron real desde el repositorio (rama vuelo-real).
+# Arma el paquete para el dron real desde el repositorio dron_f450 (carpeta simulacion/).
 #
 #   tools/empaquetar_pi.sh "/mnt/c/Users/Alberto Palacios/Documents/dron_real_prueba"
 #
@@ -37,7 +37,7 @@ cp -r "$TMP/tools" "$DEST/pc/"
 cp "$TMP/paquete_pi/analisis/"* "$DEST/pc/"
 cp "$TMP/paquete_pi/README.md" "$DEST/README.md"
 {
-    echo "Repositorio dron_f450_sim, rama vuelo-real, commit $HASH"
+    echo "Repositorio dron_f450 (simulacion/), rama $(git rev-parse --abbrev-ref HEAD), commit $HASH"
     echo "Armado el $(date '+%Y-%m-%d %H:%M')"
     echo
     echo "sha256 de los archivos que corren en el dron:"
