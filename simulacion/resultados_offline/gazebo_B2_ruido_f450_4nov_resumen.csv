@@ -1,0 +1,19 @@
+fecha,resultado,modo,estimador,sync,etiqueta,freq,t_aterrizaje,abortos,tasa_det,rms_h,t_espera_sync,e_xy_est,v_rel_est,e_xy_real,v_rel_real,vz_plat_real,salida,seg_s
+2026-11-04 19:34:10,aterrizo,PD+FF +sync subida salida=actitud,armonico,1,B2 vz 0.3,0.3,9.3,0,59.0,0.0472,3.0,0.0062,-0.357,0.0062,-0.338,0.008,actitud,0.82
+2026-11-04 19:35:05,aterrizo,PD+FF +sync subida salida=actitud,armonico,1,B2 vz 0.3,0.3,10.46,0,59.6,0.0421,2.72,0.0097,-0.169,0.0099,-0.375,-0.005,actitud,0.94
+2026-11-04 19:35:53,aterrizo,PD+FF +sync subida salida=actitud,armonico,1,B2 vz 0.3,0.3,9.86,0,59.4,0.0456,2.12,0.0111,-0.301,0.011,-0.388,0.018,actitud,1.14
+2026-11-04 19:37:24,aterrizo,PD+FF +sync subida salida=actitud,armonico,1,B2 baro 0.3,0.3,15.98,0,60.0,0.146,3.84,0.0158,-0.504,0.0121,-0.487,-0.163,actitud,1.16
+2026-11-04 19:38:46,aterrizo,PD+FF +sync subida salida=actitud,armonico,1,B2 baro 0.3,0.3,26.74,3,59.5,0.1109,1.1,0.016,-0.69,0.0166,-0.521,0.001,actitud,0.82
+2026-11-04 19:39:33,aterrizo,PD+FF +sync subida salida=actitud,armonico,1,B2 baro 0.3,0.3,9.58,0,57.8,0.0733,1.24,0.0213,-0.319,0.0215,-0.443,0.093,actitud,1.28
+2026-11-04 19:41:47,aterrizo,PD+FF +sync subida salida=actitud,armonico,1,B2 vz 0.2,0.2,11.68,0,59.8,0.0399,3.5,0.0164,-0.081,0.0166,-0.483,0.173,actitud,0.78
+2026-11-04 19:42:42,aterrizo,PD+FF +sync subida salida=actitud,armonico,1,B2 vz 0.2,0.2,13.9,0,60.0,0.0422,6.28,0.0138,-0.426,0.0139,-0.428,0.128,actitud,0.7
+2026-11-04 19:44:41,aterrizo,PD+FF +sync subida salida=actitud,armonico,1,B2 vz 0.2,0.2,10.12,0,60.1,0.0444,2.16,0.0109,-0.422,0.0108,-0.438,0.148,actitud,0.92
+2026-11-04 19:46:06,aterrizo,PD+FF +sync subida salida=actitud,armonico,1,B2 baro 0.2,0.2,20.8,2,58.4,0.0937,0.84,0.0048,-0.464,0.0063,-0.327,-0.143,actitud,1.22
+2026-11-04 19:46:52,aterrizo,PD+FF +sync subida salida=actitud,armonico,1,B2 baro 0.2,0.2,8.22,0,57.8,0.1154,1.82,0.005,-0.087,0.0056,-0.271,0.111,actitud,0.38
+2026-11-04 19:47:55,aterrizo,PD+FF +sync subida salida=actitud,armonico,1,B2 baro 0.2,0.2,9.86,0,59.4,0.0825,1.86,0.0022,-0.507,0.0023,-0.521,0.121,actitud,0.82
+2026-11-04 19:49:03,aterrizo,PD+FF +sync subida salida=actitud,armonico,1,B2 vz 0.1,0.1,14.28,0,59.9,0.0307,5.7,0.0004,-0.432,0.0005,-0.324,-0.026,actitud,0.74
+2026-11-04 19:49:57,aterrizo,PD+FF +sync subida salida=actitud,armonico,1,B2 vz 0.1,0.1,13.26,0,59.1,0.0321,4.36,0.002,-0.136,0.0022,-0.469,0.079,actitud,0.74
+2026-11-04 19:51:27,aterrizo,PD+FF +sync subida salida=actitud,armonico,1,B2 vz 0.1,0.1,19.48,0,58.3,0.0242,11.12,0.0076,-0.006,0.0074,-0.457,0.087,actitud,0.68
+2026-11-04 19:53:07,aterrizo,PD+FF +sync subida salida=actitud,armonico,1,B2 baro 0.1,0.1,13.7,0,38.0,0.076,1.7,0.0191,-0.604,0.0073,-0.55,0.09,actitud,2.6
+2026-11-04 19:53:56,aterrizo,PD+FF +sync subida salida=actitud,armonico,1,B2 baro 0.1,0.1,8.94,0,59.8,0.0652,1.52,0.0112,-0.429,0.0116,-0.244,0.074,actitud,0.18
+2026-11-04 19:54:56,aterrizo,PD+FF +sync subida salida=actitud,armonico,1,B2 baro 0.1,0.1,14.26,1,60.0,0.1015,1.18,0.0109,-0.149,0.0103,-0.484,0.064,actitud,0.12

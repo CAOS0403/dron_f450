@@ -1,0 +1,38 @@
+# 13 nov 2026: perturbacion horizontal del F450 (entrega 4, vuelos del 12 nov) y cambios de la salida actitud
+
+## 1. Modelo lineal del lazo de hover_1m.py (PD con derivada filtrada, 58.7 Hz) + planta T 0.17 s, tau 0.20 s, ganancia 1.2,
+##    sesgo 0.064 m/s^2 por eje y perturbacion OU de 0.10 m/s^2 (1 s). 300 s por caso.
+##    Real con Kp 2.0 / Kd 1.5: sesgo -3.1 cm, sd 5.7 / 4.8 cm, radial mediana 6.6 cm, 33 % del tiempo a < 5 cm.
+Kp   Kd   Ki  | margen fase, zeta | sesgo  sd [cm] | radial mediana | % a < 5 cm
+2.00 1.5 0.00 |  15  0.19 |  -3.0  5.4 |  7.2 |  29 %   <- hover_1m.py (reproduce el vuelo)
+0.64 1.6 0.00 |  40  0.49 |  -9.4  7.1 | 15.5 |   5 %   <- defecto anterior de aterrizaje_pd_ff.py
+0.64 1.6 0.30 |  40  0.49 |  +0.1  7.9 |  9.0 |  22 %
+1.00 1.8 0.00 |  32  0.40 |  -6.0  5.4 | 10.4 |  13 %
+1.00 1.8 0.30 |  32  0.40 |  +0.1  5.7 |  6.4 |  36 %   <- defecto nuevo
+1.44 1.9 0.40 |  26  0.32 |  +0.1  4.9 |  5.4 |  45 %
+2.00 1.5 0.50 |  15  0.19 |  +0.0  6.3 |  7.4 |  27 %
+(el margen no incluye el atraso de la integral, ~8 grados)
+
+## 2. Prueba offline completa (aterrizaje_pd_ff.py, plataforma oscilando, 4 corridas por celda, 0.2 y 0.3 Hz)
+##    --sensores-f450 --retraso-f450 --actitud-f450 --perturbacion-f450 ; --salida actitud --fuente-z vz --sync --perdida-det 0.02
+##    "exito" de la tabla = dentro de todos los criterios (e_xy <= 5 cm, |v_rel| <= 0.6 m/s)
+condicion                                                 n  exito  IC95     e_xy med/max [cm]  |v_rel| med/max  RMS_h med [cm]  t med (aterrizajes) [s]  espera med [s]  no aterrizo         
+--------------------------------------------------------  -  -----  -------  -----------------  ---------------  --------------  -----------------------  --------------  --------------------
+D0 anterior (12 nov) | 0.2 | armonico                     4  0/4    0-49 %   - / -              - / -            6.1             -                        -               pad_perdido 4       
+D0 anterior (12 nov) | 0.3 | armonico                     4  1/4    5-70 %   2.2 / 2.2          0.18 / 0.18      9.1             64.2                     0.9             pad_perdido 3       
+D1 nuevo (wn1.0 z0.9 ki0.3) | 0.2 | armonico              4  2/4    15-85 %  4.8 / 8.4          0.37 / 0.38      9.0             51.4                     2.3             pad_perdido 1       
+D1 nuevo (wn1.0 z0.9 ki0.3) | 0.3 | armonico              4  1/4    5-70 %   10.4 / 13.4        0.32 / 0.45      10.2            13.5                     2.7             -                   
+D2 logica nueva, Kp2 Kd1.5 sin integral | 0.2 | armonico  4  0/4    0-49 %   11.6 / 11.6        0.36 / 0.36      6.7             32.7                     3.5             tiempo 2, pad_perdid
+D2 logica nueva, Kp2 Kd1.5 sin integral | 0.3 | armonico  4  0/4    0-49 %   15.8 / 17.2        0.33 / 0.33      9.8             28.2                     2.6             pad_perdido 1       
+D3 nuevo sin integral | 0.2 | armonico                    4  1/4    5-70 %   12.0 / 12.5        0.36 / 0.38      7.6             23.3                     4.7             pad_perdido 1       
+D3 nuevo sin integral | 0.3 | armonico                    4  1/4    5-70 %   9.3 / 9.7          0.30 / 0.36      9.4             11.4                     2.4             pad_perdido 1       
+
+Aterrizajes (toco la plataforma) y error real al tocar [cm]:
+D0 logica y ganancias anteriores            1/8   [2.2]                                  7 con pad perdido
+D1 defecto nuevo                            7/8   [2.8 4.4 4.8 7.5 8.4 13.2 13.4]        1 con pad perdido; 3 dentro de 5 cm; |v_rel| <= 0.45
+D2 logica nueva con Kp 2.0 / Kd 1.5         4/8   [8.1 11.6 15.8 17.2]                   2 sin aterrizar en 90 s, 2 con pad perdido
+D3 defecto nuevo sin integral               6/8   [2.9 4.0 9.3 9.6 12.0 12.5]            2 con pad perdido
+
+OJO: el dron real aterrizo con Kp 2.0 / Kd 1.5 y el script de Carlos (pad quieto, error < 8 cm en la bajada). Este script con
+esas ganancias sale peor en la simulacion (D2): el modelo offline es conservador, no una prediccion del vuelo.
+Monitor de altura: 0 falsas alarmas en las 32 corridas.

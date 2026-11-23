@@ -1,0 +1,14 @@
+# Raspberry Pi OS 12 (Bookworm, Python 3.11). python3-picamera2 de apt esta compilado contra numpy 1.24
+# y OpenCV 5 exige numpy >= 2: aqui se usa OpenCV 4.10.0.84 con el numpy 1.24.2 de apt.
+# DIFERENTE DE LA SIMULACION (OpenCV 5.0.0, numpy 2.2.6): ver README, seccion 3.3.
+# Generado el 19 nov 2026; instalar con: pip install --only-binary=:all: --require-hashes -r este_archivo
+numpy==1.24.2 \
+    --hash=sha256:4cecaed30dc14123020f77b03601559fff3e6cd0c048f8b5289f4eeabb0eb281
+opencv-python-headless==4.10.0.84 \
+    --hash=sha256:46071015ff9ab40fccd8a163da0ee14ce9846349f06c6c8c0f2870856ffa45db
+pymavlink==2.4.50 \
+    --hash=sha256:0d4db641de8c7c08bd8e3aae42e8eeaa2434c6db1511e6ee68eafb330ee8f8f1
+lxml==6.1.3 \
+    --hash=sha256:4a579dfb9c835f8ab47f4b8ed33440cbc75b806b73297208e6ec2a33e903740b
+fastcrc==0.5.0 \
+    --hash=sha256:fc8b7fd4fd2b7bf6ac99992178be95668876a8114f02b5a12da1b15a18da18e2

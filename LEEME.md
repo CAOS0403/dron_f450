@@ -10,6 +10,9 @@ En el Pi (`ssh pi` por cable, `ssh pi-wifi` por Wi-Fi) el código vive en
 `~/aruco`, `~/mav`, `~/grabador_vuelo`, `~/dron_f450_sim`, `~/datos_alberto`, `~/calib_20261110`.
 - `dron_real_prueba/` – OTRO control (el de la simulación, `aterrizaje_pd_ff.py`) adaptado al F450:
   `instalar_en_pi.sh` lo pone en `~/dron_real` del Pi y `~/dron_real/dron_real.sh` lo lanza. Ver `dron_real_prueba/LEEME_F450.md`.
+- `simulacion/` – simulación en Gazebo de Alberto (rama `alberto/vuelo-real`, con historial): F450 sobre la plataforma oscilante,
+  control `scripts/aterrizaje_pd_ff.py`, campañas y paquete para la Pi (`paquete_pi/`, `real/`). Ver `simulacion/README.md` y `simulacion/real/CAMBIOS_PARA_CARLOS.md`.
+  Instalación en la PC: `bash ~/dron_f450/simulacion/install.sh`. En la Pi la carpeta se sigue llamando `~/dron_f450_sim`.
 
 ## Usar el repo en otra computadora
 

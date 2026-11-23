@@ -1,0 +1,43 @@
+Prueba offline de --salida actitud (GUIDED_NOGPS), 3 nov 2026. Columnas: condicion, rep, resultado, t[s], e_xy[cm], v_rel[m/s], vz_plat[m/s], RMS_h[cm], espera[s]
+
+== Primera ronda (ganancias anteriores; C y D muestran la oscilacion horizontal) ==
+--salida actitud --estimador armonico --freq 0.3 --sync --etiqueta A defecto wn1.2 z0.9   0 aterrizo      13.01     2.47    -0.31       0.09     7.68     3.64
+--salida actitud --estimador armonico --freq 0.3 --sync --etiqueta A defecto wn1.2 z0.9   1 aterrizo       8.26     1.49    -0.29       0.06     4.99     2.17
+--salida actitud --estimador armonico --freq 0.3 --sync --wn-xy 1.095 --zeta-xy 0.365 --etiqueta B companero Kp1.2 Kd0.8   0 aterrizo      16.28     1.35    -0.29       0.03     4.60     2.37
+--salida actitud --estimador armonico --freq 0.3 --sync --wn-xy 1.095 --zeta-xy 0.365 --etiqueta B companero Kp1.2 Kd0.8   1 aterrizo       6.63     7.03    -0.30       0.10     8.02     1.19
+--salida actitud --estimador armonico --freq 0.3 --sync --wn-xy 2.0 --zeta-xy 0.9 --etiqueta C wn2.0 z0.9   0 pad_perdido    16.22      -        -          -        nan      -  
+--salida actitud --estimador armonico --freq 0.3 --sync --wn-xy 2.0 --zeta-xy 0.9 --etiqueta C wn2.0 z0.9   1 pad_perdido    14.73      -        -          -        nan      -  
+--salida actitud --estimador armonico --freq 0.3 --sync --etiqueta D defecto, actitud lenta 0.4 s   0 tiempo        90.27      -        -          -        nan      -  
+--salida actitud --estimador armonico --freq 0.3 --sync --etiqueta D defecto, actitud lenta 0.4 s   1 pad_perdido    55.81      -        -          -       3.69      -  
+--salida actitud --estimador armonico --freq 0.3 --sync --adelanto-z 0 --etiqueta E adelanto_z 0   0 aterrizo      10.34     3.31    -0.20       0.15     8.90     2.60
+--salida actitud --estimador armonico --freq 0.3 --sync --adelanto-z 0 --etiqueta E adelanto_z 0   1 aterrizo       7.88     2.09    -0.22       0.16     7.13     1.96
+--salida actitud --estimador armonico --freq 0.3 --sync --adelanto-z 0.4 --etiqueta F adelanto_z 0.4   0 aterrizo       9.84     3.52    -0.31       0.03     7.96     1.54
+--salida actitud --estimador armonico --freq 0.3 --sync --adelanto-z 0.4 --etiqueta F adelanto_z 0.4   1 aterrizo      10.50     2.70    -0.29       0.00     5.44     2.46
+--salida actitud --estimador armonico --freq 0.3 --sync --etiqueta G ruido baro 5 cm   0 aterrizo      11.05     3.24    -0.76       0.19     9.73     3.04
+--salida actitud --estimador armonico --freq 0.3 --sync --etiqueta G ruido baro 5 cm   1 aterrizo      10.16     5.10    -0.49       0.20     6.96     2.08
+--salida actitud --estimador armonico --freq 0.5 --sync --etiqueta H 0.5 Hz defecto   0 aterrizo       7.64     1.32    -0.38      -0.33     7.59     1.00
+--salida actitud --estimador armonico --freq 0.5 --sync --etiqueta H 0.5 Hz defecto   1 aterrizo       7.55     2.09    -0.37      -0.33     7.03     1.08
+
+== Con los valores por defecto actuales (wn_xy 0.8, zeta 1.0) ==
+--salida actitud --estimador armonico --sync --freq 0.3 --etiqueta N1 nuevo defecto, actitud 0.25 s   0 aterrizo      11.70     2.10    -0.30       0.07     6.66     1.50
+--salida actitud --estimador armonico --sync --freq 0.3 --etiqueta N1 nuevo defecto, actitud 0.25 s   1 aterrizo       9.32     5.00    -0.27       0.03     5.39     3.36
+--salida actitud --estimador armonico --sync --freq 0.3 --etiqueta N2 nuevo defecto, actitud 0.4 s   0 aterrizo       7.17     3.97    -0.27       0.07     6.10     1.73
+--salida actitud --estimador armonico --sync --freq 0.3 --etiqueta N2 nuevo defecto, actitud 0.4 s   1 aterrizo      10.36     4.70    -0.28       0.06     7.55     3.32
+--salida actitud --estimador armonico --sync --freq 0.3 --etiqueta N3 nuevo defecto, actitud 0.5 s   0 aterrizo      13.80     2.93    -0.32       0.09     7.76     3.55
+--salida actitud --estimador armonico --sync --freq 0.3 --etiqueta N3 nuevo defecto, actitud 0.5 s   1 aterrizo      16.80     4.66    -0.28       0.05     5.60     2.82
+--salida actitud --estimador armonico --sync --freq 0.3 --etiqueta N4 deriva baro 5 cm   0 aterrizo      15.36     6.31    -0.15      -0.14     5.86     3.43
+--salida actitud --estimador armonico --sync --freq 0.3 --etiqueta N4 deriva baro 5 cm   1 aterrizo      17.07     6.05    -0.25       0.08    12.26     1.18
+--salida actitud --estimador armonico --sync --freq 0.5 --etiqueta N5 0.5 Hz   0 aterrizo       7.89     3.29    -0.31      -0.35     6.49     1.46
+--salida actitud --estimador armonico --sync --freq 0.5 --etiqueta N5 0.5 Hz   1 aterrizo      12.24     6.21    -0.41      -0.29     7.04     1.96
+--salida actitud --estimador armonico --sync --freq 0.1 --etiqueta N6 0.1 Hz   0 aterrizo      17.31     2.88    -0.44       0.08     3.13    11.32
+--salida actitud --estimador armonico --sync --freq 0.1 --etiqueta N6 0.1 Hz   1 aterrizo      16.36     2.02    -0.43       0.08     3.18     9.86
+--salida actitud --estimador armonico --sync --freq 0 --etiqueta N7 plataforma quieta   0 aterrizo       9.59     3.76    -0.46       0.00     4.61     2.53
+--salida actitud --estimador armonico --sync --freq 0 --etiqueta N7 plataforma quieta   1 aterrizo      13.39     4.48    -0.43       0.00     5.19     3.55
+
+== Limite de acercamiento, vehiculo vertical lento (--kv-z 1.5 --tau-z 0.25), salida velacc, 0.5 Hz ==
+--estimador armonico --freq 0.5 --sync --sin-limite --t-max 40 --logdir logs_seg2 --etiqueta lento SIN limite   0 aterrizo       5.41     2.07    -0.41       0.38     9.96     0.65
+--estimador armonico --freq 0.5 --sync --sin-limite --t-max 40 --logdir logs_seg2 --etiqueta lento SIN limite   1 aterrizo      14.77     1.14    -0.43       0.39    12.04     2.20
+--estimador armonico --freq 0.5 --sync --sin-limite --t-max 40 --logdir logs_seg2 --etiqueta lento SIN limite   2 aterrizo      10.32     0.89    -0.67      -0.23    11.73     1.81
+--estimador armonico --freq 0.5 --sync --t-max 40 --logdir logs_seg2 --etiqueta lento CON limite   0 aterrizo      10.80     2.91    -0.36       0.35    12.51     1.84
+--estimador armonico --freq 0.5 --sync --t-max 40 --logdir logs_seg2 --etiqueta lento CON limite   1 aterrizo      14.50     0.99    -0.14       0.39    10.50     1.02
+--estimador armonico --freq 0.5 --sync --t-max 40 --logdir logs_seg2 --etiqueta lento CON limite   2 aterrizo      11.42     1.21    -0.29       0.37    10.76     0.97

@@ -1,0 +1,15 @@
+# Prueba offline 10 nov 2026: retraso de MAVProxy por UART (F450, 9 nov) — salida actitud, --sensores-f450, --fuente-z vz, 5 corridas x 0.2/0.3 Hz
+# R0 sin retraso | R1 con retraso, sin esperar telemetria | R3 con retraso, X-Y de inmediato y Z esperando la telemetria de su instante (version final). --t-tel-max 0.5
+
+logs_retraso2/resumen.csv: 30 corridas. Exito = aterrizo con e_xy <= 5 cm, |v_rel| <= 0.6 m/s, t <= 90 s (verdad de Gazebo)
+
+condicion                                     n  exito  IC95      e_xy med/max [cm]  |v_rel| med/max  RMS_h med [cm]  t med (aterrizajes) [s]  espera med [s]  no aterrizo
+--------------------------------------------  -  -----  --------  -----------------  ---------------  --------------  -----------------------  --------------  -----------
+R0 sin retraso | 0.2 | armonico               5  5/5    57-100 %  3.4 / 5.0          0.39 / 0.40      7.5             12.3                     2.2             -          
+R0 sin retraso | 0.3 | armonico               5  3/5    23-88 %   3.8 / 5.7          0.30 / 0.32      7.0             13.5                     2.7             -          
+R1 retraso, sin espera | 0.2 | armonico       5  4/5    38-96 %   2.3 / 6.3          0.40 / 0.41      3.9             10.8                     3.9             -          
+R1 retraso, sin espera | 0.3 | armonico       5  5/5    57-100 %  2.8 / 4.6          0.26 / 0.41      5.6             10.7                     2.0             -          
+R3 retraso, XY ya, Z espera | 0.2 | armonico  5  5/5    57-100 %  3.1 / 4.9          0.40 / 0.42      5.5             13.7                     4.6             -          
+R3 retraso, XY ya, Z espera | 0.3 | armonico  5  4/5    38-96 %   4.1 / 5.2          0.30 / 0.30      5.9             8.7                      2.2             -          
+
+# Antes (t-tel-max 0.3, todo esperando): abortos por 'telemetria de 0.31 s' en 3 de 10 corridas con retraso
