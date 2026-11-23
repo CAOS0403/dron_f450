@@ -1,4 +1,4 @@
-# dron_f450_sim — Aterrizaje sobre la plataforma oscilatoria (Gazebo + SITL)
+# Simulación del F450 (`simulacion/` de dron_f450) — Aterrizaje sobre la plataforma oscilatoria (Gazebo + SITL)
 
 Paquete para Gazebo Harmonic + ArduPilot SITL (Ubuntu 22.04, VMware).
 
@@ -40,12 +40,13 @@ Alternativa si de verdad quieres el ID 2 de 5 cm: ponerlo **al lado** del ID 1, 
 
 ## 1. Instalación (una sola vez, o al actualizar el paquete)
 
-1. Copia `dron_f450_sim.zip` a la carpeta personal de Ubuntu (si ya tenías la versión anterior, bórrala antes: `rm -rf ~/dron_f450_sim`).
+1. Clona el repositorio en la carpeta personal de Ubuntu (o actualízalo con `git -C ~/dron_f450 pull`):
+   ```bash
+   git clone https://github.com/CAOS0403/dron_f450.git ~/dron_f450
+   ```
 2. En una terminal:
    ```bash
-   cd ~
-   unzip -o dron_f450_sim.zip
-   bash ~/dron_f450_sim/install.sh
+   bash ~/dron_f450/simulacion/install.sh
    source ~/.bashrc
    ```
    Al final debe imprimir `gz-transport Python: OK`, `OpenCV 5.0.0 con aruco: OK`, `scipy ... y pandas ... : OK`, `pymavlink: OK` y `aterrizaje_pd_ff: OK`.
@@ -59,7 +60,7 @@ gz sim -v4 -r plataforma_oscilatoria.sdf --render-engine ogre
 
 **Terminal 2: oscilación de la plataforma**
 ```bash
-/usr/bin/python3 ~/dron_f450_sim/scripts/oscilar_plataforma.py --freq 0.3
+/usr/bin/python3 ~/dron_f450/simulacion/scripts/oscilar_plataforma.py --freq 0.3
 ```
 Otros perfiles (sección 8): `--perfil suma`, `--perfil cambio`, `--perfil barrido`, `--perfil aleatorio`.
 Con movimiento horizontal (sección 12): `--xy zigzag` (1.60 × 0.90 m a 0.10 m/s por defecto), por ejemplo `--freq 0.2 --xy zigzag` o `--amp 0 --xy zigzag` (solo X-Y). Con el zigzag, lanza esta terminal **después** de `position 1.5 0 0` (paso 3), para que la plataforma arranque bajo el dron.
@@ -82,19 +83,19 @@ position 1.5 0 0
 
 **Terminal 4: cámara (opcional, para ver qué detecta)**
 ```bash
-/usr/bin/python3 ~/dron_f450_sim/scripts/ver_camara.py
+/usr/bin/python3 ~/dron_f450/simulacion/scripts/ver_camara.py
 ```
 Debe decir `ID 1 adelante ... derecha ... abajo ...`. Al bajar el dron cambia a `ID 2`.
 
 **Terminal 5: control de aterrizaje**
 ```bash
-/usr/bin/python3 ~/dron_f450_sim/scripts/aterrizaje_pd_ff.py --freq 0.3
+/usr/bin/python3 ~/dron_f450/simulacion/scripts/aterrizaje_pd_ff.py --freq 0.3
 ```
 `--freq` debe ser **la misma** que usaste en la terminal 2 (el filtro de Kalman usa la frecuencia conocida; con `--amp 0` usa `--freq 0`).
 
 Sin conocer la frecuencia (sección 7):
 ```bash
-/usr/bin/python3 ~/dron_f450_sim/scripts/aterrizaje_pd_ff.py --estimador ca --sync
+/usr/bin/python3 ~/dron_f450/simulacion/scripts/aterrizaje_pd_ff.py --estimador ca --sync
 ```
 
 El script espera el reloj de Gazebo, la telemetría y el dron armado en GUIDED. Después busca el pad y:
@@ -113,8 +114,8 @@ RMS error de altura en el descenso:   1.9 cm
 Verdad (Gazebo):      e_xy   3.6 cm [OK <= 10 cm, OK <= 5 cm], v_rel -0.33 m/s [OK <= 0.6]
 ```
 `Verdad (Gazebo)` usa la pose real del dron y de la plataforma (no la ve el controlador) y es la métrica para los criterios de éxito. Cada corrida guarda:
-- `~/dron_f450_sim/logs/aterrizaje_<fecha>.csv`: todo a 50 Hz, incluidas las columnas `gt_*` de la verdad de Gazebo;
-- `~/dron_f450_sim/logs/resumen.csv`: una fila por corrida, para comparar campañas.
+- `~/dron_f450/simulacion/logs/aterrizaje_<fecha>.csv`: todo a 50 Hz, incluidas las columnas `gt_*` de la verdad de Gazebo;
+- `~/dron_f450/simulacion/logs/resumen.csv`: una fila por corrida, para comparar campañas.
 
 Para repetir: en MAVProxy `mode guided`, `arm throttle`, `takeoff 2` (el dron ya está sobre la plataforma) y vuelve a lanzar el script.
 
@@ -195,8 +196,8 @@ El modelo del lazo interno es una aproximación; la prueba que cuenta es con Ard
 ## 5. Diagnóstico de una corrida
 
 ```bash
-/usr/bin/python3 ~/dron_f450_sim/tools/graficar_log.py            # el log más reciente
-/usr/bin/python3 ~/dron_f450_sim/tools/graficar_log.py ~/dron_f450_sim/logs/aterrizaje_XXXX.csv
+/usr/bin/python3 ~/dron_f450/simulacion/tools/graficar_log.py            # el log más reciente
+/usr/bin/python3 ~/dron_f450/simulacion/tools/graficar_log.py ~/dron_f450/simulacion/logs/aterrizaje_XXXX.csv
 ```
 Imprime la amplitud y frecuencia de la oscilación (altura y X-Y), el ritmo real del lazo, la antigüedad de la telemetría, cuánto se satura el comando y el error del estimador contra Gazebo. También guarda un `.png` junto al CSV, con las fases sombreadas. Funciona también con los logs de la versión anterior.
 
@@ -220,7 +221,7 @@ Imprime la amplitud y frecuencia de la oscilación (altura y X-Y), el ritmo real
 | Con `--salida actitud` se queda en `Esperando dron ARMADO y en GUIDED_NOGPS` | En MAVProxy, después de despegar y colocarlo: `mode GUIDED_NOGPS`. El script nunca cambia de modo. |
 | `oscilar_plataforma.py` dice `offset + amplitud maxima ... <= 0.15` | Con `--perfil suma` la amplitud máxima es `--amp + --amp2`; bájalas. |
 | La terminal 2 avisa `la mesa X-Y no sigue la consigna` o `junta real` con errores de varios cm | Casi siempre hay **dos** `oscilar_plataforma.py` corriendo (uno anterior sin cerrar) y la plataforma recibe dos consignas. Ciérralos todos (`pkill -f oscilar_plataforma`) y lanza uno. Con uno solo, el error es < 1 mm. |
-| `/plataforma/joint_state no trae mov_x/mov_y` | Gazebo cargó el modelo anterior al 8 nov: reemplaza la carpeta `~/dron_f450_sim` por la de este zip y reinicia Gazebo (`GZ_SIM_RESOURCE_PATH` apunta a esa carpeta). |
+| `/plataforma/joint_state no trae mov_x/mov_y` | Gazebo cargó el modelo anterior al 8 nov: actualiza el repositorio (`git -C ~/dron_f450 pull`) y reinicia Gazebo (`GZ_SIM_RESOURCE_PATH` apunta a `models/` y `worlds/` de `~/dron_f450/simulacion`; si venías de `~/dron_f450_sim`, vuelve a correr `install.sh`). |
 | Con el zigzag aborta por `sin ventana X-Y` o toca con e_xy > 5 cm | La plataforma va demasiado rápido para ωn_xy: con `actitud` y ωn 0.8, hasta 0.10 m/s (sección 12.4). |
 
 ## 7. Aterrizar sin conocer la frecuencia (2 nov 2026)
@@ -341,29 +342,29 @@ Por cada condición: lanza la terminal 2 con el perfil, despega y coloca el dron
 **Senoidales** (`F` = 0.1, 0.2, 0.3 y 0.5):
 ```bash
 # terminal 2
-/usr/bin/python3 ~/dron_f450_sim/scripts/oscilar_plataforma.py --freq F
+/usr/bin/python3 ~/dron_f450/simulacion/scripts/oscilar_plataforma.py --freq F
 # terminal 5: armonico con la frecuencia correcta
-/usr/bin/python3 ~/dron_f450_sim/scripts/aterrizaje_pd_ff.py --estimador armonico --freq F --sync --etiqueta "seno F Hz | armonico"
+/usr/bin/python3 ~/dron_f450/simulacion/scripts/aterrizaje_pd_ff.py --estimador armonico --freq F --sync --etiqueta "seno F Hz | armonico"
 # terminal 5: sin frecuencia
-/usr/bin/python3 ~/dron_f450_sim/scripts/aterrizaje_pd_ff.py --estimador ca --sync --etiqueta "seno F Hz | ca"
+/usr/bin/python3 ~/dron_f450/simulacion/scripts/aterrizaje_pd_ff.py --estimador ca --sync --etiqueta "seno F Hz | ca"
 ```
 
 **No senoidales** (el armónico recibe la frecuencia "nominal", como si se supusiera conocida):
 ```bash
 # suma de 0.2 y 0.45 Hz
-/usr/bin/python3 ~/dron_f450_sim/scripts/oscilar_plataforma.py --perfil suma --amp 0.08 --freq 0.2 --amp2 0.05 --freq2 0.45
-/usr/bin/python3 ~/dron_f450_sim/scripts/aterrizaje_pd_ff.py --estimador ca --sync --etiqueta "suma 0.2+0.45 | ca"
-/usr/bin/python3 ~/dron_f450_sim/scripts/aterrizaje_pd_ff.py --estimador armonico --freq 0.2 --sync --etiqueta "suma 0.2+0.45 | armonico (f=0.2)"
+/usr/bin/python3 ~/dron_f450/simulacion/scripts/oscilar_plataforma.py --perfil suma --amp 0.08 --freq 0.2 --amp2 0.05 --freq2 0.45
+/usr/bin/python3 ~/dron_f450/simulacion/scripts/aterrizaje_pd_ff.py --estimador ca --sync --etiqueta "suma 0.2+0.45 | ca"
+/usr/bin/python3 ~/dron_f450/simulacion/scripts/aterrizaje_pd_ff.py --estimador armonico --freq 0.2 --sync --etiqueta "suma 0.2+0.45 | armonico (f=0.2)"
 
 # frecuencia que salta 0.2 <-> 0.4 Hz cada 10 s
-/usr/bin/python3 ~/dron_f450_sim/scripts/oscilar_plataforma.py --perfil cambio --freq 0.2 --freq2 0.4 --t-cambio 10
-/usr/bin/python3 ~/dron_f450_sim/scripts/aterrizaje_pd_ff.py --estimador ca --sync --etiqueta "cambio 0.2<->0.4 | ca"
-/usr/bin/python3 ~/dron_f450_sim/scripts/aterrizaje_pd_ff.py --estimador armonico --freq 0.2 --sync --etiqueta "cambio 0.2<->0.4 | armonico (f=0.2)"
+/usr/bin/python3 ~/dron_f450/simulacion/scripts/oscilar_plataforma.py --perfil cambio --freq 0.2 --freq2 0.4 --t-cambio 10
+/usr/bin/python3 ~/dron_f450/simulacion/scripts/aterrizaje_pd_ff.py --estimador ca --sync --etiqueta "cambio 0.2<->0.4 | ca"
+/usr/bin/python3 ~/dron_f450/simulacion/scripts/aterrizaje_pd_ff.py --estimador armonico --freq 0.2 --sync --etiqueta "cambio 0.2<->0.4 | armonico (f=0.2)"
 
 # irregular: 4 senos al azar entre 0.1 y 0.5 Hz
-/usr/bin/python3 ~/dron_f450_sim/scripts/oscilar_plataforma.py --perfil aleatorio --freq 0.1 --freq2 0.5 --semilla 3
-/usr/bin/python3 ~/dron_f450_sim/scripts/aterrizaje_pd_ff.py --estimador ca --sync --etiqueta "aleatorio 0.1-0.5 | ca"
-/usr/bin/python3 ~/dron_f450_sim/scripts/aterrizaje_pd_ff.py --estimador armonico --freq 0.1 --sync --etiqueta "aleatorio 0.1-0.5 | armonico (f=0.1)"
+/usr/bin/python3 ~/dron_f450/simulacion/scripts/oscilar_plataforma.py --perfil aleatorio --freq 0.1 --freq2 0.5 --semilla 3
+/usr/bin/python3 ~/dron_f450/simulacion/scripts/aterrizaje_pd_ff.py --estimador ca --sync --etiqueta "aleatorio 0.1-0.5 | ca"
+/usr/bin/python3 ~/dron_f450/simulacion/scripts/aterrizaje_pd_ff.py --estimador armonico --freq 0.1 --sync --etiqueta "aleatorio 0.1-0.5 | armonico (f=0.1)"
 ```
 También existe `--perfil barrido` (la frecuencia varía suavemente entre `--freq` y `--freq2` con periodo `--t-mod`).
 
@@ -371,7 +372,7 @@ También existe `--perfil barrido` (la frecuencia varía suavemente entre `--fre
 
 **Tabla final:**
 ```bash
-/usr/bin/python3 ~/dron_f450_sim/tools/comparar_resumen.py --desde "2026-11-02 21:00"     # solo las corridas de la campaña nueva
+/usr/bin/python3 ~/dron_f450/simulacion/tools/comparar_resumen.py --desde "2026-11-02 21:00"     # solo las corridas de la campaña nueva
 ```
 Imprime por condición la tasa de éxito (aterrizó, e_xy ≤ 5 cm, |v_rel| ≤ 0.6 m/s, ≤ 90 s, con la verdad de Gazebo) con su intervalo de confianza de Wilson al 95 %, la mediana y el peor caso de e_xy y |v_rel|, el RMS de altura y la espera de sincronía. `--csv tabla.csv` la guarda para el paper. El `resumen.csv` de versiones anteriores se convierte solo a las columnas nuevas la primera vez (sus filas quedan como `armonico`).
 
@@ -388,7 +389,7 @@ Con 3 corridas por condición el intervalo es muy ancho (3/3 = 44–100 %). Para
 - Desde el 8 nov: la plataforma se traslada con `--xy zigzag` (las mismas opciones `--xy-*` de `oscilar_plataforma.py`) y el dron apoyado se mueve con ella; `--vibracion 0.4` (sd de la actitud de la cámara por cuadro, en grados), `--arrastre 0.2` (arrastre lineal del dron, 1/s), `--sesgo-nivel R P` (sesgo del IMU, grados), `--tapar INICIO DURACION` (cámara tapada) y `--campana-xy` (matriz de la sección 12.4). La cámara sintética no tiene ruido propio (0.01 mm de desviación en la posición del pad): sin `--vibracion` el error X-Y de la medición es irrealmente bajo.
 
 ```bash
-cd ~/dron_f450_sim
+cd ~/dron_f450/simulacion
 python3 tools/prueba_offline.py --freq 0.3 -- --estimador ca --sync          # una corrida
 python3 tools/prueba_offline.py --perfil suma --amp 0.08 --freq 0.2 --amp2 0.05 --freq2 0.45 \
     --repeticiones 3 -- --estimador ca --sync
@@ -432,9 +433,9 @@ Con los datos que reunió Carlos (`REPORTE_F450.md`: parámetros del Pixhawk, ca
 ```bash
 # terminal 3: SITL con la vertical del F450 (la primera vez con -w)
 sim_vehicle.py -v ArduCopter -f gazebo-iris --model JSON --map --console -w \
-    --add-param-file=$HOME/dron_f450_sim/sitl/f450_realismo.parm
+    --add-param-file=$HOME/dron_f450/simulacion/sitl/f450_realismo.parm
 # terminal 5: el mismo modo que el dron real
-/usr/bin/python3 ~/dron_f450_sim/scripts/aterrizaje_pd_ff.py --salida actitud --estimador armonico \
+/usr/bin/python3 ~/dron_f450/simulacion/scripts/aterrizaje_pd_ff.py --salida actitud --estimador armonico \
     --freq 0.3 --sync --fuente-z vz --tasa-min 20 --etiqueta "F450 0.3 Hz"
 #   (despegar en GUIDED como siempre y pasar a GUIDED_NOGPS: real/LEEME_REAL.md, sección 3)
 # para comparar con el barometro: --fuente-z global
@@ -468,7 +469,7 @@ Con las correcciones de 11.1, el control ya usa el ID 1 (bien). Aterrizaron 3 de
 
 Si el aviso aparece aun así, bajar la cámara a 30 Hz:
 ```bash
-sed -i 's#<update_rate>60</update_rate>#<update_rate>30</update_rate>#' ~/dron_f450_sim/models/iris_downcam/model.sdf
+sed -i 's#<update_rate>60</update_rate>#<update_rate>30</update_rate>#' ~/dron_f450/simulacion/models/iris_downcam/model.sdf
 ```
 y reiniciar Gazebo. No afecta al dron real: ahí la cámara se lee con picamera2 y la hora de cada cuadro sale del sensor.
 
@@ -486,7 +487,7 @@ Las 28 dentro de criterio (e_xy ≤ 5 cm, |v_rel| ≤ 0.6 m/s, t ≤ 90 s), siem
 
 **Lo que esta campaña no probó: el ruido del barómetro.** En las tres condiciones, la altura del dron que usó el script coincide con la de Gazebo con 0.3 cm de desviación y 1.5 cm de pico a pico. `relative_alt` debió desviarse varios cm por `SIM_BARO_DRIFT 0.005`. Por eso `vz` y `global` dieron lo mismo. Las causas están en 11.4: el script ignoraba `--fuente-z` en simulación, y el barómetro de SITL no se mueve en este montaje. Para comprobarlo, con el dron en el piso y desarmado:
 ```bash
-/usr/bin/python3 ~/dron_f450_sim/tools/medir_altura.py --segundos 60
+/usr/bin/python3 ~/dron_f450/simulacion/tools/medir_altura.py --segundos 60
 ```
 Imprime los `SIM_BARO_*` cargados y la desviación y el pico a pico de `relative_alt` y de la integral de `vz`, para compararlos con el F450 real (12 cm y 65 cm). Si `relative_alt` sale muy por debajo, subir `SIM_BARO_DRIFT` (p. ej. 0.01) o `SIM_BARO_RND` con `param set` y medir otra vez. En el dron real, la misma herramienta con `--mav udpin:127.0.0.1:14552` reemplaza el paso de deriva de `prueba_camara.py`.
 
@@ -528,7 +529,7 @@ Desde el 9 nov la Pi habla con el Pixhawk por UART a través de MAVProxy. Carlos
 
 Gazebo (etapa B3), con el ruido de altura y el retraso del F450 juntos:
 ```bash
-/usr/bin/python3 ~/dron_f450_sim/scripts/aterrizaje_pd_ff.py --salida actitud --estimador armonico --freq 0.3 --sync \
+/usr/bin/python3 ~/dron_f450/simulacion/scripts/aterrizaje_pd_ff.py --salida actitud --estimador armonico --freq 0.3 --sync \
     --fuente-z vz --ruido-f450 --retraso-f450 --tasa-min 20 --al-tocar desarmar --etiqueta "B3 vz 0.3"
 ```
 
@@ -560,7 +561,7 @@ Salida en `resultados_offline/analisis_vuelos_f450_12nov.txt`.
 
 Gazebo (etapa B4), con todo lo del F450:
 ```bash
-/usr/bin/python3 ~/dron_f450_sim/scripts/aterrizaje_pd_ff.py --salida actitud --estimador armonico --freq 0.3 --sync \
+/usr/bin/python3 ~/dron_f450/simulacion/scripts/aterrizaje_pd_ff.py --salida actitud --estimador armonico --freq 0.3 --sync \
     --fuente-z vz --ruido-f450 --retraso-f450 --perdida-f450 --tasa-min 20 --al-tocar desarmar --etiqueta "B4 0.3"
 ```
 La respuesta de actitud del Iris en SITL sigue sin ser la del F450: en Gazebo se prueba la lógica, no las ganancias.
@@ -623,15 +624,15 @@ gz sim -v4 -r plataforma_f450.sdf --render-engine ogre
 
 # 3. SITL con los parametros reales. La primera vez:
 cd ~/ardupilot && sim_vehicle.py -v ArduCopter -f gazebo-iris --model JSON --map --console \
-    -w --add-param-file=$HOME/dron_f450_sim/sitl/f450_sitl.parm
+    -w --add-param-file=$HOME/dron_f450/simulacion/sitl/f450_sitl.parm
 #    Cerrar y volver a lanzar SIN -w y SIN --add-param-file. Luego, como siempre:
 #    mode guided / arm throttle / takeoff 2 / position 1.5 0 0 / mode GUIDED_NOGPS
 
 # 4. (opcional) ver la camara ya convertida
-/usr/bin/python3 ~/dron_f450_sim/scripts/ver_camara.py --modelo f450
+/usr/bin/python3 ~/dron_f450/simulacion/scripts/ver_camara.py --modelo f450
 
 # 5. Aterrizaje con todo lo medido en el F450
-/usr/bin/python3 ~/dron_f450_sim/scripts/aterrizaje_pd_ff.py --modelo f450 --salida actitud --estimador armonico \
+/usr/bin/python3 ~/dron_f450/simulacion/scripts/aterrizaje_pd_ff.py --modelo f450 --salida actitud --estimador armonico \
     --freq 0.3 --sync --fuente-z vz --ruido-f450 --retraso-f450 --perdida-f450 --perturbacion-f450 \
     --tasa-min 20 --al-tocar desarmar --etiqueta "F450 0.3"
 ```
@@ -691,7 +692,7 @@ Que la plataforma baje al tocar no es en sí lo malo (el mejor caso, 315°, toca
 - Las que aterrizaron fuera de criterio tocaron con e_xy de 10–14 cm: el mismo error horizontal.
 
 Comprobación: las mismas 6 semillas a 0.1 Hz **sin** `--perturbacion-f450`: 6/6 dentro de criterio, 0 abortos, aun con esperas de hasta 9 s (`logs_offline/diag_01hz_sinpert_16nov/`). Corridas con `--verbose` en `logs_offline/diag_01hz_16nov/`. El dron real usa la misma lógica. Pendiente de decidir (cambia la lógica de control): no reiniciar la sincronía tras un aborto, esperar más alto o con el tiempo del siguiente valle calculado con la frecuencia del estimador, mejorar la retención horizontal, y revisar por qué el nivelado con trim no retiene la posición sin pad.
-- **`--add-param-file` no deja todos los parámetros en la EEPROM.** Al relanzar sin él, `sim_vehicle.py` vuelve a cargar `gazebo-iris.parm` y 5 parámetros regresan a los del Iris: `MOT_THST_HOVER`, `MOT_PWM_MIN`/`MAX` (1000/2000 en vez de 1017/2021) y `ATC_RAT_YAW_P`/`I`. Hay que fijarlos una vez con `param set` (o `param load ~/dron_f450_sim/sitl/f450_sitl.parm` en MAVProxy); así sí persisten.
+- **`--add-param-file` no deja todos los parámetros en la EEPROM.** Al relanzar sin él, `sim_vehicle.py` vuelve a cargar `gazebo-iris.parm` y 5 parámetros regresan a los del Iris: `MOT_THST_HOVER`, `MOT_PWM_MIN`/`MAX` (1000/2000 en vez de 1017/2021) y `ATC_RAT_YAW_P`/`I`. Hay que fijarlos una vez con `param set` (o `param load ~/dron_f450/simulacion/sitl/f450_sitl.parm` en MAVProxy); así sí persisten.
 - `MOT_THST_HOVER` aprendido en SITL: 0.489 (real 0.5245): el modelo flota con ~7 % menos empuje. Coherente con la masa provisional.
 
 `install.sh` fija ahora **opencv-python 5.0.0.93** y **numpy 2.2.6**, las versiones con las que se obtuvieron los resultados de la VM (`~/requisitos_vm.txt`). Antes pedía `opencv-contrib-python<4.11` solo si el OpenCV de apt no tenía aruco, cosa que nunca pasaba. Como OpenCV 5 exige numpy ≥ 2 y la scipy 1.8 de apt no funciona con él (`scipy.signal` no importa), también instala scipy ≥ 1.13 y pandas, que usa `tools/analizar_vuelo_f450.py`. Además limita `python-dateutil` a < 3 para no alterar matplotlib. **Falta confirmar la versión de OpenCV de la Pi** (`python3 -c "import cv2; print(cv2.__version__)"`). Si es 4.x, repetir la regresión offline con esa versión, porque la detección del ID 1 anidado (11.1) depende del detector ArUco.
@@ -730,10 +731,10 @@ Comprobación: las mismas 6 semillas a 0.1 Hz **sin** `--perturbacion-f450`: 6/6
 
 ```bash
 # terminal 2: solo zigzag, o zigzag + oscilación vertical
-/usr/bin/python3 ~/dron_f450_sim/scripts/oscilar_plataforma.py --amp 0 --xy zigzag
-/usr/bin/python3 ~/dron_f450_sim/scripts/oscilar_plataforma.py --freq 0.2 --xy zigzag
+/usr/bin/python3 ~/dron_f450/simulacion/scripts/oscilar_plataforma.py --amp 0 --xy zigzag
+/usr/bin/python3 ~/dron_f450/simulacion/scripts/oscilar_plataforma.py --freq 0.2 --xy zigzag
 # para construir o programar la plataforma real: vértices [mm] y perfil en CSV + figura
-python3 ~/dron_f450_sim/tools/exportar_zigzag.py --xy-vel 0.10 --salida zigzag
+python3 ~/dron_f450/simulacion/tools/exportar_zigzag.py --xy-vel 0.10 --salida zigzag
 ```
 
 **En Gazebo:** el modelo `oscillating_platform` tiene ahora una mesa X-Y bajo la base (cadena mundo → `riel` → `mov_x` → `carro_x` → `mov_y` → `base` → `lift` → `top`), con `JointPositionController` por fuerza en cada eje (tópicos `/plataforma/cmd_x` y `/plataforma/cmd_y`). `/plataforma/joint_state` publica `lift`, `mov_x` y `mov_y`. La base quedó 3 mm sobre el suelo para que la fricción no frene la mesa. `oscilar_plataforma.py` imprime la posición real de la mesa y avisa si el error pasa de 2 cm.
@@ -809,8 +810,8 @@ Campaña `--campana-xy --repeticiones 2 --vibracion 0.4 --arrastre 0.2` (40 corr
 
 ```bash
 # Gazebo: terminal 2 y terminal 5 (salida velacc, la de SITL)
-/usr/bin/python3 ~/dron_f450_sim/scripts/oscilar_plataforma.py --freq 0.2 --xy zigzag
-/usr/bin/python3 ~/dron_f450_sim/scripts/aterrizaje_pd_ff.py --freq 0.2 --sync --etiqueta "zz 0.10 + 0.2 | velacc ca"
+/usr/bin/python3 ~/dron_f450/simulacion/scripts/oscilar_plataforma.py --freq 0.2 --xy zigzag
+/usr/bin/python3 ~/dron_f450/simulacion/scripts/aterrizaje_pd_ff.py --freq 0.2 --sync --etiqueta "zz 0.10 + 0.2 | velacc ca"
 # para comparar con el estimador anterior: --estimador-xy cv
 # como el dron real (sección 11): --salida actitud --fuente-z vz --tasa-min 20 y GUIDED_NOGPS
 ```
@@ -865,10 +866,10 @@ Igual que la etapa B (sección 11), con dos cosas nuevas en MAVProxy: **`rc 3 15
 
 ```bash
 # T1 y T2 (plataforma) como siempre; T3:
-cd ~/ardupilot && sim_vehicle.py -v ArduCopter -f gazebo-iris --model JSON --map --console -w --add-param-file=$HOME/dron_f450_sim/sitl/f450_realismo.parm
+cd ~/ardupilot && sim_vehicle.py -v ArduCopter -f gazebo-iris --model JSON --map --console -w --add-param-file=$HOME/dron_f450/simulacion/sitl/f450_realismo.parm
 #   (si avisa "Check frame class and type": param set FRAME_CLASS 1 / param set FRAME_TYPE 1 / reboot)
 # T5: el script espera; no termina al devolver el control
-/usr/bin/python3 ~/dron_f450_sim/scripts/aterrizaje_pd_ff.py --salida actitud --fuente-z vz --tasa-min 20 --ruido-f450 --freq 0.2 --sync
+/usr/bin/python3 ~/dron_f450/simulacion/scripts/aterrizaje_pd_ff.py --salida actitud --fuente-z vz --tasa-min 20 --ruido-f450 --freq 0.2 --sync
 ```
 
 En MAVProxy (T3), el papel del piloto. Hay que armar con la aceleración abajo (`rc 3 1000`; con 1500 sale `Throttle (RC3) is not neutral`) y centrarla después del despegue:

@@ -14,7 +14,7 @@ Esta carpeta lleva el aterrizaje de la simulación (`scripts/aterrizaje_pd_ff.py
 
 ## 0. Instalación en la Raspberry Pi
 
-Copiar la carpeta `dron_f450_sim` completa a la Pi (por ejemplo a `~/dron_f450_sim`). **No correr `install.sh`**: es para la VM con Gazebo. En la Pi solo hace falta lo que el control de Carlos ya usa: Python 3 con NumPy, OpenCV con el módulo `aruco`, `pymavlink` y `picamera2`. El script de control importa Gazebo solo en la simulación, así que corre en la Pi sin él. Comprobación rápida:
+Copiar la carpeta `simulacion/` del repositorio `dron_f450` completa a la Pi como `~/dron_f450_sim` (es el nombre que usan los comandos de la Pi en este documento). **No correr `install.sh`**: es para la VM con Gazebo. En la Pi solo hace falta lo que el control de Carlos ya usa: Python 3 con NumPy, OpenCV con el módulo `aruco`, `pymavlink` y `picamera2`. El script de control importa Gazebo solo en la simulación, así que corre en la Pi sin él. Comprobación rápida:
 
 ```bash
 cd ~/dron_f450_sim
@@ -262,9 +262,9 @@ El mismo modo corre en SITL. Así se prueba la cadena completa en GUIDED_NOGPS s
 ```bash
 # terminal 3, SITL con la vertical del F450 (barometro con ruido y deriva, EKF sin vz de GPS):
 sim_vehicle.py -v ArduCopter -f gazebo-iris --model JSON --map --console -w \
-    --add-param-file=$HOME/dron_f450_sim/sitl/f450_realismo.parm
+    --add-param-file=$HOME/dron_f450/simulacion/sitl/f450_realismo.parm
 # en MAVProxy:  mode guided / arm throttle / takeoff 2 / position 1.5 0 0
-/usr/bin/python3 ~/dron_f450_sim/scripts/aterrizaje_pd_ff.py --salida actitud --estimador armonico \
+/usr/bin/python3 ~/dron_f450/simulacion/scripts/aterrizaje_pd_ff.py --salida actitud --estimador armonico \
     --freq 0.3 --sync --fuente-z vz --tasa-min 20
 # el script espera; en MAVProxy:  mode GUIDED_NOGPS   -> empieza a mandar
 ```

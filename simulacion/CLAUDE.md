@@ -1,4 +1,4 @@
-# dron_f450_sim — contexto para Claude Code
+# simulacion/ (repositorio dron_f450) — contexto para Claude Code
 
 Simulación en Gazebo del aterrizaje autónomo de un F450 sobre una plataforma que oscila en Z (y se mueve en X-Y).
 Proyecto universitario (Tec de Monterrey) de Alberto Palacios con Carlos Ortiz (dron real) y Francisco Mayoral (plataforma).
@@ -29,7 +29,7 @@ Responde en español, con tono formal y técnico.
    (comprobar primero que la cámara publica en `/downcam/image`).
 2. `/usr/bin/python3 scripts/oscilar_plataforma.py --freq 0.3` (vigilar `junta real`).
 3. `cd ~/ardupilot && sim_vehicle.py -v ArduCopter -f gazebo-iris --model JSON --console`
-   - Primera vez con el F450: agregar `-w --add-param-file=$HOME/dron_f450_sim/sitl/f450_sitl.parm`.
+   - Primera vez con el F450: agregar `-w --add-param-file=$HOME/dron_f450/simulacion/sitl/f450_sitl.parm`.
    - `-w` borra `FRAME_CLASS`/`FRAME_TYPE`: volver a fijar 1 y 1 si aparece el aviso PreArm.
 4. `/usr/bin/python3 scripts/aterrizaje_pd_ff.py --modelo f450 --salida actitud --fuente-z vz --ruido-f450 --retraso-f450 --perdida-f450 --perturbacion-f450 --sync --etiqueta <nombre>`
    (sin `--freq`: desde el 17 nov el estimador `auto` mide la frecuencia en línea y la sincronía es por fase).
