@@ -40,7 +40,7 @@ Implementa un modo de aterrizaje en tiempo real y compáralo con el modo actual.
 
 ## Restricciones importantes
 - **No edites los archivos originales del paquete** `dron_real_prueba/` cuyos sha256 están en `dron_real_prueba/pi/VERSION.txt` (incluido `pi/scripts/aterrizaje_pd_ff.py`). Pon el cambio en una capa aparte: un script nuevo, por ejemplo `pi/scripts/aterrizaje_tiempo_real.py`, que importe o subclasee `aterrizaje_pd_ff.py` (`Aterrizaje`, `PlatformKF`, etc.), o una copia renombrada si no queda otra. Al final, verifica que los sha256 de VERSION.txt sigan valiendo (`cd dron_real_prueba/pi && sha256sum -c` con las líneas correspondientes).
-- La copia de simulación está en `f450_para_alberto/dron_f450_sim/scripts/aterrizaje_pd_ff.py` (difiere un poco de la de la Pi). El modo nuevo debe poder correrse en Gazebo/SITL y en la prueba offline (`f450_para_alberto/dron_f450_sim/tools/prueba_offline.py`, sección 9 del README de ese paquete).
+- La copia de simulación está en `simulacion/scripts/aterrizaje_pd_ff.py` (lee `simulacion/CLAUDE.md`, que tiene las reglas de realismo de la simulación) (difiere un poco de la de la Pi). El modo nuevo debe poder correrse en Gazebo/SITL y en la prueba offline (`simulacion/tools/prueba_offline.py`, sección 9 del README de ese paquete).
 - Python 3 de la Pi (Bookworm/Trixie, numpy, OpenCV). OpenCV en la laptop solo está en `~/venv_sitl`.
 - No vueles ni te conectes a la Pi. No hagas push sin que el usuario lo pida.
 

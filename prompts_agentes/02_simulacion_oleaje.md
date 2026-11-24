@@ -9,18 +9,18 @@
 Aterrizamos un dron F450 sobre una plataforma que oscila en Z usando un pad ArUco. Hasta ahora la plataforma se simula como una senoide (0.126 Hz, ±6 cm, igual que la del laboratorio). El profesor señaló que en un caso real, como una lancha, el movimiento **no es periódico**, y que el control debe probarse contra un oleaje realista. Otro agente está cambiando el controlador para que actúe en tiempo real (`prompts_agentes/01_controlador_tiempo_real.md`). Tu trabajo es darle **un movimiento de plataforma realista y reproducible** contra el cual probarlo.
 
 Dónde se simula hoy la plataforma:
-- **Gazebo Harmonic + SITL:** `f450_para_alberto/dron_f450_sim/`.
+- **Gazebo Harmonic + SITL:** `simulacion/` (integrada desde la rama de Alberto; lee primero `simulacion/CLAUDE.md` y `simulacion/README.md`). La copia vieja en `f450_para_alberto/dron_f450_sim/` no se usa.
   - Modelo `models/oscillating_platform/model.sdf`: junta prismática `lift` en Z (límites ±0.25 m en el SDF; el README dice ±0.15 m, verifica cuál vale).
   - Mundo `worlds/plataforma_oscilatoria.sdf`.
   - `scripts/oscilar_plataforma.py` publica la consigna en `/plataforma/cmd_z` con el **reloj de simulación**. Ya tiene los perfiles `seno`, `suma`, `cambio`, `barrido` y `aleatorio`, más una rampa de entrada.
   - Lee `README.md` de ese paquete (secciones 2, 7, 8 y 9).
-- **Simulación offline sin Gazebo:** `f450_para_alberto/dron_f450_sim/tools/prueba_offline.py` (cámara sintética y modelo del vehículo).
+- **Simulación offline sin Gazebo:** `simulacion/tools/prueba_offline.py` (cámara sintética y modelo del vehículo).
 - **Simulador rápido de la lógica de `aterrizar.py`:** `codigo_pi/sim_aterrizaje.py`, con `pad_z(tt)` = senoide aplanada; opciones `--amp-z` y `--osc`.
 - Datos reales de la plataforma del laboratorio, por si quieres calibrar o reproducir: columna `plat_U` en `vuelos_20261123_sesion116_119/dron_real/logs_real/aterrizaje_*.csv` (~0.12–0.14 Hz, ±6–13 cm; incluye la deriva de la altura del dron).
 
 ## Tarea
 
-1. **Generador de oleaje común** (un solo módulo, por ejemplo `f450_para_alberto/dron_f450_sim/scripts/oleaje.py`, sin dependencias aparte de numpy) que dé `z(t)`, `vz(t)` y `az(t)` de la plataforma (heave):
+1. **Generador de oleaje común** (un solo módulo, por ejemplo `simulacion/scripts/oleaje.py`, sin dependencias aparte de numpy) que dé `z(t)`, `vz(t)` y `az(t)` de la plataforma (heave):
    - Un espectro **JONSWAP** (o Pierson-Moskowitz) con parámetros `Hs` (altura significativa), `Tp` (periodo pico) y `gamma`, sumando 50–200 componentes con fases aleatorias (`--semilla`) y frecuencias con jitter, para que no se repita.
    - **Escalado al laboratorio:** hay que reducir la escala del oleaje real (Froude) para que quepa en la carrera de la junta y para que las velocidades y aceleraciones queden dentro de lo que el dron puede seguir (retraso ~0.3 s y constante ~0.8 s). Define presets con nombre, por ejemplo `calma`, `moderado` y `fuerte`, y ajusta `Hs` y `Tp` escalados. Documenta su |vz| p95 y su |az| p95.
    - Opcionales y parametrizables: **grupos de olas** (envolvente que varía la amplitud), **ráfagas o "olas raras"** esporádicas y una deriva lenta de `Tp`, para que no exista una frecuencia única.
@@ -40,5 +40,5 @@ Dónde se simula hoy la plataforma:
 - OpenCV en la laptop solo está en `~/venv_sitl`. No hagas push sin que el usuario lo pida.
 
 ## Entrega
-- Los archivos nuevos y modificados, la sección "Oleaje realista" en el README del paquete (cómo correr cada preset y qué representa físicamente, con su escala) y una figura por preset en `f450_para_alberto/dron_f450_sim/resultados_offline/oleaje/`.
+- Los archivos nuevos y modificados, la sección "Oleaje realista" en el README del paquete (cómo correr cada preset y qué representa físicamente, con su escala) y una figura por preset en `simulacion/resultados_offline/oleaje/`.
 - Un resumen corto en español: los presets elegidos con sus estadísticas y una corrida de ejemplo del controlador actual con `--preset moderado` (tasa de éxito y espera de sincronía), como línea base.
