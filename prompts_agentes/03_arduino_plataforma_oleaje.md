@@ -1,6 +1,6 @@
 # Prompt para agente: Arduino de la plataforma con movimiento de oleaje (no periódico)
 
-> Copia todo lo de abajo como mensaje inicial del agente. Directorio de trabajo: `~/dron_450/dron_f450` (repo git `CAOS0403/dron_f450`, rama `main`). **Antes de empezar, pega o pon en `plataforma_arduino/original/` el sketch actual del Arduino** (lo tiene Francisco; no está en el repo ni en la Pi).
+> Copia todo lo de abajo como mensaje inicial del agente. Directorio de trabajo: `~/dron_450/dron_f450` (repo git `CAOS0403/dron_f450`, rama `main`). El código del Arduino ya está en el repo: `plataforma_arduino/` (lee su `LEEME.md`). El que corre en la plataforma es `plataforma_oleaje_zigzag_max/` (stepper + A4988 + banda GT2 en mesa de tijera, más 4 motores TT en zig-zag con 2 L298N); los anteriores están en `original/`.
 
 ---
 
@@ -15,7 +15,7 @@ El profesor señaló que en un caso real (por ejemplo, una lancha) el oleaje no 
 **Tu tarea:** que la plataforma REAL reproduzca ese mismo tipo de oleaje (y, de ser posible, exactamente las mismas series que la simulación), de forma segura y medible.
 
 ## Paso 0: entender el hardware (no adivines)
-Lee el sketch original y anota en `plataforma_arduino/HARDWARE.md`:
+Lee los sketches de `plataforma_arduino/` (ya dicen placa, pines, micropasos, banda GT2, carrera ~77 mm de banda y los motores TT del zig-zag) y anota en `plataforma_arduino/HARDWARE.md`:
 - qué placa es (Uno, Nano, Mega, ESP32…): limita la RAM y el flash disponibles;
 - el actuador (motor a pasos con driver, servo, DC con encoder, actuador lineal…), el mecanismo (husillo, leva, manivela, polea) y cómo se convierte un paso o un PWM en milímetros;
 - la carrera útil, los finales de carrera o el homing, la velocidad y aceleración máximas que soporta sin perder pasos ni calentarse, y la masa que mueve;
@@ -47,7 +47,7 @@ Si algo no se deduce del código, **pregúntale al usuario** antes de mover el h
 
 ## Restricciones
 - No subas nada al Arduino ni muevas la plataforma sin confirmación del usuario. Avisa antes de la primera prueba en banco y pide que alguien esté junto a la plataforma con el paro a la mano.
-- Conserva el sketch original sin cambios en `plataforma_arduino/original/`.
+- No modifiques `plataforma_arduino/original/` ni `plataforma_oleaje_zigzag_max/`: haz el sketch nuevo en otra carpeta y conserva el zig-zag XY de los motores TT.
 - Toolchain: `arduino-cli` (indica la placa y el puerto; en WSL el puerto USB puede requerir `usbipd`). Si no está instalado, dile al usuario cómo instalarlo.
 - Escribe en español. No hagas push sin que el usuario lo pida.
 
