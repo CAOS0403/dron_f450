@@ -19,7 +19,19 @@ Cumple el contrato de DetectorPad.detectar(gris) (README del paquete, seccion 2.
     respecto a la camara), se descarta y queda el comportamiento original.
 
 No modifica ningun archivo del paquete: real/aterrizaje_f450.py reemplaza
-aterrizaje_pd_ff.DetectorPad por esta clase solo si se pide --anillo.
+aterrizaje_pd_ff.DetectorPad por esta clase (por defecto desde el 23 nov; --sin-anillo no).
+
+Cambios del 23 nov 2026 (noche), por los vuelos 121-132: con el pad a 0.35-0.6 m el ID 1 se
+pierde un tercio de los cuadros (el ID 2 anidado le estorba) y el control alternaba entre la
+pose del ID 1 y la del ID 2 solo (40-60 px), con saltos de altura de 2.4 cm (mediana) y hasta
+6.5-8.7 cm (p90); los abortos de 111144 y 112930 coinciden con ese cambio.
+  - La pose combinada se calcula con 2 o mas marcadores del layout (antes hacia falta uno del
+    anillo): con ID 1 + ID 2 tambien sale una sola pose.
+  - Los lados de los marcadores de las poses simples son los del layout medido (ID 2: 19.44 mm
+    en vez de 20; inflaba la altura un 3 %).
+  - Correccion de escala del ID 2 solo: mientras se ven el ID 2 y una referencia (combinada o
+    ID 1), se promedia la razon de distancias referencia / ID 2; cuando queda solo el ID 2, su
+    pose se escala con esa razon (acotada a +-ESCALA_MAX), para que la altura no salte.
 """
 import json
 import os
@@ -39,6 +51,9 @@ from vision_pad import DetectorPad  # noqa: E402
 IDS_ANILLO = tuple(range(10, 18))
 ERR_MAX_PX = 3.0        # error RMS de reproyeccion maximo de la pose combinada
 NORMAL_MIN = 0.80       # cos del angulo entre la normal del pad y el eje de la camara (~37 grados)
+MIN_MARCADORES = 2      # marcadores del layout para la pose combinada (antes: alguno del anillo)
+ALFA_ESCALA = 0.1       # promedio exponencial de la razon de escala del ID 2 (por cuadro)
+ESCALA_MAX = 0.12       # la correccion del ID 2 solo queda en 1 +- esto
 
 
 def cargar_layout(ruta=LAYOUT_DEFECTO):
@@ -67,6 +82,14 @@ class DetectorAnillo(DetectorPad):
             raise SystemExit("El layout del pad no tiene marcadores del anillo (IDs 10-17).")
         self.n_combinada = 0         # cuadros con pose combinada
         self.n_rechazada = 0         # combinadas descartadas (error o inclinacion)
+        self.n_id2_corregida = 0     # cuadros con solo el ID 2, escalado
+        self.escala_id2 = 1.0        # razon distancia(referencia) / distancia(ID 2 solo)
+        self.n_escala = 0
+        # lados medidos (layout) en las poses simples; el centro del ID 2 ya viene de la config
+        for i in (1, 2):
+            if i in self.tabla and i in self.layout:
+                lado_m = float(np.mean(np.linalg.norm(self.layout[i] - np.roll(self.layout[i], 1, axis=0), axis=1)))
+                self.tabla[i] = (lado_m, self.tabla[i][1])
 
     # --- lo mismo que DetectorPad.detectar, pero con la lista cruda reutilizable ---
     def _lista_cruda(self, gris):
@@ -105,7 +128,7 @@ class DetectorAnillo(DetectorPad):
 
     def _combinada(self, lista):
         usados = [(i, c) for i, c in lista if i in self.layout and lado_px(c) >= self.px_min]
-        if not any(i in IDS_ANILLO for i, _ in usados):
+        if len(usados) < MIN_MARCADORES:
             return None
         obj = np.concatenate([self.layout[i] for i, _ in usados]).astype(np.float64)
         img = np.concatenate([np.asarray(c, np.float64).reshape(4, 2) for _, c in usados])
@@ -144,8 +167,31 @@ class DetectorAnillo(DetectorPad):
         return dict(id=idm, lado_px=lp, esquinas=uv.reshape(1, 2).astype(np.float32),
                     rvec=rvec, tvec=tvec, punto_cv=t.copy(), ids_usados=ids, err_px=err)
 
+    def _escalar_id2(self, comb, simples):
+        """Aprende la razon de escala del ID 2 con una referencia y la aplica si solo hay ID 2."""
+        d2 = next((d for d in simples if d["id"] == 2), None)
+        if d2 is None:
+            return simples
+        ref = comb if comb is not None else next((d for d in simples if d["id"] == 1), None)
+        z2 = float(d2["punto_cv"][2])
+        if ref is not None:
+            zr = float(np.ravel(ref["punto_cv"])[2])
+            if z2 > 0.02 and zr > 0.02:
+                r = min(max(zr / z2, 1.0 - ESCALA_MAX), 1.0 + ESCALA_MAX)
+                self.escala_id2 += ALFA_ESCALA * (r - self.escala_id2)
+                self.n_escala += 1
+            return simples
+        if self.n_escala < 5 or comb is not None or simples[0] is not d2:
+            return simples
+        k = self.escala_id2
+        d2 = dict(d2, tvec=np.asarray(d2["tvec"], float) * k,
+                  punto_cv=np.asarray(d2["punto_cv"], float) * k, escala=k)
+        self.n_id2_corregida += 1
+        return [d2] + [d for d in simples if d["id"] != 2]
+
     def detectar(self, gris):
         lista = self._lista_cruda(gris)
         simples = self._simples(lista)
         comb = self._combinada(lista)
+        simples = self._escalar_id2(comb, simples)
         return simples if comb is None else [comb] + simples

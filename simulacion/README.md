@@ -973,3 +973,44 @@ defecto 0, y `--semilla`) no tienen efecto con los valores por defecto.
   horizontal compensada (a_plataforma + integral), la detección, las latencias y, si hubo aterrizaje, e_xy y
   |v_rel| estimados. Referencia: `paquete_pi/analisis/referencia_simulacion.json`. `--exportar-hover` deja los
   logs en el formato de los `hover_*.csv` de Carlos para `tools/analizar_vuelo_f450.py --hover`.
+
+## 16. Aterrizaje en tiempo real y pad con anillo en la prueba offline (23 nov 2026)
+
+Pedido del profesor: el oleaje real (una lancha) no es periódico; el control debe actuar sobre el movimiento
+medido, sin identificar frecuencia ni fase. Detalle del modo en `dron_real_prueba/README.md`, sección 9.
+
+**Archivos nuevos o cambiados** (ninguno de `aterrizaje_pd_ff.py`, que es idéntico al de la Pi):
+- `scripts/aterrizaje_tiempo_real.py` (copia exacta de `dron_real_prueba/pi/scripts/`): capa que subclasea
+  `Aterrizaje`. Con `--sync-modo tiempo_real` (o `--tiempo-real`): Kalman Singer en Z (nunca armónico), bajada
+  continua siguiendo la altura relativa, ventana de contacto evaluada en cada ciclo con la v_rel prevista,
+  compromiso a 0.25 m/s, columnas `rt_*` en el CSV y en `resumen.csv`. Sin esa opción la clase es la original.
+  Gazebo: `/usr/bin/python3 scripts/aterrizaje_tiempo_real.py <opciones de siempre> --sync-modo tiempo_real`.
+- `tools/prueba_offline.py`: instala la capa (no cambia nada sin `--sync-modo tiempo_real`) y agrega `--anillo`:
+  textura del pad REAL con el anillo de IDs 10–17 en sus posiciones medidas (`tools/generar_pad_anillo.py` →
+  `models/.../pad_anillo.png`, solo offline; Gazebo sigue con `pad_anidado.png`) y el detector del dron
+  (`real/detector_anillo.py` + `real/pad_layout_20261119.json`, copias de `dron_real_prueba/pi/real/`).
+- `tools/campana_tiempo_real.py`: campaña A/B fase contra tiempo real, en paralelo, con tabla Markdown.
+
+**Campaña** (`tools/campana_tiempo_real.py --nombre ab_anillo_n20 -n 20`, 23 nov): con anillo, todo lo medido en
+el F450 (`--sensores-f450 --retraso-f450 --actitud-f450 --perturbacion-f450 --vibracion 0.6`, `--perdida-f450`,
+`--fuente-z vz`) y la respuesta vertical ajustada a los vuelos del 23 nov (`--kv-z 2.0 --tau-z 0.17`: ~0.8 s; el
+ajuste de los CSV reales dio retardo 0.14–0.36 s + τ 0.25–0.60 s). Condiciones: `lab` = seno 0.126 Hz ±6 cm;
+`irreg` = `--perfil aleatorio` 0.08–0.35 Hz, 6 senos, ±10 cm, un mar distinto por corrida; `irreg_fuerte` =
+0.10–0.30 Hz, ±12.5 cm. Éxito: aterrizó, e_xy real ≤ 10 cm, |v_rel| ≤ 0.6 m/s, t ≤ 90 s.
+
+| condición | modo | éxito | IC95 | t contacto med / p95 [s] | espera med [s] | \|v_rel\| media / p95 [m/s] | e_xy med / p95 [cm] | abortos | no aterrizó |
+|---|---|---|---|---|---|---|---|---|---|
+| lab | fase | 19/20 | 76–99 % | 34.3 / 69.1 | 5.2 | 0.40 / 0.43 | 4.4 / 7.7 | 57 | tiempo 1 |
+| lab | tiempo_real | 18/20 | 70–97 % | 14.2 / 36.0 | 0.2 | 0.28 / 0.35 | 3.9 / 11.4 | 35 | – |
+| irreg | fase | 15/20 | 53–89 % | 31.6 / 78.5 | 12.3 | 0.42 / 0.54 | 3.8 / 7.9 | 49 | tiempo 4 |
+| irreg | tiempo_real | 19/20 | 76–99 % | 19.1 / 45.1 | 0.3 | 0.30 / 0.50 | 4.0 / 9.1 | 44 | – |
+| irreg_fuerte | fase | 14/20 | 48–85 % | 24.8 / 62.3 | 11.1 | 0.41 / 0.52 | 5.6 / 9.6 | 55 | tiempo 5 |
+| irreg_fuerte | tiempo_real | 20/20 | 84–100 % | 15.2 / 33.3 | 0.1 | 0.29 / 0.43 | 4.3 / 8.7 | 30 | – |
+
+Lectura: con oleaje irregular el modo tiempo real aterriza más veces (39/40 contra 29/40; el modo fase agota los
+90 s en 9 corridas), en la mitad del tiempo y sin esperas. Con la senoide del laboratorio empata (18 contra 19; sus
+2 fallas son por e_xy de 11–12 cm, no por el contacto). El |v_rel| p95 en oleaje irregular (0.43–0.50 m/s) pasa
+del objetivo de 0.4: en esas corridas la v_rel real fue ~0.15 m/s mayor que la prevista (el límite de
+acercamiento del compromiso todavía permite 0.45 m/s). La senoide de 0.3 Hz ±12.5 cm no se incluyó: con la
+respuesta vertical del F450 (~0.8 s) el dron no la sigue en ninguno de los dos modos (se queda alineando).
+Tabla: `resultados_offline/tiempo_real_ab_anillo_n20.md`; logs: `logs_offline/tiempo_real/ab_anillo_n20/`.

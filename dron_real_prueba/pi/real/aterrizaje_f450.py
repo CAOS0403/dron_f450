@@ -15,6 +15,9 @@ Todo lo demas (opciones, seguridad, logs en logs_real/) es el de aterrizaje_real
   python3 real/aterrizaje_f450.py                      # observar con el anillo (no manda nada)
   python3 real/aterrizaje_f450.py --sin-anillo         # observar solo con IDs 1 y 2
   python3 real/aterrizaje_f450.py --volar [--sin-anillo] --etiqueta "osc 0.126"
+  python3 real/aterrizaje_f450.py --volar --tiempo-real --etiqueta "osc 0.126 rt"
+      modo en tiempo real (23 nov): sin periodo ni fase, ventana de contacto en cada ciclo
+      (scripts/aterrizaje_tiempo_real.py; opciones --rt-*, ver --help)
 Video (20 nov): mientras corre sirve la camara en http://10.42.0.1:8000 (como stream_vuelo),
 con los marcadores y la fase; --sin-video lo apaga.
 Normalmente se lanza con ~/dron_real/dron_real.sh (para el video y los otros scripts de control).
@@ -59,7 +62,13 @@ def main():
         raise SystemExit("--anillo y --sin-anillo a la vez.")
 
     import aterrizaje_pd_ff as apf
+    import aterrizaje_tiempo_real
     import aterrizaje_real
+
+    # 23 nov 2026: modo de aterrizaje en tiempo real (scripts/aterrizaje_tiempo_real.py, capa sobre
+    # aterrizaje_pd_ff.py, que no cambia). Solo se activa con --tiempo-real o --sync-modo
+    # tiempo_real; sin eso el control es exactamente el de antes (--sync-modo fase).
+    aterrizaje_tiempo_real.instalar(apf)
     from entradas_pi import cargar_config
     import registro_seguro
 
@@ -94,7 +103,9 @@ def main():
 
     def estadistica():
         return [f"Detector con anillo ({os.path.basename(ruta)}): pose combinada en "
-                f"{d.n_combinada} cuadros, descartada en {d.n_rechazada}" for d in creados]
+                f"{d.n_combinada} cuadros, descartada en {d.n_rechazada}; ID 2 solo escalado en "
+                f"{getattr(d, 'n_id2_corregida', 0)} (escala {getattr(d, 'escala_id2', 1.0):.3f})"
+                for d in creados]
 
     # el detector y su estadistica tambien van a la consola de logs_real/ (antes solo a
     # /tmp/dron_real_vuelo.log, que se pierde al reiniciar la Pi)

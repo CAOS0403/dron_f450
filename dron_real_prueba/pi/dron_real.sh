@@ -7,6 +7,8 @@
 #   ~/dron_real/dron_real.sh volar [opciones]         VUELA: manda comandos mientras este en GUIDED_NOGPS
 #     (desde el 23 nov ambos usan el anillo 10-17 por defecto; seco-anillo / volar-anillo = lo mismo)
 #   ~/dron_real/dron_real.sh seco-sin-anillo | volar-sin-anillo [opciones]   solo IDs 1 y 2
+#   ~/dron_real/dron_real.sh seco-rt | volar-rt [opciones]   modo TIEMPO REAL (23 nov): sin periodo ni
+#     fase, ventana de contacto evaluada en cada ciclo (= seco/volar + --tiempo-real)
 #   ~/dron_real/dron_real.sh camara [segundos] [--anillo]  prueba de camara (deteccion, latencia, enlace)
 #   ~/dron_real/dron_real.sh ver                      salida en vivo (Ctrl+C sale, el control sigue)
 #   ~/dron_real/dron_real.sh stop                     detiene el control (Ctrl+C) y enciende el video
@@ -48,6 +50,8 @@ case "$1" in
   seco-sin-anillo)    shift; arrancar "OBSERVANDO SIN anillo, solo IDs 1 y 2 (no manda nada)" --sin-anillo "$@" ;;
   volar|volar-anillo) shift; arrancar "VOLAR con anillo: activa con GUIDED_NOGPS (CH5 a la derecha), gas al centro" --volar "$@" ;;
   volar-sin-anillo)   shift; arrancar "VOLAR SIN anillo (IDs 1 y 2): activa con GUIDED_NOGPS (CH5 a la derecha), gas al centro" --volar --sin-anillo "$@" ;;
+  seco-rt)            shift; arrancar "OBSERVANDO en modo TIEMPO REAL (no manda nada)" --tiempo-real "$@" ;;
+  volar-rt)           shift; arrancar "VOLAR en modo TIEMPO REAL: activa con GUIDED_NOGPS (CH5 a la derecha), gas al centro" --volar --tiempo-real "$@" ;;
   camara)
     parar_otros
     $PY real/prueba_camara_f450.py --segundos "${2:-30}" --mav udpin:127.0.0.1:14552 "${@:3}"
@@ -67,6 +71,6 @@ case "$1" in
     tail -2 $LOG 2>/dev/null | cut -c1-200
     ;;
   *)
-    sed -n 2,15p "$0"
+    sed -n 2,17p "$0"
     ;;
 esac

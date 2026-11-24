@@ -48,7 +48,12 @@ import numpy as np
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(RAIZ, "scripts"))
+sys.path.append(os.path.join(RAIZ, "real"))
+sys.path.append(os.path.join(RAIZ, "tools"))
 import aterrizaje_pd_ff as apf          # noqa: E402
+import aterrizaje_tiempo_real           # noqa: E402
+# 23 nov 2026: capa del modo --sync-modo tiempo_real (sin el, Aterrizaje es el original)
+aterrizaje_tiempo_real.instalar(apf)
 import oscilar_plataforma as osc        # noqa: E402
 import trayectoria_xy                   # noqa: E402
 from vision_pad import ALTO, ANCHO, FUENTE_F450, K, R_FRD_CV, CamaraReal   # noqa: E402
@@ -59,6 +64,13 @@ cv2.setNumThreads(1)
 G = 9.81
 Z_PLAT = 0.45            # altura media de la superficie [m]
 LADO_TEX = 0.30          # lado de la textura del pad [m]
+# --anillo (23 nov 2026): pad REAL del F450 con el anillo de IDs 10-17 en sus posiciones medidas
+# (real/pad_layout_20261119.json; textura de tools/generar_pad_anillo.py) y el detector del dron
+# (real/detector_anillo.py, copia de dron_real_prueba/pi/real/)
+LAYOUT_ANILLO = os.path.join(RAIZ, "real", "pad_layout_20261119.json")
+TEX_ANILLO = os.path.join(RAIZ, "models/oscillating_platform/materials/textures/pad_anillo.png")
+LADO_TEX_ANILLO = 0.32
+_DETECTOR_ORIGINAL = apf.DetectorPad
 OFF_BOOT = 7.0           # t_sim - t_boot del autopiloto simulado [s]
 
 # Telemetria simulada. SENSORES_BASE = el arnes de siempre (SITL con GPS, 50 Hz).
@@ -87,7 +99,8 @@ class Mundo:
 
     def __init__(self, perfil_args, rtf=1.0, semilla=0, r0=(0.15, -0.10, -2.0), viento=0.03,
                  tau_ang=0.25, ruido_z=0.0, kv_z=3.0, tau_z=0.12, sensores=None, arrastre=0.0,
-                 sesgo_nivel=(0.0, 0.0), vibracion=0.0, tapar=None, modelo="iris"):
+                 sesgo_nivel=(0.0, 0.0), vibracion=0.0, tapar=None, modelo="iris", anillo=False):
+        self.anillo = anillo
         self.perfil = osc.crear_perfil(perfil_args)
         # geometria y camara (16 nov 2026): con el F450, la del modelo de Gazebo y el dron real:
         # imagen ideal de 1440 x 990 (f 900 px, la de models/f450_downcam) convertida con
@@ -125,6 +138,8 @@ class Mundo:
         self.modo = apf.GUIDED
         self.hold = self.r.copy()
         self.cmds = collections.deque()  # (t_efectivo, tipo, datos)
+        self.hist_vc = collections.deque()   # (t, tasa de ascenso pedida) para retardo_z_extra
+        self.hist_pose = collections.deque() # (t, r, att) para retardo_cam_extra
         self.cmd = ("pos", self.hold.copy())
         self.telem_pend = collections.deque()
         self.img = (0, None, None)
@@ -180,10 +195,16 @@ class Mundo:
     # ---------------- camara sintetica ----------------
     def _preparar_textura(self):
         ruta = os.path.join(RAIZ, "models/oscillating_platform/materials/textures/pad_anidado.png")
+        lado = LADO_TEX
+        if self.anillo:
+            ruta, lado = TEX_ANILLO, LADO_TEX_ANILLO
+            if not os.path.exists(ruta):
+                import generar_pad_anillo
+                generar_pad_anillo.generar(LAYOUT_ANILLO, LADO_TEX_ANILLO * 1000.0, 6.0, ruta)
         self.tex = cv2.imread(ruta, cv2.IMREAD_GRAYSCALE)
         if self.tex is None:
             raise SystemExit(f"No se pudo leer {ruta}")
-        self.s_tex = LADO_TEX / self.tex.shape[1]
+        self.s_tex = lado / self.tex.shape[1]
         # fondo: suelo (gris oscuro) con la superficie de la plataforma 0.70 x 0.60 m
         self.s_fondo = 0.005
         n = int(3.0 / self.s_fondo)
@@ -254,6 +275,12 @@ class Mundo:
                 obj = np.array([roll_c, pitch_c]) - self.sesgo
                 self.ang += (obj - self.ang) * (dt / self.tau_ang)
                 vc = (th - 0.5) * 2.0 * (self.v_sube if th >= 0.5 else self.v_baja)
+                ext = self.sens.get("retardo_z_extra", 0.0)
+                if ext > 0:      # retardo extra solo del empuje (F450, 23 nov: ~0.34 s en total)
+                    self.hist_vc.append((t, vc))
+                    while len(self.hist_vc) > 1 and self.hist_vc[1][0] <= t - ext:
+                        self.hist_vc.popleft()
+                    vc = self.hist_vc[0][1] if self.hist_vc[0][0] <= t - ext else 0.0
                 a_h = self.sens["k_act"] * np.array([-G * math.tan(self.ang[1]),
                                                      G * math.tan(self.ang[0])]) - self.sens["sesgo_xy"]
                 a_h -= self.arrastre * self.v[:2]
@@ -345,6 +372,7 @@ class Mundo:
                 ruido[2] += self.deriva_z
                 ruido[5] += dz / dtp * self.sens["acople_vz"] + self.sesgo_vz + self.sesgo_ekf(t)
                 x = np.concatenate([r, v]) + ruido
+                x[5] *= self.sens.get("escala_vz", 1.0)   # vz del EKF con error de escala
                 if self.sens["cuant_vz"] > 0:            # GLOBAL_POSITION_INT.vz: entero en cm/s
                     q = self.sens["cuant_vz"]
                     x[5] = round(x[5] / q) * q
@@ -357,13 +385,21 @@ class Mundo:
             while self.telem_pend and self.telem_pend[0][0] <= t and veh is not None:
                 _, tm, x, at, extra = self.telem_pend.popleft()
                 veh.publicar(tm - OFF_BOOT, x, at, extra)
+            r_ext = self.sens.get("retardo_cam_extra", 0.0)
+            if r_ext > 0:                                  # pose vieja con el sello de ahora
+                self.hist_pose.append((t, r, att))
+                while len(self.hist_pose) > 1 and self.hist_pose[1][0] <= t - r_ext:
+                    self.hist_pose.popleft()
             if t - t_img >= 1.0 / 30.0 - 1e-9:            # camara 30 Hz
                 t_img = t
+                t_r = t
+                if r_ext > 0:
+                    t_r, r, att = self.hist_pose[0]
                 # vibracion: la camara se mueve respecto a la actitud reportada (ruido blanco
                 # por cuadro)
                 att_img = att + (np.append(self.rng_vib.normal(0.0, self.vibracion, 2), 0.0)
                                  if self.vibracion > 0 else 0.0)
-                gris = self.render(t, r, att_img)
+                gris = self.render(t_r, r, att_img)
                 if self.tapar and self.t_script is not None and \
                         self.tapar[0] <= t - self.t_script < self.tapar[0] + self.tapar[1]:
                     gris = np.full_like(gris, 95)          # camara tapada: sin pad
@@ -507,13 +543,24 @@ class VehiculoMock:
 
 def una_corrida(perfil_args, argv_script, rtf=1.0, semilla=0, silencioso=False,
                 t_inicio=None, viento=0.03, tau_ang=0.25, ruido_z=0.0, kv_z=3.0, tau_z=0.12,
-                sensores=None, arrastre=0.0, sesgo_nivel=(0.0, 0.0), vibracion=0.0, tapar=None):
+                sensores=None, arrastre=0.0, sesgo_nivel=(0.0, 0.0), vibracion=0.0, tapar=None,
+                anillo=False):
     """Una corrida completa. Devuelve la fila de resumen.csv."""
     if "--un-intento" not in argv_script:
         argv_script = list(argv_script) + ["--un-intento"]   # una corrida = un intento
     a = apf.argumentos(argv_script)
     apf.configurar_modelo(a, avisar=False)        # --modelo f450: camara y geometria del F450
     a.semilla_perdida = semilla + 7
+    apf.DetectorPad = _DETECTOR_ORIGINAL
+    if anillo:
+        # como real/aterrizaje_f450.py en el dron: DetectorAnillo con el layout medido y el
+        # centro del ID 2 de ese layout (el de la textura)
+        from detector_anillo import DetectorAnillo, cargar_layout
+        a.centro_chico = [float(x) for x in cargar_layout(LAYOUT_ANILLO)[2][:, :2].mean(axis=0)]
+
+        def fabrica(*args, **kw):
+            return DetectorAnillo(*args, layout_ruta=LAYOUT_ANILLO, **kw)
+        apf.DetectorPad = fabrica
     if not any(x.startswith("--logdir") for x in argv_script):
         a.logdir = os.path.join(RAIZ, "logs_offline")
     rng = np.random.default_rng(semilla)
@@ -521,7 +568,7 @@ def una_corrida(perfil_args, argv_script, rtf=1.0, semilla=0, silencioso=False,
     mundo = Mundo(perfil_args, rtf=rtf, semilla=semilla, r0=r0, viento=viento,
                   tau_ang=tau_ang, ruido_z=ruido_z, kv_z=kv_z, tau_z=tau_z, sensores=sensores,
                   arrastre=arrastre, sesgo_nivel=sesgo_nivel, vibracion=vibracion, tapar=tapar,
-                  modelo=a.modelo)
+                  modelo=a.modelo, anillo=anillo)
     if a.salida == "actitud":
         mundo.modo = apf.GUIDED_NOGPS
     # el script arranca en una fase distinta de la oscilacion en cada repeticion
@@ -650,6 +697,16 @@ def main():
     ap.add_argument("--falla-vz", type=float, default=None,
                     help="segundos despues de arrancar el script en que la vz del EKF se va a "
                          "+4 m/s, como con el Pixhawk montado rigido (prueba del monitor de altura)")
+    ap.add_argument("--retardo-z-extra", type=float, default=0.0,
+                    help="salida actitud: retardo extra solo del empuje [s] (F450, vuelos del 23 nov: "
+                         "retardo total ~0.34 s y constante ~0.3 s -> --retardo-z-extra 0.2 "
+                         "--kv-z 3.3 --tau-z 0.05)")
+    ap.add_argument("--escala-vz", type=float, default=1.0,
+                    help="vz publicada = esto x vz real (F450, 23 nov: la camara ve 0.83-0.98 del "
+                         "movimiento que integra la vz del EKF -> ~1.12)")
+    ap.add_argument("--retardo-cam-extra", type=float, default=0.0,
+                    help="la imagen muestra la pose de hace esto [s] con el sello de ahora (F450, "
+                         "23 nov: la camara va ~0.08 s detras de la vz del EKF)")
     ap.add_argument("--telem-hz", type=float, default=50.0,
                     help="tasa de la telemetria del autopiloto (F450 por MAVProxy: 4 Hz)")
     ap.add_argument("--viento", type=float, default=0.03,
@@ -668,12 +725,18 @@ def main():
                     help="arrastre aerodinamico lineal del dron [1/s] (F450: ~0.1-0.3, sin medir)")
     ap.add_argument("--sesgo-nivel", type=float, nargs=2, default=[0.0, 0.0], metavar=("ROLL", "PITCH"),
                     help="sesgo de nivel del IMU [grados]: actitud reportada - real")
+    ap.add_argument("--anillo", action="store_true",
+                    help="pad real con el anillo de IDs 10-17 (layout medido) y el detector del dron "
+                         "(real/detector_anillo.py), como real/aterrizaje_f450.py en el F450")
     args = ap.parse_args(propios)
     sensores = dict(SENSORES_F450) if args.sensores_f450 else {}
     sensores["telem_hz"] = args.telem_hz
     sensores["retraso_f450"] = args.retraso_f450
     sensores["retardo_act"] = args.retardo_act
     sensores["falla_vz"] = args.falla_vz
+    sensores["retardo_z_extra"] = args.retardo_z_extra
+    sensores["escala_vz"] = args.escala_vz
+    sensores["retardo_cam_extra"] = args.retardo_cam_extra
     if args.perturbacion_f450:
         sensores.update(PERTURBACION_F450)
     if args.actitud_f450:
@@ -707,7 +770,7 @@ def main():
                                tau_ang=args.tau_ang, ruido_z=args.ruido_z,
                                kv_z=args.kv_z, tau_z=args.tau_z, sensores=sensores,
                                arrastre=args.arrastre, sesgo_nivel=args.sesgo_nivel,
-                               vibracion=args.vibracion, tapar=args.tapar)
+                               vibracion=args.vibracion, tapar=args.tapar, anillo=args.anillo)
             if fila is None:
                 print(f"{nombre:45s} {rep:3d} (sin resultado)")
                 continue

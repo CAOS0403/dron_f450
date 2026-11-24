@@ -421,3 +421,81 @@ Ganancias horizontales sin cambio desde el 13 nov: ωn 1.0 / ζ 0.9 / Ki 0.3, ma
   43 corridas offline y en la sesión 051, pero con pocos datos.
 - **La instalación y la cámara no se probaron en la Pi desde aquí;** el lanzador se probó con objetos simulados
   (`tools/probar_lanzador_real.py`) y la detección con imágenes sintéticas.
+
+## 9. Aterrizaje en tiempo real (23 nov 2026)
+
+**Por qué.** En los vuelos del 23 nov (sesiones 116 y 119) la sincronía por fase no sirvió: el periodo se midió
+tarde o nunca, el dron esperó 16.6 s quieto a 0.8 m y bajó por el respaldo "sin sincronia en 15 s", con v_rel
+al azar (−0.32 y −0.02 m/s). En un caso real (una lancha) el oleaje no es periódico: el control debe actuar sobre
+el movimiento medido, sin identificar frecuencia ni fase.
+
+**Qué hace** (`pi/scripts/aterrizaje_tiempo_real.py`, capa sobre `aterrizaje_pd_ff.py`, que no cambia: sus
+sha256 de `pi/VERSION.txt` siguen valiendo):
+
+1. **Sin modelo de frecuencia.** La Z del pad se estima con un Kalman Singer (aceleración con correlación
+   exponencial, τ 1.5 s, σ_a 0.4 m/s²; `--rt-modelo-z ca` para aceleración constante). Nunca pasa al armónico.
+   `EstimadorFase` sigue midiendo solo para el log.
+2. **Sigue la altura relativa** h_rel = altura del dron − altura del pad. La referencia baja a 0.25 m/s
+   (`--v-descend` / `--rt-v-bajada`) desde que el dron está centrado, **sin altura de espera**. Comando vertical =
+   velocidad del pad (feedforward, `--rt-k-ff-vel` 1.0) + bajada + P sobre h_rel_ref − h_rel (el lazo de siempre).
+3. **Ventana de contacto evaluada en cada ciclo** (50 Hz) a h_commit (0.40 m). El compromiso empieza cuando,
+   en ese instante: h_rel ≤ h_commit + 5 cm; e_xy ≤ 6 cm y v_rel_xy ≤ 0.2 m/s; el pad no baja a más de 0.10 m/s
+   (`--rt-vz-pad-min`) y |a_pad| ≤ 0.6 m/s² (`--rt-a-pad-max`); y la **velocidad relativa prevista al contacto**
+   es ≤ 0.35 m/s (`--rt-v-contacto`). La previsión simula el compromiso desde el estado actual del Kalman (Singer
+   o ca, sin periodos) con la ley del lazo y la respuesta vertical del F450 (retardo 0.3 s, τ 0.5 s:
+   `--rt-retardo-z`, `--rt-tau-z`; ajustado a los vuelos del 23 nov, ~0.6–0.8 s en total). Si no se cumple, el
+   dron **sostiene h_rel = h_commit siguiendo al pad** y reevalúa; no sube ni aborta. Tras 10 s esperando, el
+   límite de v_rel sube 0.02 m/s por segundo hasta 0.50 m/s (`--rt-t-relajar`, `--rt-relajar`,
+   `--rt-v-contacto-max`).
+4. **Compromiso a 0.25 m/s** (`--rt-v-commit`; con 0.35 la v_rel prevista con el pad quieto ya es ~0.42).
+   Contacto: la detección de siempre; `--rt-corte-empuje` (apagado por defecto) manda empuje 0 desde
+   h_rel ≤ 3 cm (`--rt-h-corte`) para que no rebote.
+5. **Seguridad sin cambios:** pad perdido → devuelve el control a ALT_HOLD; e_xy grande, altura del EKF no
+   creíble, telemetría vieja y "sin ventana X-Y en 2 s" abortan como antes.
+6. **Detector con anillo** (por defecto en `aterrizaje_f450.py`): pose combinada con TODOS los ArUcos visibles
+   (ID 1, ID 2 y anillo 10–17, posiciones de `pad_layout_20261119.json`). Cerca del pad, cuando el ID 1 se sale por
+   un borde, el anillo sigue dando el centro.
+7. **Registro.** CSV del intento: columnas `rt_ok`, `rt_cod` (por qué no se abre la ventana: `alto`, `xy`,
+   `pad_baja`, `pad_acel`, `v_rel`), `rt_v_rel_prev`, `rt_t_contacto_prev`, `rt_v_lim`, `rt_corte`,
+   `rt_plat_aU_kf`, `rt_comp`. `resumen.csv`: `modo_aterrizaje`, `rt_n_comp`, `rt_motivo` (cada inicio de
+   compromiso), `rt_t_ventana`, `rt_v_rel_prev`, `rt_t_contacto_prev`, `rt_a_pad`, `rt_vz_pad`,
+   `rt_v_rel_medida`, `rt_modelo_z`.
+
+**El modo fase sigue igual** (`dron_real.sh volar`), para comparar A/B: misma plataforma, alternar intentos.
+
+### 9.1 Lanzar en la Pi
+
+```bash
+~/dron_real/dron_real.sh seco-rt  --etiqueta "seco rt"        # observa: no manda nada
+~/dron_real/dron_real.sh volar-rt --etiqueta "osc 0.126 rt"   # vuela en modo tiempo real (con anillo)
+~/dron_real/dron_real.sh volar    --etiqueta "osc 0.126 fase" # el modo anterior, para A/B
+~/dron_real/dron_real.sh ver | stop | estado
+```
+
+Equivale a `python3 real/aterrizaje_f450.py --volar --tiempo-real` (o `--sync-modo tiempo_real`). Opciones:
+`python3 real/aterrizaje_f450.py --help` (grupo "aterrizaje en tiempo real"). En la consola, el inicio del
+compromiso dice `-> compromiso (... ventana: v_rel prevista -0.29 m/s (lim 0.35) en 1.84 s, vz_pad ..., a_pad
+..., espera 0.7 s)`.
+
+### 9.2 Validación
+
+Prueba offline (`simulacion/tools/campana_tiempo_real.py`, sin Gazebo): pad real con anillo y el detector del
+dron, todo lo medido en el F450 y respuesta vertical de ~0.8 s; el lanzador real se probó de punta a punta contra
+ese mundo (aterrizó en 13.6 s; pose combinada en 433 cuadros). Resultados: `simulacion/README.md`, sección 16.
+
+### 9.3 Si se apaga la Pi en vuelo (23 nov 2026)
+
+**Lo que está activo:** `GUID_TIMEOUT = 1` en el Pixhawk (antes 3; se cambió el 23 nov con el dron desarmado).
+Si la Pi se apaga o el control deja de mandar comandos en GUIDED_NOGPS, en 1 s el Pixhawk deja de seguir el
+último comando: **queda nivelado y mantiene la altura donde esté** (no sube ni baja), en GUIDED_NOGPS. El
+piloto pasa el switch a ALT_HOLD y aterriza a mano. Sin GPS el dron deriva en horizontal: corregir de inmediato.
+`aterrizar.py` manda a 20 Hz, así que no le afecta. Para volver a lo de antes: `GUID_TIMEOUT 3`.
+
+**Lo que se intentó y NO quedó activo:** `pixhawk/failsafe_pi.lua` (subir a 1.5 m sobre el punto de armado y
+pasar a ALT_HOLD; el control manda HEARTBEAT de GCS a 5 Hz para que el Pixhawk sepa que la Pi vive). Funciona en
+SITL (actúa 1.0 s después de perder la Pi, sube a 1.5 m y pone ALT_HOLD), pero el Pixhawk 1 solo tiene ~27 KB de
+RAM libre: con `SCR_ENABLE 1` dio "Scripting: out of memory" y un PreArm que no deja armar. Se dejó
+`SCR_ENABLE 0` (el archivo queda en la SD, sin cargarse). Activarlo exigiría bajar `SCR_HEAP_SIZE` (~18 KB) y
+liberar RAM (p. ej. `LOG_FILE_BUFSIZE`), dejando al autopiloto con ~10 KB libres: no se hizo sin probarlo en
+banco. Instalador (solo con el dron desarmado): `python3 ~/dron_real/pixhawk/instalar_failsafe.py`
+[`--revisar` | `--quitar`].

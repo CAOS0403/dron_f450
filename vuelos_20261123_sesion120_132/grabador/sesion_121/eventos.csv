@@ -1,0 +1,8 @@
+n,t_mono,tb_ms_est,evento,detalle
+1,12.723227,,inicio,sesion_121 pid 1533 throttled 0x50000
+2,12.897902,,conectado,"udpin:127.0.0.1:14553 (udp), sistema 1 comp 1, enlace 1"
+3,12.898331,,estado_inicial,"desarmado, modo STABILIZE"
+235,13.425498,21477,parametros,"conexion: 21 leidos; MOT_THST_HOVER=0.500839, LOG_BITMASK=180222"
+4246,22.555690,30607,statustext,[2] PreArm: RC not found
+4248,22.556691,30608,statustext,[2] PreArm: Hardware safety switch
+4322,22.725902,30778,tasas,cpu 9.1% re-peticiones 7 | ATTITUDE=49.1 ATTITUDE_TARGET=48.9 COMMAND_ACK=7.2 GLOBAL_POSITION_INT=48.9 HEARTBEAT=1.0 NAV_CONTROLLER_OUTPUT=48.9 PARAM_VALUE=2.2 RC_CHANNELS=48.9 SCALED_IMU=48.9 SCALED_PRESSURE=19.6 SERVO_OUTPUT_RAW=48.9 STATUSTEXT=0.2 SYS_STATUS=4.9 TIMESYNC=0.1 VFR_HUD=48.9 VIBRATION=4.9

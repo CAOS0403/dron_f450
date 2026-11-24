@@ -4,7 +4,9 @@
 |---|---|
 | `original/oleaje_arduino_v2/` | Versión del 10 nov: solo la polea (stepper + A4988, banda GT2), onda senoidal, carrera de 230 mm. |
 | `original/plataforma_oleaje_zigzag/` | Código que corría en la plataforma hasta el 23 nov: polea con 1/3 de la carrera (~77 mm de banda) + 4 motores TT en zig-zag (2 L298N, PWM común en el pin 6). Es el de los vuelos 116/119 (0.126 Hz medidos con la cámara). |
-| `plataforma_oleaje_zigzag_max/` | **Versión nueva (23 nov):** TT a PWM 255 en todo y la polea a la máxima velocidad que se sigue limpia. |
+| `plataforma_oleaje_zigzag_max/` | Versión del 23 nov: TT a PWM 255 en todo y la polea a la máxima velocidad que se sigue limpia (frecuencia fija ~0.47 Hz). |
+| `plataforma_oleaje_zigzag_barrido/` | Igual que `max`, pero la frecuencia varía en un barrido fijo 0.20 → 0.50 → 0.20 Hz (pasos de 0.05 Hz, un ciclo por frecuencia, ~37 s y se repite). Cambia en el extremo de arranque, sin saltos. Imprime cada cambio por serial. Tope de pulsos 180 µs (pico a 0.50 Hz = 87 % del tope). |
+| `plataforma_oleaje_zigzag_azar/` | **Versión nueva (23 nov, cargada en el Arduino):** igual que `barrido`, pero en cada ciclo la frecuencia es al azar entre 0.20 y 0.50 Hz (pasos de 0.01). Semilla del ruido de A5 (libre): cada encendido da otra secuencia. Cambia en el extremo de arranque e imprime cada frecuencia por serial. |
 
 ## Qué cambia en la versión `max`
 
