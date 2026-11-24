@@ -1,0 +1,6 @@
+n,t_mono,tb_ms,tb_fuente,enlace,seq,severity,text,id,chunk_seq
+5353,23.892177,213220.3,est,1,246,2,PreArm: RC not found,0,0
+20068,54.890051,244220.0,est,1,109,2,PreArm: RC not found,0,0
+29503,74.591869,263922.8,est,1,69,7,RCInput: decoding PPM (IOMCU),0,0
+54210,126.033740,315367.6,est,1,191,4,"EKF3 IMU0 MAG0 ground mag anomaly, yaw re-aligned",0,0
+62293,142.891347,332226.3,est,1,77,2,Arm: Guided No GPS mode not armable,0,0

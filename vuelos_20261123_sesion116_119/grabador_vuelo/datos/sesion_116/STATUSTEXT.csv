@@ -1,0 +1,16 @@
+n,t_mono,tb_ms,tb_fuente,enlace,seq,severity,text,id,chunk_seq
+4463,22.713856,30708.1,est,1,85,2,PreArm: RC not found,0,0
+4465,22.714783,30709.0,est,1,86,2,PreArm: Hardware safety switch,0,0
+19233,53.710033,61706.1,est,1,1,2,PreArm: RC not found,0,0
+19235,53.710477,61706.5,est,1,2,2,PreArm: Hardware safety switch,0,0
+33427,83.710103,91708.1,est,1,110,2,PreArm: RC not found,0,0
+33429,83.710439,91708.4,est,1,111,2,PreArm: Hardware safety switch,0,0
+40832,99.398234,107397.0,est,1,89,7,RCInput: decoding PPM (IOMCU),0,0
+47831,113.715512,121714.7,est,1,175,2,PreArm: Hardware safety switch,0,0
+62768,144.716712,152717.5,est,1,7,2,PreArm: Hardware safety switch,0,0
+77747,175.712458,183715.2,est,1,134,2,PreArm: Hardware safety switch,0,0
+92464,206.710670,214715.0,est,1,224,2,PreArm: Hardware safety switch,0,0
+107021,236.794201,244800.5,est,1,193,2,PreArm: Hardware safety switch,0,0
+122106,267.706933,275714.7,est,1,170,2,PreArm: Hardware safety switch,0,0
+136714,297.708188,305717.8,est,1,182,2,PreArm: Hardware safety switch,0,0
+305827,652.691828,660721.2,est,1,123,2,PreArm: Hardware safety switch,0,0
