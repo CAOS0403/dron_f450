@@ -4,14 +4,15 @@
 # este script detiene aterrizar.py / hover_1m.py y el video (stream_vuelo) antes de arrancar,
 # y devuelve el video al terminar.  Uso (en el Pi):
 #   ~/dron_real/dron_real.sh seco [opciones]          OBSERVA: vision + estimador + log, no manda nada
-#   ~/dron_real/dron_real.sh seco-anillo [opciones]   lo mismo usando tambien el anillo 10-17
 #   ~/dron_real/dron_real.sh volar [opciones]         VUELA: manda comandos mientras este en GUIDED_NOGPS
-#   ~/dron_real/dron_real.sh volar-anillo [opciones]  lo mismo con el anillo
-#   ~/dron_real/dron_real.sh camara [segundos]        prueba_camara.py (deteccion, latencia, enlace)
+#     (desde el 23 nov ambos usan el anillo 10-17 por defecto; seco-anillo / volar-anillo = lo mismo)
+#   ~/dron_real/dron_real.sh seco-sin-anillo | volar-sin-anillo [opciones]   solo IDs 1 y 2
+#   ~/dron_real/dron_real.sh camara [segundos] [--anillo]  prueba de camara (deteccion, latencia, enlace)
 #   ~/dron_real/dron_real.sh ver                      salida en vivo (Ctrl+C sale, el control sigue)
 #   ~/dron_real/dron_real.sh stop                     detiene el control (Ctrl+C) y enciende el video
 #   ~/dron_real/dron_real.sh estado                   dice si corre y la ultima linea
 # [opciones] pasan tal cual a real/aterrizaje_f450.py (p. ej. --etiqueta "osc 0.126" --wn-xy 0.9).
+# Mientras corre cualquiera de estos, el video sigue en http://10.42.0.1:8000 (lo sirve el script).
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$DIR" || exit 1
 LOG=/tmp/dron_real_vuelo.log
@@ -22,7 +23,7 @@ PY="$DIR/.venv/bin/python"
 parar_otros() {
     # otros controles que usan la 14551 o la camara
     pkill -INT -f "[p]ython3 (hover_1m|aterrizar).py"
-    pkill -INT -f "[a]terrizaje_(f450|real).py"
+    pkill -INT -f "[a]terrizaje_(f450|real).py|[p]rueba_camara(_f450)?.py"
     sleep 2
     tmux kill-session -t hover 2>/dev/null
     tmux kill-session -t $SES 2>/dev/null
@@ -43,13 +44,13 @@ arrancar() {     # $1 = texto, resto = argumentos de aterrizaje_f450.py
 }
 
 case "$1" in
-  seco)          shift; arrancar "OBSERVANDO (no manda nada)" "$@" ;;
-  seco-anillo)   shift; arrancar "OBSERVANDO con anillo (no manda nada)" --anillo "$@" ;;
-  volar)         shift; arrancar "VOLAR: activa con GUIDED_NOGPS (CH5 a la derecha), gas al centro" --volar "$@" ;;
-  volar-anillo)  shift; arrancar "VOLAR con anillo: activa con GUIDED_NOGPS (CH5 a la derecha), gas al centro" --volar --anillo "$@" ;;
+  seco|seco-anillo)   shift; arrancar "OBSERVANDO con anillo (no manda nada)" "$@" ;;
+  seco-sin-anillo)    shift; arrancar "OBSERVANDO SIN anillo, solo IDs 1 y 2 (no manda nada)" --sin-anillo "$@" ;;
+  volar|volar-anillo) shift; arrancar "VOLAR con anillo: activa con GUIDED_NOGPS (CH5 a la derecha), gas al centro" --volar "$@" ;;
+  volar-sin-anillo)   shift; arrancar "VOLAR SIN anillo (IDs 1 y 2): activa con GUIDED_NOGPS (CH5 a la derecha), gas al centro" --volar --sin-anillo "$@" ;;
   camara)
     parar_otros
-    $PY real/prueba_camara.py --segundos "${2:-30}" --mav udpin:127.0.0.1:14552
+    $PY real/prueba_camara_f450.py --segundos "${2:-30}" --mav udpin:127.0.0.1:14552 "${@:3}"
     systemctl --user start stream_vuelo
     ;;
   ver)
@@ -66,6 +67,6 @@ case "$1" in
     tail -2 $LOG 2>/dev/null | cut -c1-200
     ;;
   *)
-    sed -n 2,14p "$0"
+    sed -n 2,15p "$0"
     ;;
 esac

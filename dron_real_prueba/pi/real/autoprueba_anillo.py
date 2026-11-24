@@ -67,7 +67,11 @@ class Render:
         self.K, self.dist, (self.w, self.h) = K, dist, wh
         u, v = np.meshgrid(np.arange(self.w, dtype=np.float32), np.arange(self.h, dtype=np.float32))
         pts = np.stack([u.ravel(), v.ravel()], -1).reshape(-1, 1, 2)
-        n = cv2.undistortPoints(pts, K, dist, criteria=(cv2.TERM_CRITERIA_COUNT | cv2.TERM_CRITERIA_EPS, 40, 1e-7))
+        crit = (cv2.TERM_CRITERIA_COUNT | cv2.TERM_CRITERIA_EPS, 40, 1e-7)
+        if hasattr(cv2, "undistortPointsIter"):          # OpenCV 4.x (Pi: 4.10) no acepta criteria= en undistortPoints
+            n = cv2.undistortPointsIter(pts, K, dist, None, None, crit)
+        else:                                            # OpenCV 5.x
+            n = cv2.undistortPoints(pts, K, dist, criteria=crit)
         self.rayos = np.concatenate([n.reshape(-1, 2), np.ones((n.shape[0], 1), np.float32)], 1)
 
     def imagen(self, tex, R, t):

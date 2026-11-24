@@ -14,3 +14,7 @@ Adaptaciones agregadas sin tocar los archivos originales (los sha256 de pi/VERSI
 
 **Why:** comparar ambos controles en el mismo dron y pad sin mezclar código; el paquete debe seguir siendo "el que se simuló".
 **How to apply:** no editar los archivos originales del paquete; meter cambios en capas aparte. Al 19 nov no se había instalado en el Pi (no respondía). Plataforma: [[plataforma-oscilante-z]].
+
+**23 nov 2026:** el Pi tenía capas del 20 nov que no estaban en el repo (`video_f450.py`, `prueba_camara_f450.py`, cambios a `aterrizaje_f450.py` y `dron_real.sh`); se trajeron al repo. Se agregó `real/registro_seguro.py` (flush/fsync de logs) porque en la sesión 108 la Pi se apagó en vuelo y el CSV quedó vacío. Antes de copiar al Pi, comparar sha256 con la versión del Pi. Respaldo en el Pi: `real/aterrizaje_f450.py.bak_20261123`.
+
+**23 nov 2026 (noche):** el anillo 10-17 ahora se usa POR DEFECTO en `aterrizaje_f450.py` / `dron_real.sh volar|seco` (antes hacía falta `--anillo` y los vuelos 116/119 corrieron sin él). `--sin-anillo` / `volar-sin-anillo` para solo IDs 1 y 2. El detector usado queda en la consola de logs_real/ y en la etiqueta de resumen.csv (`+anillo` / `sin-anillo`). Copiado a la Pi (respaldos `*.bak_20261123b`, `dron_real.sh.bak_20261123`).

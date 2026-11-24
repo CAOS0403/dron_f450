@@ -18,6 +18,8 @@ El README del paquete explica el control. Este archivo explica solo lo que se ag
 | `pi/real/detector_anillo.py` | Detector opcional con los IDs 1, 2 y el anillo 10–17. Calcula una sola pose con todos los marcadores visibles. Sin anillo a la vista devuelve exactamente lo mismo que el detector original |
 | `pi/real/autoprueba_anillo.py` | Imágenes sintéticas del pad actual con la calibración real |
 | `pi/real/pad_layout_20261119.json` | Copia de `codigo_pi/pad_layout_20261119.json` |
+| `pi/real/video_f450.py`, `pi/real/prueba_camara_f450.py` | (20 nov, hechos en el Pi y traídos al repo el 23 nov) Video MJPEG en `:8000` mientras corre el control (`--sin-video` lo apaga) y prueba de cámara con `--anillo` |
+| `pi/real/registro_seguro.py` | (23 nov) Logs que sobreviven a un corte de luz de la Pi: flush cada 0.5 s y `fsync` en otro hilo cada 1 s del CSV del intento, `resumen.csv` y la consola. Se pierde ~1 s, no el intento. No cambia el control; en el Pi la escritura sigue en ~40 µs por ciclo |
 | `traer_y_analizar.sh` | Trae `logs_real/` y las últimas sesiones del grabador, y corre `pc/analizar_vuelo.sh` con `--condicion z --freq-plataforma 0.126` |
 
 Sin `--anillo`, el detector es el de la simulación: el control vuela tal como se probó. Con `--anillo` se usa
