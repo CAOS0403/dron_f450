@@ -1,3 +1,7 @@
 scripts/aterrizaje_tiempo_real.py local=969592237cf1 pi=227aeaef54d7 DISTINTO
 real/detector_anillo.py local=f45d458c0301 pi=f45d458c0301 IGUAL
 real/aterrizaje_f450.py local=2059e65e34f8 pi=2059e65e34f8 IGUAL
+
+Nota (24 nov, al bajar): aterrizaje_tiempo_real.py de la Pi = el del repo SIN el punto 9
+(desarme automatico al aterrizar, _sostener_contacto). Es decir, estos vuelos NO tenian desarme automatico.
+La sesion 147 es el encendido en que se bajaron los datos (parcial, sin vuelo).
