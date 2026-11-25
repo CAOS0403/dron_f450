@@ -1,0 +1,5 @@
+n,t_mono,tb_ms,tb_fuente,enlace,seq,severity,text,id,chunk_seq
+35227,86.917567,317374.2,est,1,67,4,"EKF3 IMU0 MAG0 ground mag anomaly, yaw re-aligned",0,0
+90997,205.419614,435882.8,est,1,49,4,"EKF3 IMU0 MAG0 ground mag anomaly, yaw re-aligned",0,0
+127205,280.543434,511010.8,est,1,146,4,"EKF3 IMU0 MAG0 ground mag anomaly, yaw re-aligned",0,0
+185292,401.415982,631889.9,est,1,103,4,"EKF3 IMU0 MAG0 ground mag anomaly, yaw re-aligned",0,0

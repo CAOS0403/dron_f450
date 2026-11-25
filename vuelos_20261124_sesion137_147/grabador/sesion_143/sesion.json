@@ -1,0 +1,21 @@
+{
+ "sesion": "sesion_143",
+ "t_mono_inicio": 12.797416842,
+ "uptime_s": 12.82,
+ "boot_id": "6e4883db-0c45-4e43-a4d6-554b7e047593",
+ "hora_pi_no_fiable": "2026-10-23 12:44:32 CST",
+ "argumentos": {
+  "url": "udpin:127.0.0.1:14553",
+  "serial": "auto",
+  "baud": 115200,
+  "solo_udp": false,
+  "sysid": 254,
+  "datos": "/home/drones/grabador_vuelo/datos",
+  "min_libre_gb": 1.0,
+  "prueba": 0,
+  "camara": false,
+  "paquete": "/home/drones/dron_f450_sim"
+ },
+ "get_throttled_inicio": "0x0",
+ "nota": "La Pi no tiene NTP: la hora de la Pi no es la real. Usar t_mono y tb_ms."
+}
