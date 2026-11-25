@@ -193,6 +193,7 @@ class VentanaContacto:
         self.t0 = None
         self.en_comp = False
         self.h_rel = math.nan
+        self.v_rel_d = math.nan
         self.ult = dict(ok=0, cod="", v_rel=math.nan, t_c=math.nan, v_lim=math.nan,
                         a_pad=math.nan, vz_pad=math.nan, motivo="")
         self.corte = False
@@ -241,11 +242,16 @@ class VentanaContacto:
         k.x = np.array([p_d + POSADO_MARGEN, 0.0, 0.0])
 
     # --- limite de acercamiento aplicado al comando (7) ---
-    def v_acerc_max(self, h):
-        """|v_rel| de acercamiento permitida a la altura relativa h [m/s] (inf = sin limite)."""
+    def v_acerc_max(self, h, v_rel=None):
+        """|v_rel| de acercamiento permitida a la altura relativa h [m/s] (inf = sin limite).
+        (10, EXPERIMENTAL, campana B5) Con --rt-t-prev T > 0 y la velocidad relativa actual v_rel
+        (< 0 = acercandose), la altura que se usa es la prevista dentro de T s, h + v_rel T."""
         a = self.a
         if a.rt_v_bajada_max <= 0:
             return math.inf
+        T = getattr(a, "rt_t_prev", 0.0)
+        if T > 0 and v_rel is not None and math.isfinite(v_rel) and v_rel < 0:
+            h = max(h + v_rel * T, 0.0)
         v = h / a.rt_t_frenado if a.rt_t_frenado > 0 else a.rt_v_bajada_max
         return min(max(v, a.rt_v_toque), a.rt_v_bajada_max)
 
@@ -259,7 +265,7 @@ class VentanaContacto:
         self.lim_ult = 0
         if not self.at.kf.init or not math.isfinite(self.h_rel):
             return vz
-        vmin = self.vz_pad_ff(float(self.at.kf.v[2])) - self.v_acerc_max(self.h_rel)
+        vmin = self.vz_pad_ff(float(self.at.kf.v[2])) - self.v_acerc_max(self.h_rel, self.v_rel_d)
         if vz < vmin:
             self.lim_ult = 1
             self.n_lim += 1
@@ -319,6 +325,7 @@ class VentanaContacto:
         self.h_rel = h_rel
         a_pad = float(kz.acc)
         vz_pad = float(vp[2])
+        self.v_rel_d = v_d - vz_pad          # velocidad relativa actual (para --rt-t-prev)
         cerca = h_rel <= a.h_commit + a.rt_tol_h + 0.20
         v_rel, t_c = self.prever(t, kz, p_d, v_d) if cerca else (math.nan, math.nan)
         lim = self.v_lim(t)
@@ -392,7 +399,7 @@ class VentanaContacto:
             vc = at.k_ff_vel * self.vz_pad_ff(vpl) - a.v_commit + kpos * (ppl + h_ref - p)
             if not a.sin_limite:
                 vc = max(vc, vp - max((h - a.seg_h_min) / a.seg_t, a.seg_v_contacto))
-            vc = max(vc, self.vz_pad_ff(vp) - self.v_acerc_max(h))
+            vc = max(vc, self.vz_pad_ff(vp) - self.v_acerc_max(h, v - vp))
             if a.rt_corte_empuje and h <= a.rt_h_corte:
                 vc = -v_baja
             pend.append((s + ret, max(-a.v_max_z, min(a.v_max_z, vc))))
@@ -667,6 +674,9 @@ def parser_rt():
                         "limite (hasta el 23 nov)")
     g.add_argument("--rt-v-toque", type=float, default=0.25,
                    help="limite del comando cerca del contacto [m/s]")
+    g.add_argument("--rt-t-prev", type=float, default=0.0,
+                   help="(10, experimental) limite de acercamiento con la altura prevista dentro de esto "
+                        "[s] (h + v_rel T); 0 = con la altura actual (como vuela el F450)")
     g.add_argument("--rt-t-frenado", type=float, default=0.8,
                    help="limite del comando: |v_rel| <= h_rel / esto (entre --rt-v-toque y "
                         "--rt-v-bajada-max) [s]")
