@@ -31,11 +31,17 @@ def main():
     pre.add_argument("--sin-anillo", action="store_true")
     pre.add_argument("--realismo", choices=("b5", "b4"), default="b5")
     pre.add_argument("--semilla", type=int, default=None)
+    pre.add_argument("--pert-sd", type=float, default=None, help="solo calibracion: sd de la perturbacion B5")
+    pre.add_argument("--pert-tau", type=float, default=None, help="solo calibracion: correlacion [s]")
     propios, resto = pre.parse_known_args()
 
     import aterrizaje_pd_ff as apf
     import aterrizaje_tiempo_real
     import realismo_b5
+    if propios.pert_sd is not None:
+        realismo_b5.PERTURBACION["sd"] = propios.pert_sd
+    if propios.pert_tau is not None:
+        realismo_b5.PERTURBACION["tau"] = propios.pert_tau
     aterrizaje_tiempo_real.instalar(apf)
     extra = realismo_b5.instalar(apf, semilla=propios.semilla, nivel=propios.realismo)
 
@@ -45,6 +51,9 @@ def main():
         def fabrica(*args, **kw):
             return DetectorAnillo(*args, layout_ruta=LAYOUT, **kw)
         apf.DetectorPad = fabrica
+    if propios.realismo == "b5":
+        apf.DetectorPad = realismo_b5.envolver_detector(
+            apf.DetectorPad, None if propios.semilla is None else propios.semilla + 5)
         # centro del ID 2 en la textura de Gazebo = el del layout (en el dron: config_f450.json)
         cc = [float(x) for x in cargar_layout(LAYOUT)[2][:, :2].mean(axis=0)]
     txt_det = ("DETECTOR: IDs 1, 2 y anillo 10-17 con " + LAYOUT) if not propios.sin_anillo else \

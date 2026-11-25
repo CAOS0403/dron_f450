@@ -71,6 +71,7 @@ LAYOUT_ANILLO = os.path.join(RAIZ, "real", "pad_layout_20261119.json")
 TEX_ANILLO = os.path.join(RAIZ, "models/oscillating_platform/materials/textures/pad_anillo.png")
 LADO_TEX_ANILLO = 0.32
 _DETECTOR_ORIGINAL = apf.DetectorPad
+REALISMO_B5 = False                  # --realismo b5 (lo fija main)
 OFF_BOOT = 7.0           # t_sim - t_boot del autopiloto simulado [s]
 
 # Telemetria simulada. SENSORES_BASE = el arnes de siempre (SITL con GPS, 50 Hz).
@@ -566,6 +567,9 @@ def una_corrida(perfil_args, argv_script, rtf=1.0, semilla=0, silencioso=False,
         def fabrica(*args, **kw):
             return DetectorAnillo(*args, layout_ruta=LAYOUT_ANILLO, **kw)
         apf.DetectorPad = fabrica
+    if REALISMO_B5:                  # escala por marcador estimada en vuelo (realismo_b5.py)
+        import realismo_b5
+        apf.DetectorPad = realismo_b5.envolver_detector(apf.DetectorPad, semilla + 5)
     if not any(x.startswith("--logdir") for x in argv_script):
         a.logdir = os.path.join(RAIZ, "logs_offline")
     rng = np.random.default_rng(semilla)
@@ -749,6 +753,8 @@ def main():
     if args.perturbacion_f450:
         sensores.update(PERTURBACION_F450)
     if args.realismo == "b5":
+        global REALISMO_B5
+        REALISMO_B5 = True
         import realismo_b5
         realismo_b5.instalar(apf, vertical=False)       # retencion de telemetria del vuelo
         if args.perturbacion_f450:

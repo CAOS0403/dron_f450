@@ -10,10 +10,11 @@ resultados_offline/recalibracion_b5.md (valores anteriores y nuevos).
 | Modelo | B4 (antes) | B5 (vuelos 120-146, 604 s con el script mandando) |
 |---|---|---|
 | --retraso-f450 | retencion 0.10-0.30 s, 1.2 por s (banco 9 nov) | 0.10 por s, largo = picos medidos (mediana 0.23 s) |
-| --perturbacion-f450 | sesgo 0.064, aleatoria 0.10 m/s^2, 1 s | sesgo 0.064, aleatoria 0.09 m/s^2, 0.2 s |
+| --perturbacion-f450 | sesgo 0.064, aleatoria 0.10 m/s^2, 1 s | sesgo 0.064, aleatoria 0.12 m/s^2, 0.2 s |
 | retardo vertical extra (nuevo) | 0 | ver RETARDO_VERTICAL |
 | --perdida-f450 | 5 % en rafagas de 2.2 cuadros | ver PERDIDA |
 | --ruido-f450 | sin cambio (medido el 3 nov) | sin cambio |
+| escala por marcador (nuevo, siempre con --realismo b5) | 1 % (lo que da Gazebo) | ID 2 -4.2 %, anillo -2.6 % y ruido (ESCALA_MARCADOR) |
 """
 import collections
 import functools
@@ -25,9 +26,14 @@ import numpy as np
 PICOS_RETENCION = np.array([0.055, 0.06, 0.07, 0.08, 0.095, 0.11, 0.13, 0.15, 0.17, 0.19, 0.21,
                             0.215, 0.22, 0.225, 0.23, 0.235, 0.24, 0.245, 0.25, 0.255, 0.265])
 TASA_RETENCION = 0.10          # retenciones por segundo
-PERTURBACION = dict(sesgo=0.064, sd=0.09, tau=0.2)
+PERTURBACION = dict(sesgo=0.064, sd=0.12, tau=0.2)   # sd calibrada en Gazebo (recalibracion_b5.md)
 RETARDO_VERTICAL = 0.08        # s extra del empuje (vuelo 0.31 s contra Gazebo 0.23 s, receta igual)
 PERDIDA = dict(frac=0.05, rafaga=2.2)
+# Escala de la distancia segun el marcador que da la pose (ESTIMADO de los vuelos 133-146, no medido
+# en banco): al cambiar de ID 1 a ID 2, h_cam cae 5.2 % (sd 5.0 %) en vuelo y 1.0 % en Gazebo; de ID 1
+# al anillo, 3.2 % contra 0.6 %. Se toma el ID 1 como referencia (lado medido de 18 cm) y se agrega
+# la diferencia (factor) y el ruido extra por cuadro (sd) que faltan en Gazebo.
+ESCALA_MARCADOR = {"1": (1.0, 0.005), "2": (0.958, 0.0135), "anillo": (0.974, 0.023)}
 
 
 class RetrasoVuelo:
@@ -65,6 +71,26 @@ class EmpujeRetrasado:
         while self.cola and self.cola[0][0] <= t - self.retardo:
             self.ult = self.cola.popleft()[1]
         return self.ult
+
+
+def envolver_detector(fabrica, semilla=None):
+    """Detector cuyo punto_cv se escala segun ESCALA_MARCADOR (solo simulacion)."""
+    rng = np.random.default_rng(semilla)
+
+    def nueva(*args, **kw):
+        det = fabrica(*args, **kw)
+        detectar = det.detectar
+
+        def detectar_b5(gris):
+            out = detectar(gris)
+            for d in out:
+                i = str(d.get("id"))
+                f, sd = ESCALA_MARCADOR.get("anillo" if i not in ("1", "2") else i)
+                d["punto_cv"] = np.asarray(d["punto_cv"], float) * (f * (1.0 + sd * rng.standard_normal()))
+            return out
+        det.detectar = detectar_b5
+        return det
+    return nueva
 
 
 def instalar(apf, semilla=None, vertical=True, nivel="b5"):
