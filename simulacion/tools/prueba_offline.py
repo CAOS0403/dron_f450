@@ -91,6 +91,10 @@ ACTITUD_F450 = dict(tau_ang=0.20, retardo_act=0.13)
 PERTURBACION_F450 = dict(k_act=1.2, sesgo_xy=0.064, pert_xy=0.10)
 SENSORES_F450 = dict(tau_baro=3.0, ruido_vz=0.012, sesgo_vz=0.003, cuant_vz=0.01, acople_vz=0.0)
 RUIDO_Z_F450 = 0.12
+# Respuesta vertical del vuelo (23-24 nov, receta de tools/analizar_vuelos_reales.py: vcU -> vU,
+# retardo 0.31 s, tau 0.30 s). Valores de la prueba offline que la reproducen con esa receta
+# (--realismo b5; ver resultados_offline/recalibracion_b5.md).
+VERTICAL_B5 = dict(kv_z=4.0, tau_z=0.08, retardo_z_extra=0.10)   # da T 0.30 s, tau 0.33 s
 
 
 class Mundo:
@@ -290,7 +294,8 @@ class Mundo:
                 sig = np.array(self.sigma_viento, float)
                 if self.sens["pert_xy"] is not None:
                     sig[:2] = self.sens["pert_xy"]
-                self.viento += (-self.viento * dt + self.rng.normal(0, 1, 3) * sig * math.sqrt(2 * dt))
+                tp = self.sens.get("pert_tau", 1.0)   # correlacion de la perturbacion [s] (B4: 1 s)
+                self.viento += (-self.viento * dt / tp + self.rng.normal(0, 1, 3) * sig * math.sqrt(2 * dt / tp))
                 # piloto: si el dron esta apoyado y se le pide bajar a fondo 1 s, desarma
                 apoyado = self.contacto_armado(t)
                 self.t_quieto = self.t_quieto + dt if (apoyado and th < 0.05) else 0.0
@@ -725,6 +730,10 @@ def main():
                     help="arrastre aerodinamico lineal del dron [1/s] (F450: ~0.1-0.3, sin medir)")
     ap.add_argument("--sesgo-nivel", type=float, nargs=2, default=[0.0, 0.0], metavar=("ROLL", "PITCH"),
                     help="sesgo de nivel del IMU [grados]: actitud reportada - real")
+    ap.add_argument("--realismo", choices=("b4", "b5"), default="b4",
+                    help="b5: modelos recalibrados con los vuelos del 23-24 nov (scripts/realismo_b5.py): "
+                         "retencion de telemetria medida, perturbacion 0.09 m/s^2 con 0.2 s de correlacion "
+                         "y respuesta vertical del vuelo (salvo que se den --kv-z/--tau-z/--retardo-z-extra)")
     ap.add_argument("--anillo", action="store_true",
                     help="pad real con el anillo de IDs 10-17 (layout medido) y el detector del dron "
                          "(real/detector_anillo.py), como real/aterrizaje_f450.py en el F450")
@@ -739,6 +748,16 @@ def main():
     sensores["retardo_cam_extra"] = args.retardo_cam_extra
     if args.perturbacion_f450:
         sensores.update(PERTURBACION_F450)
+    if args.realismo == "b5":
+        import realismo_b5
+        realismo_b5.instalar(apf, vertical=False)       # retencion de telemetria del vuelo
+        if args.perturbacion_f450:
+            sensores.update(pert_xy=realismo_b5.PERTURBACION["sd"], pert_tau=realismo_b5.PERTURBACION["tau"],
+                            sesgo_xy=realismo_b5.PERTURBACION["sesgo"])
+        for k, v in VERTICAL_B5.items():
+            if getattr(args, k) == ap.get_default(k):
+                setattr(args, k, v)
+                sensores[k] = v
     if args.actitud_f450:
         args.tau_ang = ACTITUD_F450["tau_ang"]
         sensores["retardo_act"] = ACTITUD_F450["retardo_act"]
