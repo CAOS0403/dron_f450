@@ -193,7 +193,6 @@ class VentanaContacto:
         self.t0 = None
         self.en_comp = False
         self.h_rel = math.nan
-        self.v_rel_d = math.nan
         self.ult = dict(ok=0, cod="", v_rel=math.nan, t_c=math.nan, v_lim=math.nan,
                         a_pad=math.nan, vz_pad=math.nan, motivo="")
         self.corte = False
@@ -242,17 +241,11 @@ class VentanaContacto:
         k.x = np.array([p_d + POSADO_MARGEN, 0.0, 0.0])
 
     # --- limite de acercamiento aplicado al comando (7) ---
-    def v_acerc_max(self, h, v_rel=None):
-        """|v_rel| de acercamiento permitida a la altura relativa h [m/s] (inf = sin limite).
-        (10) Con --rt-t-prev T > 0 y la velocidad relativa actual v_rel (< 0 = acercandose), la
-        altura que se usa es la prevista dentro de T s, h + v_rel T: el dron responde ~0.6 s
-        tarde al comando vertical y el limite evaluado en la altura actual frenaba tarde."""
+    def v_acerc_max(self, h):
+        """|v_rel| de acercamiento permitida a la altura relativa h [m/s] (inf = sin limite)."""
         a = self.a
         if a.rt_v_bajada_max <= 0:
             return math.inf
-        T = getattr(a, "rt_t_prev", 0.0)
-        if T > 0 and v_rel is not None and math.isfinite(v_rel) and v_rel < 0:
-            h = max(h + v_rel * T, 0.0)
         v = h / a.rt_t_frenado if a.rt_t_frenado > 0 else a.rt_v_bajada_max
         return min(max(v, a.rt_v_toque), a.rt_v_bajada_max)
 
@@ -266,7 +259,7 @@ class VentanaContacto:
         self.lim_ult = 0
         if not self.at.kf.init or not math.isfinite(self.h_rel):
             return vz
-        vmin = self.vz_pad_ff(float(self.at.kf.v[2])) - self.v_acerc_max(self.h_rel, self.v_rel_d)
+        vmin = self.vz_pad_ff(float(self.at.kf.v[2])) - self.v_acerc_max(self.h_rel)
         if vz < vmin:
             self.lim_ult = 1
             self.n_lim += 1
@@ -326,7 +319,6 @@ class VentanaContacto:
         self.h_rel = h_rel
         a_pad = float(kz.acc)
         vz_pad = float(vp[2])
-        self.v_rel_d = v_d - vz_pad          # velocidad relativa actual (para --rt-t-prev)
         cerca = h_rel <= a.h_commit + a.rt_tol_h + 0.20
         v_rel, t_c = self.prever(t, kz, p_d, v_d) if cerca else (math.nan, math.nan)
         lim = self.v_lim(t)
@@ -338,11 +330,6 @@ class VentanaContacto:
             cod = "alto"
         elif e_xy > a.commit_tol_xy or v_xy > a.commit_tol_vxy:
             cod = "xy"
-        elif a.rt_exy_prev > 0 and math.isfinite(t_c) and math.hypot(
-                pp[0] - (0.0 if at.relativo else pos[0]) + (vp[0] - (0.0 if at.relativo else vel[0])) * t_c,
-                pp[1] - (0.0 if at.relativo else pos[1]) + (vp[1] - (0.0 if at.relativo else vel[1])) * t_c) \
-                > a.rt_exy_prev:
-            cod = "xy_prev"      # (12) el error X-Y previsto al contacto pasa del limite
         elif vz_pad < -a.rt_vz_pad_min:
             cod = "pad_baja"
         elif abs(a_pad) > a.rt_a_pad_max:
@@ -405,7 +392,7 @@ class VentanaContacto:
             vc = at.k_ff_vel * self.vz_pad_ff(vpl) - a.v_commit + kpos * (ppl + h_ref - p)
             if not a.sin_limite:
                 vc = max(vc, vp - max((h - a.seg_h_min) / a.seg_t, a.seg_v_contacto))
-            vc = max(vc, self.vz_pad_ff(vp) - self.v_acerc_max(h, v - vp))
+            vc = max(vc, self.vz_pad_ff(vp) - self.v_acerc_max(h))
             if a.rt_corte_empuje and h <= a.rt_h_corte:
                 vc = -v_baja
             pend.append((s + ret, max(-a.v_max_z, min(a.v_max_z, vc))))
@@ -447,53 +434,6 @@ class AterrizajeTR(_BASE):
             self.rt_inicios = []
         super().__init__(a, entradas, veh)
         self._envolver_vehiculo()
-
-    # --- (11) escala por marcador aprendida en linea ---
-    def _medicion(self, t_img, x, att, d, ejes=(0, 1, 2)):
-        """(11) Con --rt-escala-marcador: corrige la distancia de cada clase de marcador (ID 2,
-        anillo) a la escala del ID 1. En los vuelos del 24 nov, al pasar del ID 1 al ID 2 la
-        distancia caia 5.2 % (anillo 3.2 %): el Kalman lo veia como un movimiento del pad y el
-        dron aceleraba hacia abajo cerca del contacto. En cada cambio de clase entre dos cuadros
-        seguidos (< 0.1 s), la razon entre la distancia nueva y la anterior (corregida y llevada
-        al instante nuevo con la velocidad relativa) actualiza la escala de la clase nueva
-        (promedio exponencial, 0.2; razones fuera de 0.85-1.15 se ignoran). Las escalas se
-        conservan entre intentos del mismo proceso."""
-        a = self.a
-        if not (self.tr and getattr(a, "rt_escala_marcador", 0)):
-            return super()._medicion(t_img, x, att, d, ejes)
-        i = str(d.get("id"))
-        cls = i if i in ("1", "2") else "anillo"
-        if not hasattr(self, "_escala"):
-            self._escala = {"1": 1.0, "2": 1.0, "anillo": 1.0}
-            self._escala_n = {"2": 0, "anillo": 0}
-            self._esc_ult = None
-        pc = np.asarray(d["punto_cv"], float)
-        h_raw = float(pc[2])
-        if 2 in ejes:                       # una vez por deteccion (la Z llega despues de X-Y)
-            u = self._esc_ult
-            if u is not None and cls != u[1] and cls != "1" and 0 < t_img - u[0] < 0.1:
-                v_rel = getattr(self.vent, "v_rel_d", math.nan)
-                h_prev = u[2] + (v_rel * (t_img - u[0]) if math.isfinite(v_rel) else 0.0)
-                if h_prev > 0.05:
-                    r = h_raw / h_prev
-                    if 0.85 < r < 1.15:
-                        self._escala[cls] += 0.2 * (r - self._escala[cls])
-                        self._escala_n[cls] += 1
-            elif u is not None and cls == "1" and u[1] != "1" and 0 < t_img - u[0] < 0.1:
-                # de vuelta al ID 1: la razon inversa corrige la clase que se dejaba
-                v_rel = getattr(self.vent, "v_rel_d", math.nan)
-                h_prev = u[2] + (v_rel * (t_img - u[0]) if math.isfinite(v_rel) else 0.0)
-                if h_prev > 0.05:
-                    r = u[3] / max(h_raw - (v_rel * (t_img - u[0]) if math.isfinite(v_rel) else 0.0), 1e-3)
-                    if 0.85 < r < 1.15:
-                        self._escala[u[1]] += 0.2 * (r - self._escala[u[1]])
-                        self._escala_n[u[1]] += 1
-            self._esc_ult = (t_img, cls, h_raw / self._escala[cls], h_raw)
-        k = self._escala[cls]
-        if k != 1.0:
-            d = dict(d)
-            d["punto_cv"] = pc / k
-        return super()._medicion(t_img, x, att, d, ejes)
 
     # --- estimador y sincronia ---
     def _reiniciar_estimacion(self):
@@ -727,15 +667,6 @@ def parser_rt():
                         "limite (hasta el 23 nov)")
     g.add_argument("--rt-v-toque", type=float, default=0.25,
                    help="limite del comando cerca del contacto [m/s]")
-    g.add_argument("--rt-exy-prev", type=float, default=0.0,
-                   help="(12) la ventana tambien exige |e_xy + v_rel_xy t_contacto| <= esto [m] (error X-Y "
-                        "previsto al tocar con la velocidad relativa actual); 0 = no (hasta el 25 nov)")
-    g.add_argument("--rt-escala-marcador", type=int, default=0,
-                   help="(11) 1 = corregir en linea la escala del ID 2 y del anillo a la del ID 1 "
-                        "(saltos de distancia al cambiar de marcador); 0 = no (hasta el 25 nov)")
-    g.add_argument("--rt-t-prev", type=float, default=0.0,
-                   help="(10) limite de acercamiento con la altura prevista dentro de esto [s] "
-                        "(h + v_rel T); 0 = con la altura actual (hasta el 25 nov)")
     g.add_argument("--rt-t-frenado", type=float, default=0.8,
                    help="limite del comando: |v_rel| <= h_rel / esto (entre --rt-v-toque y "
                         "--rt-v-bajada-max) [s]")
