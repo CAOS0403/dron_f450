@@ -1,0 +1,7 @@
+n,t_mono,tb_ms,tb_fuente,enlace,seq,severity,text,id,chunk_seq
+4313,22.107557,30175.9,est,1,103,2,PreArm: Hardware safety switch,0,0
+17452,53.102072,61171.9,est,1,168,2,PreArm: Hardware safety switch,0,0
+32134,84.098840,92170.3,est,1,254,2,PreArm: Hardware safety switch,0,0
+46491,114.101158,122174.3,est,1,15,2,PreArm: Hardware safety switch,0,0
+61041,144.098297,152173.4,est,1,225,2,PreArm: Hardware safety switch,0,0
+106927,239.138062,247218.0,est,1,22,4,"EKF3 IMU0 MAG0 ground mag anomaly, yaw re-aligned",0,0

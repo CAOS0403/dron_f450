@@ -1,0 +1,110 @@
+[
+ {
+  "motivo": "conexion",
+  "t_mono": 13.759301157,
+  "tb_ms_est": null,
+  "valores": {
+   "MOT_THST_HOVER": 0.5496774315834045,
+   "MOT_HOVER_LEARN": 2.0,
+   "ATC_INPUT_TC": 0.10000000149011612,
+   "ATC_ANG_RLL_P": 4.5,
+   "ATC_ANG_PIT_P": 4.5,
+   "ATC_RAT_RLL_P": 0.13500000536441803,
+   "ATC_RAT_RLL_I": 0.13500000536441803,
+   "ATC_RAT_RLL_D": 0.003599999938160181,
+   "ATC_RAT_PIT_P": 0.13500000536441803,
+   "ATC_RAT_PIT_I": 0.13500000536441803,
+   "ATC_RAT_PIT_D": 0.003599999938160181,
+   "PSC_D_VEL_P": 5.0,
+   "PSC_D_ACC_P": 0.05000000074505806,
+   "PSC_D_ACC_I": 0.10000000149011612,
+   "WP_SPD_UP": 2.5,
+   "WP_SPD_DN": 1.5,
+   "GUID_OPTIONS": 0.0,
+   "LOG_BITMASK": 180222.0,
+   "EK3_SRC1_POSZ": 1.0,
+   "EK3_SRC1_VELZ": 3.0,
+   "EK3_ALT_M_NSE": 2.0
+  }
+ },
+ {
+  "motivo": "desarme+5s",
+  "t_mono": 137.763025064,
+  "tb_ms_est": 145962.000185,
+  "valores": {
+   "MOT_THST_HOVER": 0.5159056782722473
+  }
+ },
+ {
+  "motivo": "desarme+5s",
+  "t_mono": 273.74934252,
+  "tb_ms_est": 281955.79083300004,
+  "valores": {
+   "MOT_THST_HOVER": 0.5051039457321167
+  }
+ },
+ {
+  "motivo": "desarme+5s",
+  "t_mono": 396.740588447,
+  "tb_ms_est": 404954.459351,
+  "valores": {
+   "MOT_THST_HOVER": 0.505359947681427
+  }
+ },
+ {
+  "motivo": "desarme+5s",
+  "t_mono": 640.72447995,
+  "tb_ms_est": 648951.773166,
+  "valores": {
+   "MOT_THST_HOVER": 0.5140368938446045
+  }
+ },
+ {
+  "motivo": "desarme+5s",
+  "t_mono": 896.715985779,
+  "tb_ms_est": 904957.544778,
+  "valores": {
+   "MOT_THST_HOVER": 0.5154440999031067
+  }
+ },
+ {
+  "motivo": "desarme+5s",
+  "t_mono": 1051.705460427,
+  "tb_ms_est": 1059955.657352,
+  "valores": {
+   "MOT_THST_HOVER": 0.5186820030212402
+  }
+ },
+ {
+  "motivo": "desarme+5s",
+  "t_mono": 1185.700332551,
+  "tb_ms_est": 1193958.1827039998,
+  "valores": {
+   "MOT_THST_HOVER": 0.5186820030212402
+  }
+ },
+ {
+  "motivo": "desarme+5s",
+  "t_mono": 1274.693086053,
+  "tb_ms_est": 1282955.735944,
+  "valores": {
+   "MOT_THST_HOVER": 0.5186820030212402
+  }
+ },
+ {
+  "motivo": "desarme+5s",
+  "t_mono": 1364.688550148,
+  "tb_ms_est": 1372956.4691479998,
+  "valores": {
+   "MOT_THST_HOVER": 0.5265839695930481
+  }
+ },
+ {
+  "motivo": "desarme+5s",
+  "t_mono": 1451.685280577,
+  "tb_ms_est": 1459957.94937,
+  "valores": {
+   "MOT_THST_HOVER": 0.5265839695930481
+  }
+ }
+]

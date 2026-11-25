@@ -64,3 +64,18 @@ Gráfica: `vuelos_tiempo_real.png` (h_est, h_ref, h_cam, vU del dron y vcU manda
   - viejo: 1/12 aterrizajes en lab y 1/12 en irreg (34 y 14 abortos);
   - nuevo: 2/5 en lab (12 abortos).
   - Ese mundo resultó más duro que la realidad (en el real fueron 5/5), así que el A/B no es concluyente. Falta repetirlo con un mundo menos pesimista antes de volar.
+
+## Estado al cerrar (23 nov, ~23:10). Seguir mañana
+- El mundo `r1cam` (con `--retardo-cam-extra 0.08`) estropeaba el XY: e_xy mediano de 15.7 cm, contra 8–10 cm en los vuelos reales. Por eso el A/B anterior no sirve.
+- El mundo **`resc`** (`--kv-z 3.3 --tau-z 0.05 --escala-vz 1.12`, sin retardo de cámara) se parece al real:
+  - control viejo: 4/4 aterrizajes, 8 abortos, e_xy de 4.5 cm;
+  - pad estimado moviéndose en falso 0.04–0.06 m/s;
+  - respuesta vertical de 0.4 s de retardo + 0.4 s.
+- Pendiente: el A/B en `resc`, lab e irreg, n = 12, con el detector nuevo en ambos:
+  ```
+  cd analisis/ab_offline && PAR=8 python3 correr.py ab2_viejo resc 12 lab irreg -- VIEJO
+  PAR=8 python3 correr.py ab2_nuevo resc 12 lab irreg
+  python3 res.py ab2_viejo ab2_nuevo
+  ```
+  (`correr.py` escribe en `simulacion/logs_offline/ajuste_vertical/`.) Tarda unos 25 min. Después, decidir si se copia a la Pi.
+- En `ab_offline/` quedaron los respaldos `*.antes*` de la capa, del detector y de `prueba_offline.py` anteriores a estos cambios.

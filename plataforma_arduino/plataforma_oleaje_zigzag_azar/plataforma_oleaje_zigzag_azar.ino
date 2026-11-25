@@ -30,6 +30,9 @@
 // Puente H IZQUIERDO -> motores TT del lado izquierdo   (canal A = delantero, canal B = trasero)
 // Puente H DERECHO   -> motores TT del lado derecho     (canal A = delantero, canal B = trasero)
 // Giro tipo tanque: un lado avanza y el otro se detiene (giro suave) o va en reversa (giro en su eje).
+// Trayectoria IDA Y VUELTA (24 nov 2026): IDA = N_RECTAS rectas con un giro entre cada una (sin giro despues
+// de la ultima); VUELTA = la misma trayectoria al reves (cada tramo en orden inverso y con los motores en
+// sentido contrario), asi el carro regresa al punto de partida por el mismo camino. Luego se repite.
 
 // ======================= POLEA =======================
 const uint8_t PIN_STEP = 5;
@@ -74,14 +77,26 @@ const unsigned long INTERVALO_MIN_US = 180;  // Max. ~5560 pasos/s (max: 200; or
 const unsigned int  ANCHO_PULSO_US   = 5;
 
 // ======================= Zig-zag (AJUSTAR en pruebas) =======================
-const uint8_t PWM_RECTO          = 255;   // 100 %: avanzar recto (antes 230)
-const uint8_t PWM_GIRO           = 255;   // 100 %: giro en su eje
+// Rectas MAS LENTAS (24 nov 2026): ~60 % de la velocidad que tenian con PWM 255, bajando el PWM (no con
+// pausas: parar y arrancar mete tirones que el dron ve como saltos del pad). Un motor TT con caja no se
+// mueve por debajo de un PWM de arranque (zona muerta: friccion + caida del L298N), y por encima la
+// velocidad crece casi lineal con el PWM, asi que:
+//   PWM_RECTO = PWM_ZONA_MUERTA + FRACCION_VEL_RECTA * (255 - PWM_ZONA_MUERTA)   -> ~181
+// Para que cada recta cubra la MISMA distancia que antes (misma trayectoria y mismos limites de la mesa),
+// la recta dura 1/0.6 veces mas: 2000 ms -> ~3333 ms. Los giros quedan igual (PWM 255, 3000 ms).
+// AJUSTAR en pruebas: si el carro va aun rapido, bajar FRACCION_VEL_RECTA; si se atora o arranca a
+// tirones, subir PWM_ZONA_MUERTA. Si las rectas salen mas cortas/largas que antes, ajustar T_RECTO_BASE_MS.
+const float   FRACCION_VEL_RECTA = 0.60;  // velocidad de las rectas respecto a PWM 255
+const uint8_t PWM_ZONA_MUERTA    = 70;    // PWM con el que los TT apenas empiezan a mover el carro (estimado)
+const uint8_t PWM_RECTO          = (uint8_t)(PWM_ZONA_MUERTA + FRACCION_VEL_RECTA * (255 - PWM_ZONA_MUERTA) + 0.5);
+const uint8_t PWM_GIRO           = 255;   // 100 %: giro en su eje (sin cambio)
 const unsigned long T_RAMPA_MS   = 300;   // rampa 0 -> PWM al arrancar cada movimiento
-const unsigned long T_RECTO_MS  = 2000;   // Recta en el sentido del antiguo "regreso" (reversa)
+const unsigned long T_RECTO_BASE_MS = 2000;  // duracion de la recta a PWM 255 (la de antes)
+const unsigned long T_RECTO_MS  = (unsigned long)(T_RECTO_BASE_MS / FRACCION_VEL_RECTA + 0.5);  // ~3333 ms, misma distancia
 const unsigned long T_GIRO_MS   = 3000;   // Giro en su eje, SIEMPRE al mismo lado (el del primer giro anterior)
 const unsigned long T_PAUSA_MS  = 200;   // Paro breve entre cambios (evita picos de corriente)
 const bool GIRO_EN_SU_EJE       = true;  // false: el otro lado se detiene | true: el otro lado va en reversa
-const unsigned long T_ESPERA_INICIO_MS = 10000;  // Espera al encender antes de mover polea y carro
+const unsigned long T_ESPERA_INICIO_MS = 20000;  // Espera al encender antes de mover polea y carro
 const uint8_t PIN_LED = 13;      // LED integrado: parpadea durante la espera
 // Si un lado gira al reves por cableado, cambiar aqui en vez de mover cables:
 const bool INVERTIR_IZQ = false;
@@ -122,9 +137,15 @@ void iniciarCiclo(unsigned long t) {
 }
 
 // ======================= Estado del movimiento =======================
-// Ciclo infinito: RECTA (reversa, T_RECTO_MS) -> pausa -> GIRO (mismo lado siempre, T_GIRO_MS) -> pausa -> ...
-const int N_TRAMOS = 2;
-int  indice = 0;           // 0 = recta, 1 = giro
+// IDA:    R1 G1 R2 G2 R3 G3 R4 G4 R5          (tramo par = recta, impar = giro; pausa entre tramos)
+// VUELTA: R5 G4 R4 G3 R3 G2 R2 G1 R1  al reves (motores en sentido contrario) -> otra vez IDA ...
+const int N_RECTAS = 5;
+const int N_TRAMOS_IDA = 2 * N_RECTAS - 1;  // 5 rectas + 4 giros = 9
+const int N_TRAMOS = 2 * N_TRAMOS_IDA;      // ida + vuelta = 18
+int  indice = 0;           // 0 .. N_TRAMOS-1
+
+bool enVuelta(int i) { return i >= N_TRAMOS_IDA; }
+int  tramoIda(int i) { return enVuelta(i) ? (N_TRAMOS - 1 - i) : i; }  // tramo de la ida que se recorre
 bool enPausa = false;
 unsigned long inicioEstado = 0;
 
@@ -175,17 +196,18 @@ void mover(int dirIzq, int dirDer) {
   lado(false, dirDer);
 }
 
-bool esGiro(int i) { return i == 1; }
+bool esGiro(int i) { return tramoIda(i) % 2 == 1; }
 
 void iniciarTramo() {
   enPausa = false;
   inicioEstado = millis();
+  int s = enVuelta(indice) ? -1 : 1;   // en la vuelta, todo en sentido contrario
   if (!esGiro(indice)) {
-    mover(-1, -1);               // recta en el sentido del antiguo regreso (reversa)
+    mover(-s, -s);               // recta: ida en el sentido del antiguo regreso (reversa), vuelta al reves
     iniciarRampa(PWM_RECTO);
   } else {
     int otro = GIRO_EN_SU_EJE ? -1 : 0;
-    mover(1, otro);              // giro en su eje, siempre igual (como el primer giro del zig-zag anterior)
+    mover(s, s * otro);          // giro: ida siempre al mismo lado; vuelta deshace el giro
     iniciarRampa(PWM_GIRO);
   }
 }
@@ -206,7 +228,7 @@ void actualizarZigZag() {
   if (enPausa) {
     if (t >= T_PAUSA_MS) iniciarTramo();
   } else if (t >= duracionTramo(indice)) {
-    indice = (indice + 1) % N_TRAMOS;   // recta -> giro -> recta -> ...
+    indice = (indice + 1) % N_TRAMOS;   // ida (9 tramos) -> vuelta (9 tramos) -> ...
     iniciarPausa();
   }
 }
@@ -298,7 +320,7 @@ void setup() {
 
   // --- Espera inicial: todo quieto (driver de la polea deshabilitado, TT apagados) ---
   pinMode(PIN_LED, OUTPUT);
-  Serial.println("Arranque en 10 s...");
+  Serial.println("Arranque en 20 s...");
   unsigned long tEspera = millis();
   int ultimoSeg = -1;
   while (millis() - tEspera < T_ESPERA_INICIO_MS) {

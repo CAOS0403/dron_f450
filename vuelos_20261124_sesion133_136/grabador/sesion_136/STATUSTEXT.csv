@@ -1,0 +1,23 @@
+n,t_mono,tb_ms,tb_fuente,enlace,seq,severity,text,id,chunk_seq
+944,15.778923,23970.9,est,1,223,7,RCInput: decoding PPM (IOMCU),0,0
+105643,236.982451,245186.8,est,1,234,4,"EKF3 IMU0 MAG0 ground mag anomaly, yaw re-aligned",0,0
+166776,364.250580,372461.9,est,1,162,4,"EKF3 IMU0 MAG0 ground mag anomaly, yaw re-aligned",0,0
+276254,596.264194,604488.5,est,1,255,4,"EKF3 IMU0 MAG0 ground mag anomaly, yaw re-aligned",0,0
+283107,610.341759,618567.3,est,1,193,6,EKF3 IMU0 MAG0 in-flight yaw alignment complete,0,0
+398339,855.243377,863482.3,est,1,194,4,"EKF3 IMU0 MAG0 ground mag anomaly, yaw re-aligned",0,0
+451416,966.237797,974483.0,est,1,4,4,"EKF3 IMU0 MAG0 ground mag anomaly, yaw re-aligned",0,0
+538197,1147.636182,1155891.4,est,1,94,4,"EKF3 IMU0 MAG0 ground mag anomaly, yaw re-aligned",0,0
+580835,1239.325074,1247585.4,est,1,87,4,"EKF3 IMU0 MAG0 ground mag anomaly, yaw re-aligned",0,0
+619118,1319.132223,1327396.8,est,1,210,4,"EKF3 IMU0 MAG0 ground mag anomaly, yaw re-aligned",0,0
+667197,1419.988394,1428258.6,est,1,144,4,"EKF3 IMU0 MAG0 ground mag anomaly, yaw re-aligned",0,0
+690647,1468.975087,1477248.2,est,1,31,2,PreArm: EKF attitude is bad,0,0
+690649,1468.976559,1477249.7,est,1,32,2,PreArm: AHRS: EKF3 still initialising,0,0
+715806,1521.974408,1530250.5,est,1,95,2,PreArm: Hardware safety switch,0,0
+715808,1521.976500,1530252.6,est,1,96,2,"PreArm: Check mag field:  149, max 875, min 185",0,0
+730523,1552.970396,1561248.1,est,1,215,2,PreArm: Hardware safety switch,0,0
+744774,1582.971049,1591250.8,est,1,126,2,PreArm: Hardware safety switch,0,0
+773058,1644.965639,1653248.1,est,1,79,2,PreArm: Hardware safety switch,0,0
+773365,1645.665776,1653948.3,est,1,129,4,Radio Failsafe - Disarming,0,0
+787647,1675.963867,1684248.9,est,1,71,2,PreArm: Throttle below failsafe,0,0
+787649,1675.964383,1684249.4,est,1,72,2,PreArm: Hardware safety switch,0,0
+787651,1675.964998,1684250.0,est,1,73,2,PreArm: Radio failsafe on,0,0

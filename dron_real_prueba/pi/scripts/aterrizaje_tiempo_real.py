@@ -48,6 +48,21 @@ Modo nuevo, --sync-modo tiempo_real (o --tiempo-real):
        - --rt-retardo-z / --rt-tau-z (prediccion de la ventana) = los medidos.
      Todo esto solo con --sync-modo tiempo_real. Para volver al comportamiento del 23 nov:
        --rt-k-ff-vel 1 --rt-v-ff-max 0 --rt-kpos-z 0 --rt-v-bajada-max 0 --rt-retardo-z 0.3 --rt-tau-z 0.5
+  8. Contacto con el dron ya posado (vuelos del 24 nov, 121045 y 121509): al tocar, la camara
+     deja de ver el pad y el Kalman de Z, sin mediciones, siguio moviendo el pad hacia abajo
+     (-0.15 m/s): h_est subio de 2 a 45 cm, e_xy hasta 2 m, y el control mando bajar 2.6-3.1 s
+     con el dron en el pad hasta el contacto por tiempo. Ahora (VentanaContacto.revisar_posado):
+     en el compromiso, si el dron bajaba, esta a h_rel < --rt-posado-h y la vz del EKF se queda
+     en |vz| < --rt-posado-v durante --rt-posado-t mandandole bajar, el pad se fija a la altura
+     de las patas (Z del Kalman, vz 0) y el contacto del paquete sale en el ciclo siguiente.
+     Sin esta deteccion: --rt-posado-t 0.
+  9. Desarme automatico al aterrizar (24 nov). Con salida actitud el paquete usa --al-tocar
+     piloto: al contacto deja el dron nivelado empujando hacia abajo hasta que el piloto lo
+     desarma. Ahora, en ese mismo sostener, el script desarma (MAV_CMD_COMPONENT_ARM_DISARM
+     forzado) cuando la vz del EKF lleva --rt-desarmar-t s en |vz| < --rt-desarmar-v con
+     telemetria fresca, es decir, con el dron quieto en el pad. Si el contacto se declaro con el
+     dron aun en el aire, sigue bajando y no desarma hasta que se detiene. Si en 5 intentos no
+     se desarma, queda como antes (DESARMA DESDE EL RADIO). Sin desarme: --rt-desarmar-t 0.
 
 Uso:
   Gazebo:  /usr/bin/python3 scripts/aterrizaje_tiempo_real.py <opciones de aterrizaje_pd_ff.py>
@@ -73,6 +88,9 @@ import aterrizaje_pd_ff as apf          # noqa: E402
 
 MODO = "tiempo_real"
 PERIODO_HB = 0.2                        # HEARTBEAT de GCS a 5 Hz para el failsafe del Pixhawk
+POSADO_CMD = 0.05                       # (8) vz comandada <= -esto: se le manda bajar [m/s]
+POSADO_V_ANTES = 0.12                   # (8) antes de quedarse quieto bajaba a mas de esto [m/s]
+POSADO_MARGEN = 0.002                   # (8) pad 2 mm sobre las patas: h_est <= 0 = contacto
 _BASE = apf.Aterrizaje                  # clase original (antes de instalar)
 _ARGUMENTOS = apf.argumentos
 _AGREGAR_RESUMEN = apf.agregar_resumen
@@ -180,6 +198,47 @@ class VentanaContacto:
         self.corte = False
         self.n_lim = 0
         self.lim_ult = 0
+        self.vds = collections.deque(maxlen=60)     # (t_sim, vz del dron del EKF) [m/s, arriba +]
+        self.t_quieto = None
+        self.posado = False
+
+    # --- contacto con el dron ya posado (8) ---
+    def revisar_posado(self, t):
+        """En el compromiso, el dron bajaba (vz del EKF < -V_ANTES en los 0.6 s previos), cerca del
+        pad (h_rel < --rt-posado-h) y su vz se queda en |vz| < --rt-posado-v durante --rt-posado-t
+        aunque se le sigue mandando bajar: esta posado. Entonces el pad esta a la altura de las
+        patas: Z del Kalman = altura del dron, vz y a = 0 (en cada ciclo desde ahi). Asi el
+        contacto de aterrizaje_pd_ff.py (h_est <= h_contacto) sale en el ciclo siguiente."""
+        a = self.a
+        kf = self.at.kf
+        if a.rt_posado_t <= 0 or not self.en_comp or not kf.ini[2]:
+            return
+        est = self.at.veh.estado(t)
+        if est is None:
+            return
+        pos, vel, _ = est
+        p_d = -pos[2] - self.at.alt_patas
+        v_d = -vel[2]
+        self.vds.append((t, v_d))
+        k = kf.ax[2]
+        if not self.posado:
+            vz_cmd = self.cmds[-1][1] if self.cmds else 0.0
+            if abs(v_d) >= a.rt_posado_v or vz_cmd > -POSADO_CMD:
+                self.t_quieto = None
+                return
+            if self.t_quieto is None:
+                h = p_d - float(k.x[0])
+                bajaba = any(v < -POSADO_V_ANTES for tt, v in self.vds if t - 0.6 <= tt < t)
+                if not (bajaba and h < a.rt_posado_h):
+                    return
+                self.t_quieto = t
+            if t - self.t_quieto < a.rt_posado_t:
+                return
+            self.posado = True
+            print(f"  posado: vz del EKF {v_d:+.2f} m/s durante {t - self.t_quieto:.2f} s mandando "
+                  f"{vz_cmd:+.2f} m/s; h_rel estimada {p_d - float(k.x[0]):+.3f} m -> pad a la "
+                  f"altura del dron", flush=True)
+        k.x = np.array([p_d + POSADO_MARGEN, 0.0, 0.0])
 
     # --- limite de acercamiento aplicado al comando (7) ---
     def v_acerc_max(self, h):
@@ -209,6 +268,7 @@ class VentanaContacto:
 
     # --- interfaz de SincroContacto ---
     def observar(self, t, z):
+        self.revisar_posado(t)
         self._evaluar(t)
         if self.en_comp and math.isfinite(self.h_rel) and self.h_rel > self.a.h_commit + 0.15:
             self.en_comp = False           # el compromiso aborto y el dron volvio a subir
@@ -435,6 +495,46 @@ class AterrizajeTR(_BASE):
 
         veh.enviar_actitud = enviar_actitud
 
+    def _sostener_contacto(self, yaw):
+        """(9) Como el del paquete (nivelado, empujando hacia abajo) y ademas desarma cuando la
+        vz del EKF confirma que el dron esta quieto en el pad."""
+        a = self.a
+        if not (self.tr and a.rt_desarmar_t > 0):
+            return super()._sostener_contacto(yaw)
+        veh, ent = self.veh, self.ent
+        print(f"CONTACTO: nivelado y empujando hacia abajo; desarmo cuando la vz del EKF quede en "
+              f"|vz| < {a.rt_desarmar_v:.2f} m/s durante {a.rt_desarmar_t:.1f} s "
+              f"(el piloto puede desarmar o cambiar de modo en cualquier momento).", flush=True)
+        t_quieto, n_env, t_env, t_aviso = None, 0, 0.0, time.monotonic()
+        try:
+            while veh.armado and veh.modo == self.modo_esperado:
+                veh.enviar_actitud(0.0, 0.0, yaw, 0.0)
+                ahora = time.monotonic()
+                t = ent.t_sim()
+                est = veh.estado(t) if t is not None else None
+                edad = veh.edad_telemetria(t) if t is not None else math.inf
+                vz = -float(est[1][2]) if est is not None else math.nan
+                if math.isfinite(vz) and abs(vz) < a.rt_desarmar_v and edad < 0.3:
+                    t_quieto = ahora if t_quieto is None else t_quieto
+                else:
+                    t_quieto = None
+                if t_quieto is not None and ahora - t_quieto >= a.rt_desarmar_t and \
+                        n_env < 5 and ahora - t_env > 0.3:
+                    if n_env == 0:
+                        print(f"  quieto {ahora - t_quieto:.1f} s (vz {vz:+.2f} m/s): DESARMO",
+                              flush=True)
+                    veh.desarmar_forzado()
+                    n_env, t_env = n_env + 1, ahora
+                    if n_env == 5:
+                        print("  no se desarmo tras 5 intentos: DESARMA DESDE EL RADIO", flush=True)
+                if ahora - t_aviso > 2.0:
+                    print(f"  ... esperando desarme (vz {vz:+.2f} m/s)", flush=True)
+                    t_aviso = ahora
+                time.sleep(0.02)
+        except KeyboardInterrupt:
+            print("Interrumpido: dejo de mandar comandos (ArduPilot aplica GUID_TIMEOUT).")
+        print("Desarmado o fuera de GUIDED_NOGPS: el script termina.")
+
     def _rt_registrar_inicio(self, t, espera, u):
         self.rt_inicios.append(dict(t=t, espera=espera, v_rel=u["v_rel"], t_c=u["t_c"],
                                     a_pad=u["a_pad"], vz_pad=u["vz_pad"], motivo=u["motivo"],
@@ -602,6 +702,18 @@ def parser_rt():
                    help="empuje 0 en el compromiso desde h_rel <= --rt-h-corte (y al contacto)")
     g.add_argument("--rt-h-corte", type=float, default=0.03,
                    help="altura relativa del corte de empuje [m]")
+    g.add_argument("--rt-posado-t", type=float, default=0.3,
+                   help="contacto con el dron posado: s con la vz del EKF ~0 mandando bajar; "
+                        "0 = sin esta deteccion (hasta el 24 nov)")
+    g.add_argument("--rt-posado-v", type=float, default=0.08,
+                   help="|vz| del EKF [m/s] por debajo de la cual el dron se considera quieto")
+    g.add_argument("--rt-posado-h", type=float, default=0.12,
+                   help="h_rel estimada maxima [m] al quedarse quieto para contar como posado")
+    g.add_argument("--rt-desarmar-t", type=float, default=0.5,
+                   help="desarme automatico tras el contacto: s con |vz del EKF| < "
+                        "--rt-desarmar-v; 0 = no desarma, lo hace el piloto (hasta el 24 nov)")
+    g.add_argument("--rt-desarmar-v", type=float, default=0.10,
+                   help="|vz| del EKF [m/s] por debajo de la cual el dron esta quieto en el pad")
     return ap
 
 
