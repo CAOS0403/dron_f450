@@ -145,15 +145,17 @@
           <diffuse>0.92 0.92 0.92 1</diffuse>
         </material>
       </visual>
-      <!-- Pad ArUco anidado DICT_4X4_50: ID 1 de 0.18 m con ID 2 de 0.02 m dentro
-           (textura de 0.30 m con 6 cm de margen blanco; ver tools/generar_pad.py) -->
+      <!-- Pad REAL del F450 (19 nov 2026, campana B5): ArUco anidado DICT_4X4_50 (ID 1 de 0.18 m
+           con ID 2 de 19.4 mm) y anillo de IDs 10-17 de 30 mm, en las posiciones medidas
+           (real/pad_layout_20261119.json; textura de 0.32 m de tools/generar_pad_anillo.py).
+           El pad de B4 (sin anillo, 0.30 m) es pad_anidado.png. -->
       <visual name="aruco">
         <pose>0 0 0.0130 0 0 0</pose>
         <cast_shadows>false</cast_shadows>
         <geometry>
           <plane>
             <normal>0 0 1</normal>
-            <size>0.30 0.30</size>
+            <size>0.32 0.32</size>
           </plane>
         </geometry>
         <material>
@@ -162,7 +164,7 @@
           <specular>0 0 0 1</specular>
           <pbr>
             <metal>
-              <albedo_map>model://oscillating_platform/materials/textures/pad_anidado.png</albedo_map>
+              <albedo_map>model://oscillating_platform/materials/textures/pad_anillo.png</albedo_map>
               <roughness>1.0</roughness>
               <metalness>0.0</metalness>
             </metal>
