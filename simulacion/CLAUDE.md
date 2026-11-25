@@ -46,6 +46,9 @@ Responde en español, con tono formal y técnico.
 - Al terminar una campaña: resumir resultados por condición, fallas y su causa probable.
 
 ## Campaña B5 (25 nov 2026)
+- Terminada: principal 52/60, como en vuelo 17/20, original 7/10 (`resultados_offline/campana_B5_resumen.md`).
+  Pendiente: deriva lateral en el compromiso (todas las fallas) y toques > 0.35 m/s (16 de 90); m1 (`--rt-t-prev`)
+  queda como opción experimental, apagada por defecto.
 - El control de B5 es el que voló: `scripts/aterrizaje_sim_f450.py` (capa de tiempo real con `--tiempo-real` y
   detector con anillo) con `--realismo b5` (`scripts/realismo_b5.py`, recalibrado con los vuelos del 23–24 nov;
   ver `resultados_offline/recalibracion_b5.md`). `tools/campana_gazebo.py` lo usa por defecto.

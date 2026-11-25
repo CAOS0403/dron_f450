@@ -285,13 +285,13 @@ def guardar(fig, nombre):
 
 
 def fig_distribucion(runs_b4, runs_b5, filas_v, stats):
-    grupos = [("B4\n0.1-0.3 Hz", [r for r in runs_b4], C_ORANGE, "sim"),
-              ("B5\n0.1-0.3 Hz", [r for r in runs_b5 if r["condition"].startswith("zz_")], C_BLUE, "sim"),
-              ("B5 as\nflown", [r for r in runs_b5 if r["condition"] == "azar15_zz"], C_BLUE, "sim"),
+    grupos = [("B4\nsine", [r for r in runs_b4], C_ORANGE, "sim"),
+              ("B5\nsine", [r for r in runs_b5 if r["condition"].startswith("zz_")], C_BLUE, "sim"),
+              ("B5\nrandom", [r for r in runs_b5 if r["condition"] == "azar15_zz"], C_BLUE, "sim"),
               ("B5\n0.126 Hz", [r for r in runs_b5 if r["condition"] == "orig_0.126_zz"], C_BLUE, "sim"),
-              ("B5 m1\n(exp.)", [r for r in runs_b5 if r["condition"] == "azar15_zz_m1"], C_AQUA, "sim"),
-              ("Flight\nrt 23 Nov", [f for f in filas_v if f["version"].startswith("rt 23nov")], C_VIOLET, "vuelo"),
-              ("Flight\nrt 24 Nov", [f for f in filas_v if f["version"].startswith("rt ajuste23")], C_VIOLET, "vuelo")]
+              ("B5 m1\nrandom", [r for r in runs_b5 if r["condition"] == "azar15_zz_m1"], C_AQUA, "sim"),
+              ("flight\n23 Nov", [f for f in filas_v if f["version"].startswith("rt 23nov")], C_VIOLET, "vuelo"),
+              ("flight\n24 Nov", [f for f in filas_v if f["version"].startswith("rt ajuste23")], C_VIOLET, "vuelo")]
     fig, axes = plt.subplots(1, 2, figsize=(7.6, 3.0))
     rng = np.random.default_rng(1)
     for ax, clave, thr, ylab in ((axes[0], "e", 10, "touchdown error $e_{xy}$ [cm]"),
@@ -321,7 +321,8 @@ def fig_distribucion(runs_b4, runs_b5, filas_v, stats):
         ax.set_xticklabels([g[0] for g in grupos], fontsize=6)
         ax.set_ylim(0, None)
         ax.set_ylabel(ylab, fontsize=8)
-    fig.text(0.5, -0.06, "Gazebo: ground truth. Flight: script estimate (one false 207 cm estimate after a late "
+    fig.text(0.5, -0.06, "sine = 25 cm at 0.1-0.3 Hz + zigzag; random = 0.2-0.5 Hz per cycle, 15 cm + zigzag (as flown). "
+             "Gazebo: ground truth. Flight: script estimate (one false 207 cm estimate after a late "
              "contact is not drawn).", ha="center", fontsize=6.5, color=INK2)
     fig.tight_layout()
     guardar(fig, "fig_distribution_b4_b5_flight")

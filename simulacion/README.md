@@ -1044,3 +1044,8 @@ iguales a los de la Pi):
 **Medición pendiente en el F450 real:** velocidad y trayectoria del carro del zigzag (por ejemplo, con video
 cenital), escala absoluta de cada marcador (pose con el dron a altura conocida), escalones de actitud en hover y
 la masa.
+
+**Campaña B5 (25 nov, 110 intentos; `resultados_offline/campana_B5_resumen.md`, paquete `dron_paper_B5/`):**
+principal 52/60 (76–93 %; B4: 28/60), "como en vuelo" 17/20, original 0.126 Hz 7/10, brazo m1 19/20 (no se
+adopta). No hubo relevos ni tiempos agotados; las 14 fallas son toques a 10–14 cm (deriva lateral en el
+compromiso). Ninguna mejora de la Fase 3 se adoptó para el dron real (`resultados_offline/fase3_mejoras_b5.md`).
