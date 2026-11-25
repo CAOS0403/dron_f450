@@ -40,7 +40,7 @@ def clave(f, sub):
     et = f.get("etiqueta", "")
     m = re.search(r"semilla-(\d+)", et)
     if m:
-        return sub, int(m.group(1))
+        return "gazebo", int(m.group(1))    # misma semilla = mismo intento en ambos brazos
     m = re.match(r"\s*(.+?) \| .+? \| k(\d+)", et)
     if m:
         return m.group(1), int(m.group(2))
