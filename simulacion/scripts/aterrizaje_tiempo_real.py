@@ -341,6 +341,8 @@ class VentanaContacto:
             cod = "pad_baja"
         elif abs(a_pad) > a.rt_a_pad_max:
             cod = "pad_acel"
+        elif math.isfinite(getattr(a, "rt_a_pad_fase", math.nan)) and a_pad > a.rt_a_pad_fase:
+            cod = "fase"         # (c, experimental) el pad no esta en la mitad alta (a_pad > umbral)
         elif not math.isfinite(v_rel) or abs(v_rel) > lim:
             cod = "v_rel"
         else:
@@ -674,6 +676,11 @@ def parser_rt():
                         "limite (hasta el 23 nov)")
     g.add_argument("--rt-v-toque", type=float, default=0.25,
                    help="limite del comando cerca del contacto [m/s]")
+    g.add_argument("--rt-a-pad-fase", type=float, default=math.nan,
+                   help="(c, experimental) la ventana de contacto exige ademas a_pad estimada <= esto [m/s^2]: "
+                        "con 0, el pad en la mitad alta de su movimiento (frenando al subir o bajando), para que "
+                        "baje o este quieto durante el compromiso. Solo el estado actual del Kalman, sin periodo; "
+                        "nan = sin esta condicion (como vuela el F450)")
     g.add_argument("--rt-t-prev", type=float, default=0.0,
                    help="(10, experimental) limite de acercamiento con la altura prevista dentro de esto "
                         "[s] (h + v_rel T); 0 = con la altura actual (como vuela el F450)")
