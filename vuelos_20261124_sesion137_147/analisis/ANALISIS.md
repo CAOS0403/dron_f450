@@ -101,6 +101,12 @@ Abortos (12 en total), ahora casi todos por XY:
 ## Siguientes pasos
 1. **BEC dedicado de ≥ 5 A para la Pi 5 antes de volar otra vez.** Revisar también el conector de alimentación de la Pi: hubo apagones al contacto.
 2. Verificar en la Pi qué `aterrizaje_tiempo_real.py` va a correr (el bajado no tiene el punto 9) y volver a copiar el del repo.
-3. Límite de acercamiento: `--rt-v-ff-max 0.05` o no usar la vz del pad a h < 0.2 m.
-4. Posado: tolerar el rebote (`--rt-posado-v` ~0.15 o vz promedio) y usar h_cam congelada como señal.
+3. **Hecho el 25 nov (punto 10 de `aterrizaje_tiempo_real.py`, solo compilado, no probado):**
+   - límite de acercamiento: en el límite, la bajada del pad que se descuenta se acota a `--rt-v-pad-lim 0.05`.
+     No toca el feedforward. Con eso, el toque queda limitado a ~0.30 m/s aunque el filtro diga −0.15;
+   - posado: la cuenta solo se reinicia con |vz| ≥ `--rt-posado-v-max 0.15`, y se exige |vz| **promedio** < 0.08 en los últimos 0.3 s.
+     En 124837 el promedio era ~0.04, así que habría salido.
+   - No se agregó la señal de h_cam congelada.
+   - Para volver a lo de estos vuelos: `--rt-v-pad-lim 0 --rt-posado-v-max 0.08`.
+4. Copiar a la Pi con `dron_real_prueba/copiar_ajustes_20261123.sh` (copia este archivo y verifica el sha256).
 5. Bajar los .bin de la Pixhawk de 140, 141 y 143 para ver qué hizo el dron tras cada apagón (no se bajaron).
