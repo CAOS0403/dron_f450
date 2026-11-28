@@ -1,0 +1,6 @@
+Vuelo,Bag,Duración en aire [s],Altura máx. dron [m],Tiempo en seguimiento [s],Altura relativa mediana [m],Error RMS [cm],Error medio [cm],Error P95 [cm],Tiempo con error <20 cm [%],Error al contacto [cm],Dist. a plataforma al quedar en piso [cm],Oleaje amplitud [cm],Oleaje vel. vertical P95 [cm/s],Datos válidos dron [%],Datos válidos plataforma [%]
+V1,rosbag2_2026_11_28-02_21_51,60,1.73,22,0.85,30,24,76,55,24,—,7.9,11,91,47
+V2,rosbag2_2026_11_28-02_24_54,43,1.78,15,0.78,16,14,25,78,18,—,5.6,14,91,46
+V3,rosbag2_2026_11_28-02_26_53,98,2.09,42,0.90,54,35,131,65,3.9,54,6.8,13,95,59
+V4,rosbag2_2026_11_28-02_32_45,108,1.76,83,0.93,39,33,68,30,—,141,7.8,13,99,82
+V5,rosbag2_2026_11_28-02_51_44,137,2.31,82,1.04,110,88,187,19,—,—,7.4,10,83,72
