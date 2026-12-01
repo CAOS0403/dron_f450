@@ -395,8 +395,8 @@ def main():
         pil = Piloto()
         esperar(lambda: pil["modo"] is not None, 20)
         verificar_parametros(pil, os.path.join(RAIZ, "sitl", "f450_sitl.parm"), log)
-        # el EKF necesita unos segundos tras arrancar
-        esperar(lambda: any("EKF3 IMU0 is using GPS" in x or "origin set" in x for x in pil.textos), 60)
+        # el EKF necesita unos segundos tras arrancar (con --sin-lanzar ya arranco: SITL no repite el aviso)
+        esperar(lambda: a.sin_lanzar or any("EKF3 IMU0 is using GPS" in x or "origin set" in x for x in pil.textos), 60)
         # al reanudar una campana interrumpida, los intentos siguen la numeracion (no se
         # sobrescribe la salida de los que ya terminaron)
         k0 = len([f for f in os.listdir(dir_out) if f.startswith("intento_")])
