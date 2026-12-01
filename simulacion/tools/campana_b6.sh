@@ -13,7 +13,7 @@
 # Uso: tools/campana_b6.sh principal    (logs/B6/{A,B,C})
 #      tools/campana_b6.sh humo         (logs/B6_humo/{A,B,C}, semilla 7999, un intento por brazo; no cuenta)
 cd "$(dirname "$0")/.."
-SEXTRA=__SEXTRA__                    # --retardo-vz-extra calibrado (se fija en el commit del protocolo)
+SEXTRA=0                           # --retardo-vz-extra calibrado (campana_B6_calibracion.md): 0 = B5
 SESION=b6sim                         # NO usar el nombre de otra sesion de tmux: campana_gazebo.py la mata
 COND="--perfil azar --freq 0.2 --freq2 0.5 --amp 0.05 --semilla-plat 31 --xy zigzag"
 BASE="--sync-modo tiempo_real --retardo-vz-extra $SEXTRA"
