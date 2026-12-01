@@ -98,7 +98,7 @@ _AGREGAR_RESUMEN = apf.agregar_resumen
 CAMPOS_RT = ["modo_aterrizaje", "rt_n_comp", "rt_motivo", "rt_t_ventana", "rt_v_rel_prev",
              "rt_t_contacto_prev", "rt_a_pad", "rt_vz_pad", "rt_v_rel_medida", "rt_modelo_z"]
 COLS_LOG = ["rt_ok", "rt_cod", "rt_v_rel_prev", "rt_t_contacto_prev", "rt_v_lim", "rt_corte",
-            "rt_plat_aU_kf", "rt_comp", "rt_lim_vz"]
+            "rt_plat_aU_kf", "rt_comp", "rt_lim_vz", "rt_kf_z", "rt_kf_v", "rt_kf_a"]
 
 
 # ==========================================================================
@@ -556,8 +556,10 @@ class AterrizajeTR(_BASE):
 
         def extra():
             u = vent.ult
+            x = self.kf.ax[2].x            # estado crudo del Kalman Z del pad (z, v, a); solo registro
             return [u["ok"], u["cod"], f"{u['v_rel']:.3f}", f"{u['t_c']:.2f}", f"{u['v_lim']:.2f}",
-                    int(vent.corte), f"{u['a_pad']:.4f}", int(vent.en_comp), vent.lim_ult]
+                    int(vent.corte), f"{u['a_pad']:.4f}", int(vent.en_comp), vent.lim_ult,
+                    f"{float(x[0]):.4f}", f"{float(x[1]):.4f}", f"{float(x[2]):.4f}"]
 
         def completar(fila):
             ins = self.rt_inicios
