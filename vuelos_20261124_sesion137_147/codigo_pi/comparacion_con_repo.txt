@@ -1,0 +1,8 @@
+scripts/aterrizaje_tiempo_real.py local=969592237cf1 pi=227aeaef54d7 DISTINTO
+real/detector_anillo.py local=f45d458c0301 pi=f45d458c0301 IGUAL
+real/aterrizaje_f450.py local=2059e65e34f8 pi=2059e65e34f8 IGUAL
+
+Nota (corregida el 25 nov al analizar): aterrizaje_tiempo_real.py de la Pi al BAJAR los datos = el del repo SIN el punto 9
+(desarme automatico; si tiene el 8, posado). Pero las consolas de los vuelos muestran "quieto 0.5 s: DESARMO": durante los
+vuelos SI habia desarme automatico. El archivo cambio despues de volar (o el desarme se cargo de otro lado). Verificar en la Pi.
+La sesion 147 es el encendido en que se bajaron los datos (parcial, sin vuelo).

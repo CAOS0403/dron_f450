@@ -1,0 +1,1190 @@
+   0.0 izquierda SIN PAD
+   0.2 izquierda SIN PAD
+   0.4 izquierda SIN PAD
+   0.6 izquierda SIN PAD
+   0.8 izquierda SIN PAD
+   1.0 izquierda SIN PAD
+   1.2 izquierda SIN PAD
+   1.4 izquierda SIN PAD
+   1.6 izquierda SIN PAD
+   1.8 izquierda SIN PAD
+   2.0 izquierda SIN PAD
+   2.2 izquierda SIN PAD
+   2.4 izquierda SIN PAD
+   2.6 izquierda SIN PAD
+   2.8 izquierda SIN PAD
+   3.0 izquierda SIN PAD
+   3.2 izquierda SIN PAD
+   3.4 izquierda SIN PAD
+   3.6 izquierda SIN PAD
+   3.8 izquierda SIN PAD
+   4.0 izquierda SIN PAD
+   4.2 izquierda SIN PAD
+   4.4 izquierda SIN PAD
+   4.6 izquierda SIN PAD
+   4.8 izquierda SIN PAD
+   5.0 izquierda SIN PAD
+   5.2 izquierda SIN PAD
+   5.5 izquierda SIN PAD
+   5.7 izquierda SIN PAD
+   5.9 izquierda SIN PAD
+   6.1 izquierda SIN PAD
+   6.3 izquierda SIN PAD
+   6.5 izquierda SIN PAD
+   6.7 izquierda SIN PAD
+   6.9 izquierda SIN PAD
+   7.1 izquierda SIN PAD
+   7.3 izquierda SIN PAD
+   7.5 izquierda SIN PAD
+   7.7 izquierda SIN PAD
+   7.9 izquierda SIN PAD
+   8.1 izquierda SIN PAD
+   8.3 izquierda SIN PAD
+   8.5 izquierda SIN PAD
+   8.7 izquierda SIN PAD
+   8.9 izquierda SIN PAD
+   9.1 izquierda SIN PAD
+   9.3 izquierda SIN PAD
+   9.5 izquierda SIN PAD
+   9.7 izquierda SIN PAD
+   9.9 izquierda SIN PAD
+  10.1 izquierda SIN PAD
+  10.3 izquierda SIN PAD
+  10.5 izquierda SIN PAD
+  10.7 izquierda SIN PAD
+  10.9 izquierda SIN PAD
+  11.1 izquierda SIN PAD
+  11.3 izquierda SIN PAD
+  11.5 izquierda SIN PAD
+  11.7 izquierda SIN PAD
+  11.9 izquierda SIN PAD
+  12.1 izquierda SIN PAD
+  12.3 izquierda SIN PAD
+  12.5 izquierda ID 2  adelante -38.2 cm   derecha -5.4 cm   abajo 95.9 cm
+  12.7 izquierda ID 1  adelante -27.2 cm   derecha -1.5 cm   abajo 96.3 cm
+  12.9 izquierda ID 1  adelante -25.1 cm   derecha +0.2 cm   abajo 96.1 cm
+  13.1 izquierda ID 1  adelante -25.0 cm   derecha -2.1 cm   abajo 95.5 cm
+  13.3 izquierda ID 1  adelante -23.7 cm   derecha -0.5 cm   abajo 95.1 cm
+  13.5 izquierda ID 1  adelante -20.8 cm   derecha +6.0 cm   abajo 94.3 cm
+  13.7 izquierda ID 1  adelante -18.1 cm   derecha +7.1 cm   abajo 94.1 cm
+  13.9 izquierda ID 1  adelante -16.2 cm   derecha +2.3 cm   abajo 94.1 cm
+  14.1 izquierda ID 1  adelante -13.2 cm   derecha -0.0 cm   abajo 93.2 cm
+  14.3 izquierda ID 1  adelante -9.3 cm   derecha +1.3 cm   abajo 92.7 cm
+  14.5 izquierda ID 1  adelante -11.1 cm   derecha +1.8 cm   abajo 91.7 cm
+  14.7 izquierda ID 1  adelante -12.6 cm   derecha +2.9 cm   abajo 91.2 cm
+  14.9 izquierda ID 1  adelante -12.0 cm   derecha +4.8 cm   abajo 90.6 cm
+  15.1 izquierda ID 1  adelante -11.1 cm   derecha +4.0 cm   abajo 90.4 cm
+  15.3 izquierda ID 1  adelante -13.3 cm   derecha +3.4 cm   abajo 89.9 cm
+  15.5 izquierda ID 1  adelante -12.6 cm   derecha +4.2 cm   abajo 89.7 cm
+  15.7 izquierda ID 1  adelante -13.5 cm   derecha +4.0 cm   abajo 89.2 cm
+  15.9 izquierda ID 1  adelante -14.0 cm   derecha +4.4 cm   abajo 88.9 cm
+  16.2 izquierda ID 1  adelante -14.3 cm   derecha +4.6 cm   abajo 88.5 cm
+  16.4 izquierda ID 1  adelante -14.1 cm   derecha +4.7 cm   abajo 88.5 cm
+  16.6 izquierda ID 1  adelante -14.3 cm   derecha +5.8 cm   abajo 88.3 cm
+  16.8 izquierda ID 1  adelante -13.5 cm   derecha +5.5 cm   abajo 88.4 cm
+  17.0 izquierda ID 1  adelante -14.3 cm   derecha +6.4 cm   abajo 88.2 cm
+  17.2 izquierda ID 1  adelante -14.4 cm   derecha +6.1 cm   abajo 88.1 cm
+  17.4 izquierda ID 1  adelante -14.7 cm   derecha +6.5 cm   abajo 87.9 cm
+  17.6 izquierda ID 1  adelante -15.7 cm   derecha +6.1 cm   abajo 87.8 cm
+  17.8 izquierda ID 1  adelante -15.7 cm   derecha +7.0 cm   abajo 87.9 cm
+  18.0 izquierda ID 1  adelante -16.4 cm   derecha +6.6 cm   abajo 87.7 cm
+  18.2 izquierda ID 1  adelante -15.3 cm   derecha +6.6 cm   abajo 87.8 cm
+  18.4 izquierda ID 1  adelante -15.9 cm   derecha +6.6 cm   abajo 87.6 cm
+  18.6 izquierda ID 1  adelante -15.8 cm   derecha +6.6 cm   abajo 87.4 cm
+  18.8 izquierda ID 1  adelante -15.0 cm   derecha +6.6 cm   abajo 86.8 cm
+  19.0 izquierda ID 1  adelante -13.4 cm   derecha +6.6 cm   abajo 86.8 cm
+  19.2 izquierda ID 1  adelante -12.2 cm   derecha +7.1 cm   abajo 86.7 cm
+  19.4 izquierda ID 1  adelante -9.0 cm   derecha +7.5 cm   abajo 86.5 cm
+  19.6 izquierda ID 1  adelante -7.1 cm   derecha +8.0 cm   abajo 86.0 cm
+  19.8 izquierda ID 1  adelante -5.2 cm   derecha +6.8 cm   abajo 85.0 cm
+  20.0 izquierda ID 1  adelante -4.5 cm   derecha +6.8 cm   abajo 84.1 cm
+  20.2 izquierda ID 2  adelante -3.5 cm   derecha +6.6 cm   abajo 83.8 cm
+  20.4 izquierda ID 1  adelante -2.2 cm   derecha +6.8 cm   abajo 81.7 cm
+  20.6 izquierda ID 1  adelante -0.5 cm   derecha +6.9 cm   abajo 80.8 cm
+  20.8 izquierda ID 1  adelante -1.2 cm   derecha +7.4 cm   abajo 80.7 cm
+  21.0 izquierda ID 1  adelante -1.9 cm   derecha +7.5 cm   abajo 80.4 cm
+  21.2 izquierda ID 1  adelante -3.1 cm   derecha +7.7 cm   abajo 79.6 cm
+  21.4 izquierda ID 1  adelante -1.6 cm   derecha +7.0 cm   abajo 79.0 cm
+  21.6 izquierda ID 1  adelante -2.1 cm   derecha +6.8 cm   abajo 78.2 cm
+  21.8 izquierda ID 1  adelante -3.7 cm   derecha +7.4 cm   abajo 78.0 cm
+  22.0 izquierda ID 1  adelante -5.0 cm   derecha +9.5 cm   abajo 77.5 cm
+  22.2 izquierda ID 1  adelante -5.6 cm   derecha +9.9 cm   abajo 77.1 cm
+  22.4 izquierda ID 1  adelante -4.0 cm   derecha +8.2 cm   abajo 77.3 cm
+  22.6 izquierda ID 1  adelante -2.4 cm   derecha +7.1 cm   abajo 77.3 cm
+  22.8 izquierda ID 1  adelante -3.7 cm   derecha +6.4 cm   abajo 77.4 cm
+  23.0 izquierda ID 1  adelante -2.1 cm   derecha +2.1 cm   abajo 77.9 cm
+  23.2 izquierda ID 1  adelante -1.8 cm   derecha -3.7 cm   abajo 78.3 cm
+  23.4 izquierda ID 1  adelante -2.7 cm   derecha -5.3 cm   abajo 78.5 cm
+  23.6 izquierda ID 1  adelante -3.5 cm   derecha -4.6 cm   abajo 78.7 cm
+  23.8 izquierda ID 1  adelante -3.9 cm   derecha -3.7 cm   abajo 78.7 cm
+  24.0 izquierda ID 1  adelante -4.5 cm   derecha -3.1 cm   abajo 78.3 cm
+  24.2 izquierda ID 1  adelante -4.3 cm   derecha -3.1 cm   abajo 77.4 cm
+  24.4 izquierda ID 1  adelante -3.1 cm   derecha -3.4 cm   abajo 76.9 cm
+  24.6 izquierda ID 1  adelante -3.1 cm   derecha -3.6 cm   abajo 76.7 cm
+  24.8 izquierda ID 1  adelante -3.6 cm   derecha -3.2 cm   abajo 76.6 cm
+  25.0 izquierda ID 1  adelante -3.3 cm   derecha -2.7 cm   abajo 76.4 cm
+  25.2 izquierda ID 1  adelante -3.8 cm   derecha -2.8 cm   abajo 76.4 cm
+  25.4 izquierda ID 1  adelante -4.8 cm   derecha -2.3 cm   abajo 76.6 cm
+  25.6 izquierda ID 1  adelante -5.4 cm   derecha -1.9 cm   abajo 76.6 cm
+  25.8 izquierda ID 1  adelante -4.6 cm   derecha -1.9 cm   abajo 76.6 cm
+  26.0 izquierda ID 1  adelante -5.3 cm   derecha -2.1 cm   abajo 76.5 cm
+  26.2 izquierda ID 1  adelante -4.7 cm   derecha -2.4 cm   abajo 76.5 cm
+  26.4 izquierda ID 1  adelante -4.6 cm   derecha -1.9 cm   abajo 76.4 cm
+  26.6 izquierda ID 1  adelante -4.6 cm   derecha -1.9 cm   abajo 76.4 cm
+  26.8 izquierda ID 1  adelante -4.3 cm   derecha -1.1 cm   abajo 76.5 cm
+  27.0 izquierda ID 1  adelante -5.0 cm   derecha -1.4 cm   abajo 76.5 cm
+  27.2 izquierda ID 1  adelante -4.8 cm   derecha -1.4 cm   abajo 76.4 cm
+  27.4 izquierda ID 1  adelante -5.4 cm   derecha -1.6 cm   abajo 76.4 cm
+  27.7 izquierda ID 1  adelante -5.5 cm   derecha -1.5 cm   abajo 76.5 cm
+  27.9 izquierda ID 1  adelante -5.2 cm   derecha -1.5 cm   abajo 76.5 cm
+  28.1 izquierda ID 1  adelante -4.6 cm   derecha -0.7 cm   abajo 76.4 cm
+  28.3 izquierda ID 1  adelante -5.3 cm   derecha -0.9 cm   abajo 76.4 cm
+  28.5 izquierda ID 1  adelante -5.6 cm   derecha -1.1 cm   abajo 76.3 cm
+  28.7 izquierda ID 1  adelante -5.2 cm   derecha -1.0 cm   abajo 76.3 cm
+  28.9 izquierda ID 1  adelante -5.5 cm   derecha -1.2 cm   abajo 76.3 cm
+  29.1 izquierda ID 1  adelante -5.3 cm   derecha -0.9 cm   abajo 76.3 cm
+  29.3 izquierda ID 1  adelante -5.3 cm   derecha -1.0 cm   abajo 76.4 cm
+  29.5 izquierda ID 1  adelante -6.0 cm   derecha -0.9 cm   abajo 76.5 cm
+  29.7 izquierda ID 1  adelante -5.6 cm   derecha -0.5 cm   abajo 76.5 cm
+  29.9 izquierda ID 1  adelante -6.3 cm   derecha -1.0 cm   abajo 76.4 cm
+  30.1 izquierda ID 1  adelante -6.4 cm   derecha -0.4 cm   abajo 76.5 cm
+  30.3 izquierda ID 1  adelante -6.7 cm   derecha -0.3 cm   abajo 76.5 cm
+  30.5 izquierda ID 1  adelante -6.1 cm   derecha -0.6 cm   abajo 76.4 cm
+  30.7 izquierda ID 1  adelante -6.1 cm   derecha -0.4 cm   abajo 76.3 cm
+  30.9 izquierda ID 1  adelante -5.9 cm   derecha -0.5 cm   abajo 76.4 cm
+  31.1 izquierda ID 1  adelante -6.6 cm   derecha -0.6 cm   abajo 76.5 cm
+  31.3 izquierda ID 1  adelante -7.9 cm   derecha -1.2 cm   abajo 76.6 cm
+  31.5 izquierda ID 1  adelante -8.5 cm   derecha -0.6 cm   abajo 76.8 cm
+  31.7 izquierda ID 1  adelante -8.7 cm   derecha -1.0 cm   abajo 76.9 cm
+  31.9 izquierda ID 1  adelante -8.7 cm   derecha -0.9 cm   abajo 76.7 cm
+  32.1 izquierda ID 1  adelante -8.2 cm   derecha -0.8 cm   abajo 76.4 cm
+  32.3 izquierda ID 1  adelante -8.3 cm   derecha -0.9 cm   abajo 76.3 cm
+  32.5 izquierda ID 1  adelante -8.4 cm   derecha -0.8 cm   abajo 76.1 cm
+  32.7 izquierda ID 1  adelante -7.7 cm   derecha -1.4 cm   abajo 75.9 cm
+  32.9 izquierda ID 1  adelante -7.6 cm   derecha -1.4 cm   abajo 75.7 cm
+  33.1 izquierda ID 1  adelante -7.5 cm   derecha -1.2 cm   abajo 75.9 cm
+  33.3 izquierda ID 1  adelante -7.4 cm   derecha -1.5 cm   abajo 76.3 cm
+  33.5 izquierda ID 1  adelante -9.0 cm   derecha -0.8 cm   abajo 76.8 cm
+  33.7 izquierda ID 1  adelante -9.5 cm   derecha -0.4 cm   abajo 76.9 cm
+  33.9 izquierda ID 1  adelante -10.5 cm   derecha -0.6 cm   abajo 77.0 cm
+  34.1 izquierda ID 1  adelante -11.6 cm   derecha -1.0 cm   abajo 77.3 cm
+  34.3 izquierda ID 1  adelante -13.0 cm   derecha -1.5 cm   abajo 78.3 cm
+  34.5 izquierda ID 1  adelante -14.1 cm   derecha -1.8 cm   abajo 79.7 cm
+  34.7 izquierda ID 1  adelante -14.0 cm   derecha -1.9 cm   abajo 80.6 cm
+  34.9 izquierda ID 1  adelante -14.0 cm   derecha -3.4 cm   abajo 82.7 cm
+  35.1 izquierda ID 1  adelante -14.0 cm   derecha -3.7 cm   abajo 84.3 cm
+  35.3 izquierda ID 1  adelante -11.0 cm   derecha -1.1 cm   abajo 86.8 cm
+  35.5 izquierda ID 1  adelante -10.2 cm   derecha -1.3 cm   abajo 89.4 cm
+  35.7 izquierda ID 1  adelante -10.9 cm   derecha -1.6 cm   abajo 91.6 cm
+  35.9 izquierda ID 1  adelante -10.0 cm   derecha +1.9 cm   abajo 93.7 cm
+  36.1 izquierda ID 1  adelante -10.4 cm   derecha +2.0 cm   abajo 93.9 cm
+  36.3 izquierda ID 1  adelante -10.5 cm   derecha +2.7 cm   abajo 94.0 cm
+  36.5 izquierda ID 1  adelante -10.9 cm   derecha +2.8 cm   abajo 93.8 cm
+  36.7 izquierda ID 1  adelante -12.3 cm   derecha +1.6 cm   abajo 93.3 cm
+  36.9 izquierda ID 1  adelante -13.5 cm   derecha +2.0 cm   abajo 93.4 cm
+  37.1 izquierda ID 1  adelante -15.1 cm   derecha +2.7 cm   abajo 93.6 cm
+  37.3 izquierda ID 1  adelante -16.4 cm   derecha +2.6 cm   abajo 93.7 cm
+  37.5 izquierda ID 1  adelante -18.6 cm   derecha +2.0 cm   abajo 93.6 cm
+  37.7 izquierda ID 1  adelante -20.0 cm   derecha +1.8 cm   abajo 93.4 cm
+  37.9 izquierda ID 1  adelante -20.8 cm   derecha +1.6 cm   abajo 93.5 cm
+  38.1 izquierda ID 1  adelante -22.3 cm   derecha +1.6 cm   abajo 93.4 cm
+  38.3 izquierda ID 1  adelante -22.8 cm   derecha +1.6 cm   abajo 93.6 cm
+  38.5 izquierda ID 1  adelante -23.6 cm   derecha +2.1 cm   abajo 93.5 cm
+  38.7 izquierda ID 1  adelante -24.7 cm   derecha +2.1 cm   abajo 93.4 cm
+  38.9 izquierda ID 1  adelante -25.8 cm   derecha +2.3 cm   abajo 93.6 cm
+  39.1 izquierda ID 1  adelante -26.4 cm   derecha +2.9 cm   abajo 93.7 cm
+  39.3 izquierda ID 1  adelante -27.5 cm   derecha +2.6 cm   abajo 93.7 cm
+  39.5 izquierda ID 1  adelante -27.7 cm   derecha +2.8 cm   abajo 93.6 cm
+  39.7 izquierda ID 1  adelante -29.1 cm   derecha +2.9 cm   abajo 93.4 cm
+  39.9 izquierda ID 1  adelante -29.6 cm   derecha +2.8 cm   abajo 93.3 cm
+  40.2 izquierda ID 1  adelante -29.5 cm   derecha +2.9 cm   abajo 93.2 cm
+  40.4 izquierda ID 1  adelante -29.8 cm   derecha +3.1 cm   abajo 93.3 cm
+  40.6 izquierda ID 1  adelante -29.4 cm   derecha +3.0 cm   abajo 93.4 cm
+  40.8 izquierda ID 1  adelante -29.1 cm   derecha +2.6 cm   abajo 93.2 cm
+  41.0 izquierda ID 1  adelante -27.9 cm   derecha +2.1 cm   abajo 93.2 cm
+  41.2 izquierda ID 1  adelante -27.7 cm   derecha +2.3 cm   abajo 92.7 cm
+  41.4 izquierda ID 1  adelante -26.9 cm   derecha +1.5 cm   abajo 92.5 cm
+  41.6 izquierda ID 1  adelante -28.0 cm   derecha +2.2 cm   abajo 91.8 cm
+  41.8 izquierda ID 1  adelante -28.3 cm   derecha +1.9 cm   abajo 91.5 cm
+  42.0 izquierda ID 1  adelante -28.1 cm   derecha +2.4 cm   abajo 91.7 cm
+  42.2 izquierda ID 1  adelante -29.0 cm   derecha +1.4 cm   abajo 91.4 cm
+  42.4 izquierda ID 1  adelante -27.5 cm   derecha +0.6 cm   abajo 91.4 cm
+  42.6 izquierda ID 1  adelante -26.4 cm   derecha +1.7 cm   abajo 90.8 cm
+  42.8 izquierda ID 1  adelante -25.5 cm   derecha +2.1 cm   abajo 90.7 cm
+  43.0 izquierda ID 1  adelante -24.7 cm   derecha +2.1 cm   abajo 90.4 cm
+  43.2 izquierda ID 1  adelante -24.2 cm   derecha +1.6 cm   abajo 90.3 cm
+  43.4 izquierda ID 1  adelante -22.3 cm   derecha +2.0 cm   abajo 90.4 cm
+  43.6 izquierda ID 1  adelante -21.4 cm   derecha +0.0 cm   abajo 90.2 cm
+  43.8 izquierda ID 1  adelante -20.0 cm   derecha +1.1 cm   abajo 90.1 cm
+  44.0 izquierda ID 1  adelante -19.6 cm   derecha +0.8 cm   abajo 89.9 cm
+  44.2 izquierda ID 1  adelante -17.5 cm   derecha +1.2 cm   abajo 90.0 cm
+  44.4 izquierda ID 1  adelante -17.0 cm   derecha +1.9 cm   abajo 89.9 cm
+  44.6 izquierda ID 1  adelante -17.1 cm   derecha +1.9 cm   abajo 89.4 cm
+  44.8 izquierda ID 1  adelante -16.3 cm   derecha +2.0 cm   abajo 88.9 cm
+  45.0 izquierda ID 1  adelante -15.6 cm   derecha +1.6 cm   abajo 88.6 cm
+  45.2 izquierda ID 1  adelante -14.5 cm   derecha +3.5 cm   abajo 88.5 cm
+  45.4 izquierda ID 1  adelante -13.8 cm   derecha +2.8 cm   abajo 88.5 cm
+  45.6 izquierda ID 1  adelante -11.5 cm   derecha +2.3 cm   abajo 88.6 cm
+  45.8 izquierda ID 1  adelante -8.8 cm   derecha +1.8 cm   abajo 88.8 cm
+  46.0 izquierda ID 1  adelante -6.7 cm   derecha +1.5 cm   abajo 88.8 cm
+  46.2 izquierda ID 1  adelante -5.3 cm   derecha +1.8 cm   abajo 88.7 cm
+  46.4 izquierda ID 1  adelante -2.4 cm   derecha +1.6 cm   abajo 88.3 cm
+  46.6 izquierda ID 1  adelante -0.4 cm   derecha +1.5 cm   abajo 87.9 cm
+  46.8 izquierda ID 1  adelante -0.6 cm   derecha +2.2 cm   abajo 88.0 cm
+  47.0 izquierda ID 1  adelante -0.3 cm   derecha +0.9 cm   abajo 88.2 cm
+  47.2 izquierda ID 1  adelante -1.2 cm   derecha +1.4 cm   abajo 88.1 cm
+  47.4 izquierda ID 1  adelante -2.3 cm   derecha +1.5 cm   abajo 87.9 cm
+  47.6 izquierda ID 1  adelante -2.4 cm   derecha +1.4 cm   abajo 87.9 cm
+  47.8 izquierda ID 1  adelante -2.0 cm   derecha +2.3 cm   abajo 87.9 cm
+  48.0 izquierda ID 1  adelante -1.2 cm   derecha +2.0 cm   abajo 88.2 cm
+  48.2 izquierda ID 1  adelante -0.0 cm   derecha +0.2 cm   abajo 88.3 cm
+  48.4 izquierda ID 1  adelante +0.8 cm   derecha -1.5 cm   abajo 88.4 cm
+  48.6 izquierda ID 1  adelante +1.0 cm   derecha -3.8 cm   abajo 88.7 cm
+  48.8 izquierda ID 1  adelante +1.2 cm   derecha -5.8 cm   abajo 89.1 cm
+  49.0 izquierda ID 1  adelante +2.3 cm   derecha -9.1 cm   abajo 89.5 cm
+  49.2 izquierda ID 1  adelante +1.7 cm   derecha -9.6 cm   abajo 89.9 cm
+  49.4 izquierda ID 1  adelante +1.1 cm   derecha -11.9 cm   abajo 90.4 cm
+  49.6 izquierda ID 1  adelante +1.1 cm   derecha -13.0 cm   abajo 90.7 cm
+  49.8 izquierda ID 1  adelante +1.1 cm   derecha -13.2 cm   abajo 91.0 cm
+  50.0 izquierda ID 1  adelante +1.3 cm   derecha -14.9 cm   abajo 91.3 cm
+  50.3 izquierda ID 1  adelante +1.2 cm   derecha -15.6 cm   abajo 91.6 cm
+  50.5 izquierda ID 1  adelante +1.1 cm   derecha -16.9 cm   abajo 91.7 cm
+  50.7 izquierda ID 1  adelante +1.0 cm   derecha -19.0 cm   abajo 91.6 cm
+  50.9 izquierda ID 1  adelante +0.8 cm   derecha -20.6 cm   abajo 91.9 cm
+  51.1 izquierda ID 1  adelante +0.8 cm   derecha -20.7 cm   abajo 92.5 cm
+  51.3 izquierda ID 1  adelante -0.2 cm   derecha -20.0 cm   abajo 93.4 cm
+  51.5 izquierda ID 1  adelante -0.4 cm   derecha -20.1 cm   abajo 93.8 cm
+  51.7 izquierda ID 1  adelante -0.6 cm   derecha -19.9 cm   abajo 95.0 cm
+  51.9 izquierda ID 1  adelante -0.7 cm   derecha -18.9 cm   abajo 96.5 cm
+  52.1 izquierda ID 1  adelante -2.1 cm   derecha -18.3 cm   abajo 98.0 cm
+  52.3 izquierda ID 1  adelante -2.2 cm   derecha -19.8 cm   abajo 99.1 cm
+  52.5 izquierda ID 1  adelante -3.1 cm   derecha -18.9 cm   abajo 100.3 cm
+  52.7 izquierda ID 1  adelante -5.0 cm   derecha -18.3 cm   abajo 102.4 cm
+  52.9 izquierda ID 1  adelante -5.7 cm   derecha -18.8 cm   abajo 103.1 cm
+  53.1 izquierda ID 1  adelante -6.4 cm   derecha -23.9 cm   abajo 103.3 cm
+  53.3 izquierda ID 1  adelante -7.9 cm   derecha -23.0 cm   abajo 104.6 cm
+  53.5 izquierda ID 1  adelante -9.4 cm   derecha -21.9 cm   abajo 105.9 cm
+  53.7 izquierda ID 1  adelante -9.9 cm   derecha -21.0 cm   abajo 106.9 cm
+  53.9 izquierda ID 1  adelante -11.9 cm   derecha -21.9 cm   abajo 108.1 cm
+  54.1 izquierda ID 1  adelante -13.2 cm   derecha -22.3 cm   abajo 108.9 cm
+  54.3 izquierda ID 1  adelante -13.5 cm   derecha -22.2 cm   abajo 109.7 cm
+  54.5 izquierda ID 1  adelante -14.8 cm   derecha -23.5 cm   abajo 110.7 cm
+  54.7 izquierda ID 1  adelante -15.2 cm   derecha -24.1 cm   abajo 111.4 cm
+  54.9 izquierda ID 1  adelante -15.4 cm   derecha -24.6 cm   abajo 112.4 cm
+  55.1 izquierda ID 1  adelante -16.7 cm   derecha -23.4 cm   abajo 113.3 cm
+  55.3 izquierda ID 1  adelante -17.4 cm   derecha -24.3 cm   abajo 113.9 cm
+  55.5 izquierda ID 1  adelante -17.5 cm   derecha -24.2 cm   abajo 114.5 cm
+  55.7 izquierda ID 1  adelante -17.6 cm   derecha -25.2 cm   abajo 115.1 cm
+  55.9 izquierda ID 1  adelante -16.5 cm   derecha -26.5 cm   abajo 115.5 cm
+  56.1 izquierda ID 1  adelante -16.4 cm   derecha -27.6 cm   abajo 115.7 cm
+  56.3 izquierda ID 1  adelante -15.3 cm   derecha -27.4 cm   abajo 116.6 cm
+  56.5 izquierda ID 1  adelante -15.8 cm   derecha -26.7 cm   abajo 117.2 cm
+  56.7 izquierda ID 1  adelante -16.7 cm   derecha -25.6 cm   abajo 118.1 cm
+  56.9 izquierda ID 1  adelante -16.6 cm   derecha -25.1 cm   abajo 118.7 cm
+  57.1 izquierda ID 1  adelante -17.4 cm   derecha -23.4 cm   abajo 119.9 cm
+  57.3 izquierda ID 1  adelante -17.0 cm   derecha -22.6 cm   abajo 120.8 cm
+  57.5 izquierda ID 1  adelante -17.7 cm   derecha -21.1 cm   abajo 122.3 cm
+  57.7 izquierda ID 1  adelante -17.6 cm   derecha -21.1 cm   abajo 123.1 cm
+  57.9 izquierda ID 1  adelante -18.3 cm   derecha -21.2 cm   abajo 123.7 cm
+  58.1 izquierda ID 1  adelante -12.4 cm   derecha -23.1 cm   abajo 124.5 cm
+  58.3 izquierda ID 1  adelante -9.8 cm   derecha -23.9 cm   abajo 124.8 cm
+  58.5 izquierda ID 1  adelante -8.3 cm   derecha -22.7 cm   abajo 125.6 cm
+  58.7 izquierda ID 1  adelante -8.6 cm   derecha -24.4 cm   abajo 126.0 cm
+  58.9 izquierda ID 1  adelante -9.1 cm   derecha -25.8 cm   abajo 126.6 cm
+  59.1 izquierda ID 1  adelante -9.2 cm   derecha -26.7 cm   abajo 127.1 cm
+  59.3 izquierda ID 1  adelante -9.6 cm   derecha -28.3 cm   abajo 127.6 cm
+  59.5 izquierda ID 1  adelante -9.1 cm   derecha -29.0 cm   abajo 128.0 cm
+  59.7 izquierda ID 1  adelante -11.5 cm   derecha -28.2 cm   abajo 129.1 cm
+  59.9 izquierda ID 1  adelante -11.1 cm   derecha -27.9 cm   abajo 129.9 cm
+  60.1 izquierda ID 1  adelante -12.4 cm   derecha -28.4 cm   abajo 130.4 cm
+  60.3 izquierda ID 1  adelante -11.9 cm   derecha -29.4 cm   abajo 130.8 cm
+  60.5 izquierda ID 1  adelante -11.3 cm   derecha -31.7 cm   abajo 130.6 cm
+  60.7 izquierda ID 1  adelante -11.7 cm   derecha -31.0 cm   abajo 131.4 cm
+  61.0 izquierda ID 1  adelante -12.7 cm   derecha -31.4 cm   abajo 131.3 cm
+  61.2 izquierda ID 1  adelante -11.9 cm   derecha -31.0 cm   abajo 131.5 cm
+  61.4 izquierda ID 1  adelante -13.7 cm   derecha -31.3 cm   abajo 131.7 cm
+  61.6 izquierda ID 1  adelante -14.2 cm   derecha -31.7 cm   abajo 131.3 cm
+  61.8 izquierda ID 1  adelante -14.8 cm   derecha -31.8 cm   abajo 131.2 cm
+  62.0 izquierda ID 1  adelante -14.7 cm   derecha -30.2 cm   abajo 131.5 cm
+  62.2 izquierda ID 1  adelante -15.6 cm   derecha -30.7 cm   abajo 131.4 cm
+  62.4 izquierda ID 1  adelante -15.3 cm   derecha -30.4 cm   abajo 131.3 cm
+  62.6 izquierda ID 1  adelante -15.5 cm   derecha -30.9 cm   abajo 131.2 cm
+  62.8 izquierda ID 1  adelante -13.6 cm   derecha -30.7 cm   abajo 131.2 cm
+  63.0 izquierda ID 1  adelante -15.0 cm   derecha -30.6 cm   abajo 131.0 cm
+  63.2 izquierda ID 1  adelante -14.8 cm   derecha -30.4 cm   abajo 131.1 cm
+  63.4 izquierda ID 1  adelante -14.6 cm   derecha -30.5 cm   abajo 130.9 cm
+  63.6 izquierda ID 1  adelante -14.8 cm   derecha -30.2 cm   abajo 130.9 cm
+  63.8 izquierda ID 1  adelante -14.5 cm   derecha -29.1 cm   abajo 131.1 cm
+  64.0 izquierda ID 1  adelante -15.2 cm   derecha -29.4 cm   abajo 131.1 cm
+  64.2 izquierda ID 1  adelante -15.7 cm   derecha -28.2 cm   abajo 131.4 cm
+  64.4 izquierda ID 1  adelante -15.6 cm   derecha -28.8 cm   abajo 131.4 cm
+  64.6 izquierda ID 1  adelante -15.5 cm   derecha -28.6 cm   abajo 131.3 cm
+  64.8 izquierda ID 1  adelante -16.0 cm   derecha -28.9 cm   abajo 131.3 cm
+  65.0 izquierda ID 1  adelante -16.7 cm   derecha -26.2 cm   abajo 131.9 cm
+  65.2 izquierda ID 1  adelante -16.5 cm   derecha -27.3 cm   abajo 131.5 cm
+  65.4 izquierda ID 1  adelante -16.6 cm   derecha -27.3 cm   abajo 131.5 cm
+  65.6 izquierda ID 1  adelante -16.1 cm   derecha -28.0 cm   abajo 131.2 cm
+  65.8 izquierda ID 1  adelante -16.4 cm   derecha -28.6 cm   abajo 130.9 cm
+  66.0 izquierda ID 1  adelante -16.8 cm   derecha -28.4 cm   abajo 129.4 cm
+  66.2 izquierda ID 1  adelante -15.2 cm   derecha -26.3 cm   abajo 128.4 cm
+  66.4 izquierda ID 1  adelante -13.6 cm   derecha -18.3 cm   abajo 127.2 cm
+  66.6 izquierda ID 1  adelante -14.8 cm   derecha -15.8 cm   abajo 125.2 cm
+  66.8 izquierda ID 1  adelante -13.2 cm   derecha -11.3 cm   abajo 123.4 cm
+  67.0 izquierda ID 1  adelante -16.2 cm   derecha -8.6 cm   abajo 122.6 cm
+  67.2 izquierda ID 1  adelante -16.6 cm   derecha -5.9 cm   abajo 121.8 cm
+  67.4 izquierda ID 1  adelante -17.8 cm   derecha -6.2 cm   abajo 120.2 cm
+  67.6 izquierda ID 1  adelante -17.6 cm   derecha -5.6 cm   abajo 119.4 cm
+  67.8 izquierda ID 1  adelante -17.4 cm   derecha -3.2 cm   abajo 118.2 cm
+  68.0 izquierda ID 1  adelante -17.6 cm   derecha -2.3 cm   abajo 117.4 cm
+  68.2 izquierda ID 1  adelante -17.6 cm   derecha -1.6 cm   abajo 116.5 cm
+  68.4 izquierda ID 1  adelante -17.6 cm   derecha -0.6 cm   abajo 116.1 cm
+  68.6 izquierda ID 1  adelante -16.5 cm   derecha -0.1 cm   abajo 115.4 cm
+  68.8 izquierda ID 1  adelante -14.9 cm   derecha -0.2 cm   abajo 115.0 cm
+  69.0 izquierda ID 1  adelante -12.4 cm   derecha +0.9 cm   abajo 114.7 cm
+  69.2 izquierda ID 1  adelante -8.5 cm   derecha +3.4 cm   abajo 113.5 cm
+  69.4 izquierda ID 1  adelante -5.7 cm   derecha +4.4 cm   abajo 112.8 cm
+  69.6 izquierda ID 1  adelante -5.2 cm   derecha +3.7 cm   abajo 111.8 cm
+  69.8 izquierda ID 1  adelante -2.6 cm   derecha +4.1 cm   abajo 111.2 cm
+  70.0 izquierda ID 1  adelante -4.0 cm   derecha +5.2 cm   abajo 111.0 cm
+  70.2 izquierda ID 1  adelante -2.9 cm   derecha +4.3 cm   abajo 110.9 cm
+  70.4 izquierda ID 1  adelante -2.1 cm   derecha +4.6 cm   abajo 110.6 cm
+  70.6 izquierda ID 1  adelante -1.8 cm   derecha +4.3 cm   abajo 110.9 cm
+  70.8 izquierda ID 1  adelante -2.7 cm   derecha +4.2 cm   abajo 110.9 cm
+  71.0 izquierda ID 1  adelante -2.7 cm   derecha +2.4 cm   abajo 110.7 cm
+  71.2 izquierda ID 1  adelante -1.5 cm   derecha +2.2 cm   abajo 110.3 cm
+  71.4 izquierda ID 1  adelante -0.9 cm   derecha +1.7 cm   abajo 109.5 cm
+  71.6 izquierda ID 1  adelante -0.4 cm   derecha +0.8 cm   abajo 109.0 cm
+  71.8 izquierda ID 1  adelante +0.6 cm   derecha -0.1 cm   abajo 108.4 cm
+  72.0 izquierda ID 1  adelante +0.5 cm   derecha -2.6 cm   abajo 108.0 cm
+  72.2 izquierda ID 1  adelante +1.3 cm   derecha -4.9 cm   abajo 107.3 cm
+  72.4 izquierda ID 1  adelante +2.2 cm   derecha -5.8 cm   abajo 107.1 cm
+  72.7 izquierda ID 1  adelante +2.1 cm   derecha -5.0 cm   abajo 107.2 cm
+  72.9 izquierda ID 1  adelante +1.8 cm   derecha -5.5 cm   abajo 107.1 cm
+  73.1 izquierda ID 1  adelante +2.5 cm   derecha -5.2 cm   abajo 106.8 cm
+  73.3 izquierda ID 1  adelante +4.4 cm   derecha -4.9 cm   abajo 106.5 cm
+  73.5 izquierda ID 1  adelante +4.1 cm   derecha -4.5 cm   abajo 106.4 cm
+  73.7 izquierda ID 1  adelante +3.4 cm   derecha -4.4 cm   abajo 106.2 cm
+  73.9 izquierda ID 1  adelante +2.9 cm   derecha -4.3 cm   abajo 106.0 cm
+  74.1 izquierda ID 1  adelante +2.2 cm   derecha -4.8 cm   abajo 105.7 cm
+  74.3 izquierda ID 1  adelante +3.1 cm   derecha -4.5 cm   abajo 105.6 cm
+  74.5 izquierda ID 1  adelante +3.2 cm   derecha -4.7 cm   abajo 105.1 cm
+  74.7 izquierda ID 1  adelante +2.6 cm   derecha -4.8 cm   abajo 105.1 cm
+  74.9 izquierda ID 1  adelante +1.9 cm   derecha -4.3 cm   abajo 105.1 cm
+  75.1 izquierda ID 1  adelante +2.5 cm   derecha -4.3 cm   abajo 104.8 cm
+  75.3 izquierda ID 1  adelante +2.7 cm   derecha -4.4 cm   abajo 104.5 cm
+  75.5 izquierda ID 1  adelante +2.0 cm   derecha -3.9 cm   abajo 104.5 cm
+  75.7 izquierda ID 1  adelante +2.1 cm   derecha -4.5 cm   abajo 104.3 cm
+  75.9 izquierda ID 1  adelante +1.4 cm   derecha -4.6 cm   abajo 104.0 cm
+  76.1 izquierda ID 1  adelante +1.5 cm   derecha -5.3 cm   abajo 103.8 cm
+  76.3 izquierda ID 1  adelante -0.1 cm   derecha -4.3 cm   abajo 104.0 cm
+  76.5 izquierda ID 1  adelante -0.5 cm   derecha -4.8 cm   abajo 103.8 cm
+  76.7 izquierda ID 1  adelante -1.4 cm   derecha -4.6 cm   abajo 103.5 cm
+  76.9 izquierda ID 1  adelante -1.4 cm   derecha -2.8 cm   abajo 103.0 cm
+  77.1 izquierda ID 1  adelante -0.9 cm   derecha -2.4 cm   abajo 102.6 cm
+  77.3 izquierda ID 1  adelante -2.1 cm   derecha -2.1 cm   abajo 102.3 cm
+  77.5 izquierda ID 1  adelante -2.5 cm   derecha -0.8 cm   abajo 102.3 cm
+  77.7 izquierda ID 1  adelante -2.5 cm   derecha -1.5 cm   abajo 102.3 cm
+  77.9 izquierda ID 1  adelante -2.1 cm   derecha -1.7 cm   abajo 102.3 cm
+  78.1 izquierda ID 1  adelante -2.1 cm   derecha -2.1 cm   abajo 102.0 cm
+  78.3 izquierda ID 1  adelante -1.7 cm   derecha -2.5 cm   abajo 101.8 cm
+  78.5 izquierda ID 1  adelante -1.5 cm   derecha -2.6 cm   abajo 101.5 cm
+  78.7 izquierda ID 1  adelante -1.3 cm   derecha -2.9 cm   abajo 101.7 cm
+  78.9 izquierda ID 1  adelante -2.0 cm   derecha -2.9 cm   abajo 102.2 cm
+  79.1 izquierda ID 1  adelante -3.7 cm   derecha -2.5 cm   abajo 103.1 cm
+  79.3 izquierda ID 1  adelante -4.5 cm   derecha -3.0 cm   abajo 103.8 cm
+  79.5 izquierda ID 1  adelante -6.2 cm   derecha -2.1 cm   abajo 105.0 cm
+  79.7 izquierda ID 1  adelante -8.0 cm   derecha -2.6 cm   abajo 106.0 cm
+  79.9 izquierda ID 1  adelante -9.4 cm   derecha -3.2 cm   abajo 106.8 cm
+  80.1 izquierda ID 1  adelante -10.7 cm   derecha -3.6 cm   abajo 107.6 cm
+  80.3 izquierda ID 1  adelante -14.2 cm   derecha -4.4 cm   abajo 108.8 cm
+  80.5 izquierda ID 1  adelante -14.7 cm   derecha -5.5 cm   abajo 109.7 cm
+  80.7 izquierda ID 1  adelante -19.7 cm   derecha -6.0 cm   abajo 111.2 cm
+  80.9 izquierda ID 1  adelante -20.3 cm   derecha -8.0 cm   abajo 112.0 cm
+  81.1 izquierda ID 1  adelante -23.4 cm   derecha -7.1 cm   abajo 113.2 cm
+  81.3 izquierda ID 1  adelante -24.1 cm   derecha -8.0 cm   abajo 114.2 cm
+  81.5 izquierda ID 1  adelante -27.3 cm   derecha -9.6 cm   abajo 115.4 cm
+  81.7 izquierda ID 1  adelante -28.8 cm   derecha -9.4 cm   abajo 116.1 cm
+  81.9 izquierda ID 1  adelante -30.0 cm   derecha -10.1 cm   abajo 116.9 cm
+  82.1 izquierda ID 1  adelante -32.4 cm   derecha -8.4 cm   abajo 117.9 cm
+  82.3 izquierda ID 1  adelante -33.8 cm   derecha -5.9 cm   abajo 118.7 cm
+  82.5 izquierda ID 1  adelante -35.8 cm   derecha -5.9 cm   abajo 119.0 cm
+  82.7 izquierda ID 1  adelante -36.8 cm   derecha -6.0 cm   abajo 119.2 cm
+  82.9 izquierda ID 1  adelante -38.0 cm   derecha -6.1 cm   abajo 119.7 cm
+  83.1 izquierda ID 1  adelante -38.8 cm   derecha -6.4 cm   abajo 119.9 cm
+  83.3 izquierda ID 1  adelante -38.4 cm   derecha -5.0 cm   abajo 120.5 cm
+  83.6 izquierda ID 1  adelante -39.1 cm   derecha -6.6 cm   abajo 120.4 cm
+  83.8 izquierda ID 1  adelante -39.2 cm   derecha -6.0 cm   abajo 120.6 cm
+  84.0 izquierda ID 1  adelante -40.1 cm   derecha -5.0 cm   abajo 120.6 cm
+  84.2 izquierda ID 1  adelante -40.0 cm   derecha -5.6 cm   abajo 120.8 cm
+  84.4 izquierda ID 1  adelante -40.7 cm   derecha -5.5 cm   abajo 120.6 cm
+  84.6 izquierda ID 1  adelante -40.9 cm   derecha -5.8 cm   abajo 120.5 cm
+  84.8 izquierda ID 1  adelante -40.4 cm   derecha -6.0 cm   abajo 120.6 cm
+  85.0 izquierda ID 1  adelante -40.9 cm   derecha -5.9 cm   abajo 120.4 cm
+  85.2 izquierda ID 1  adelante -40.0 cm   derecha -5.9 cm   abajo 120.7 cm
+  85.4 izquierda ID 1  adelante -40.5 cm   derecha -5.5 cm   abajo 120.5 cm
+  85.6 izquierda ID 1  adelante -39.5 cm   derecha -5.5 cm   abajo 120.7 cm
+  85.8 izquierda ID 1  adelante -40.7 cm   derecha -4.8 cm   abajo 120.4 cm
+  86.0 izquierda ID 1  adelante -40.6 cm   derecha -4.9 cm   abajo 120.4 cm
+  86.2 izquierda ID 1  adelante -41.0 cm   derecha -5.1 cm   abajo 120.3 cm
+  86.4 izquierda ID 1  adelante -40.9 cm   derecha -5.1 cm   abajo 120.4 cm
+  86.6 izquierda ID 1  adelante -41.7 cm   derecha -5.0 cm   abajo 120.5 cm
+  86.8 izquierda ID 1  adelante -42.7 cm   derecha -4.0 cm   abajo 120.1 cm
+  87.0 izquierda ID 1  adelante -41.9 cm   derecha -4.2 cm   abajo 120.3 cm
+  87.2 izquierda ID 1  adelante -42.0 cm   derecha -5.3 cm   abajo 120.2 cm
+  87.4 izquierda ID 1  adelante -41.8 cm   derecha -4.8 cm   abajo 120.1 cm
+  87.6 izquierda ID 1  adelante -41.6 cm   derecha -5.0 cm   abajo 120.1 cm
+  87.8 izquierda ID 1  adelante -41.2 cm   derecha -5.0 cm   abajo 120.0 cm
+  88.0 izquierda ID 1  adelante -39.8 cm   derecha -4.2 cm   abajo 119.9 cm
+  88.2 izquierda ID 1  adelante -37.6 cm   derecha -4.1 cm   abajo 119.6 cm
+  88.4 izquierda ID 1  adelante -34.6 cm   derecha -5.8 cm   abajo 118.5 cm
+  88.6 izquierda ID 1  adelante -34.6 cm   derecha -7.7 cm   abajo 117.6 cm
+  88.8 izquierda ID 1  adelante -35.1 cm   derecha -9.8 cm   abajo 116.7 cm
+  89.0 izquierda ID 1  adelante -32.8 cm   derecha -9.3 cm   abajo 117.3 cm
+  89.2 izquierda ID 1  adelante -32.6 cm   derecha -9.0 cm   abajo 117.1 cm
+  89.4 izquierda ID 1  adelante -30.9 cm   derecha -9.0 cm   abajo 117.4 cm
+  89.6 izquierda ID 1  adelante -29.5 cm   derecha -8.2 cm   abajo 117.6 cm
+  89.8 izquierda ID 1  adelante -28.7 cm   derecha -8.1 cm   abajo 117.7 cm
+  90.0 izquierda ID 1  adelante -29.1 cm   derecha -8.2 cm   abajo 117.8 cm
+  90.2 izquierda ID 1  adelante -29.0 cm   derecha -7.6 cm   abajo 118.0 cm
+  90.4 izquierda ID 1  adelante -27.9 cm   derecha -7.1 cm   abajo 118.3 cm
+  90.6 izquierda ID 1  adelante -27.4 cm   derecha -6.5 cm   abajo 118.5 cm
+  90.8 izquierda ID 1  adelante -25.5 cm   derecha -5.0 cm   abajo 119.1 cm
+  91.0 izquierda ID 1  adelante -23.7 cm   derecha -3.0 cm   abajo 119.2 cm
+  91.2 izquierda ID 1  adelante -21.0 cm   derecha -2.3 cm   abajo 119.4 cm
+  91.4 izquierda ID 1  adelante -19.9 cm   derecha -1.0 cm   abajo 119.6 cm
+  91.6 izquierda ID 1  adelante -19.0 cm   derecha +1.0 cm   abajo 119.8 cm
+  91.8 izquierda ID 1  adelante -18.5 cm   derecha +1.6 cm   abajo 119.8 cm
+  92.0 izquierda ID 1  adelante -17.3 cm   derecha +2.3 cm   abajo 119.7 cm
+  92.2 izquierda ID 1  adelante -17.6 cm   derecha +3.4 cm   abajo 119.7 cm
+  92.4 izquierda ID 1  adelante -10.2 cm   derecha +5.1 cm   abajo 119.5 cm
+  92.6 izquierda ID 1  adelante -3.0 cm   derecha +8.4 cm   abajo 119.0 cm
+  92.8 izquierda ID 1  adelante +3.8 cm   derecha +11.8 cm   abajo 118.2 cm
+  93.0 izquierda ID 1  adelante +8.2 cm   derecha +13.1 cm   abajo 117.3 cm
+  93.2 izquierda ID 1  adelante +10.9 cm   derecha +12.9 cm   abajo 116.4 cm
+  93.4 izquierda ID 1  adelante +13.6 cm   derecha +14.2 cm   abajo 115.2 cm
+  93.6 izquierda ID 1  adelante +13.9 cm   derecha +15.4 cm   abajo 114.6 cm
+  93.8 izquierda ID 1  adelante +17.8 cm   derecha +14.4 cm   abajo 113.3 cm
+  94.0 izquierda ID 1  adelante +19.0 cm   derecha +13.3 cm   abajo 112.8 cm
+  94.2 izquierda ID 1  adelante +20.2 cm   derecha +16.2 cm   abajo 112.0 cm
+  94.4 izquierda ID 1  adelante +21.3 cm   derecha +16.2 cm   abajo 111.7 cm
+  94.6 izquierda ID 1  adelante +23.9 cm   derecha +15.0 cm   abajo 111.1 cm
+  94.9 izquierda ID 1  adelante +25.9 cm   derecha +14.0 cm   abajo 110.6 cm
+  95.1 izquierda ID 1  adelante +28.4 cm   derecha +13.9 cm   abajo 109.8 cm
+  95.3 izquierda ID 1  adelante +30.0 cm   derecha +14.1 cm   abajo 109.4 cm
+  95.5 izquierda ID 1  adelante +30.3 cm   derecha +13.9 cm   abajo 109.6 cm
+  95.7 izquierda ID 1  adelante +32.2 cm   derecha +12.9 cm   abajo 109.4 cm
+  95.9 izquierda ID 1  adelante +33.6 cm   derecha +12.2 cm   abajo 108.8 cm
+  96.1 izquierda ID 1  adelante +35.0 cm   derecha +11.9 cm   abajo 108.4 cm
+  96.3 izquierda ID 1  adelante +35.7 cm   derecha +11.5 cm   abajo 108.2 cm
+  96.5 izquierda ID 1  adelante +36.6 cm   derecha +11.3 cm   abajo 107.7 cm
+  96.7 izquierda ID 1  adelante +36.6 cm   derecha +10.9 cm   abajo 107.8 cm
+  96.9 izquierda ID 1  adelante +38.5 cm   derecha +11.0 cm   abajo 106.7 cm
+  97.1 izquierda ID 1  adelante +38.8 cm   derecha +10.1 cm   abajo 106.5 cm
+  97.3 izquierda ID 1  adelante +38.4 cm   derecha +9.6 cm   abajo 106.3 cm
+  97.5 izquierda ID 1  adelante +37.8 cm   derecha +9.1 cm   abajo 106.2 cm
+  97.7 izquierda ID 1  adelante +37.4 cm   derecha +8.7 cm   abajo 106.2 cm
+  97.9 izquierda ID 1  adelante +36.1 cm   derecha +7.8 cm   abajo 106.4 cm
+  98.1 izquierda ID 1  adelante +35.1 cm   derecha +7.2 cm   abajo 106.6 cm
+  98.3 izquierda ID 1  adelante +34.2 cm   derecha +5.3 cm   abajo 106.6 cm
+  98.5 izquierda ID 1  adelante +33.0 cm   derecha +4.3 cm   abajo 106.6 cm
+  98.7 izquierda ID 1  adelante +30.3 cm   derecha +3.3 cm   abajo 106.7 cm
+  98.9 izquierda ID 1  adelante +29.1 cm   derecha +2.2 cm   abajo 106.3 cm
+  99.1 izquierda ID 1  adelante +27.6 cm   derecha +0.8 cm   abajo 106.0 cm
+  99.3 izquierda ID 1  adelante +25.4 cm   derecha -1.1 cm   abajo 105.8 cm
+  99.5 izquierda ID 1  adelante +23.8 cm   derecha -1.6 cm   abajo 105.8 cm
+  99.7 izquierda ID 1  adelante +22.5 cm   derecha -2.7 cm   abajo 104.9 cm
+  99.9 izquierda ID 1  adelante +21.0 cm   derecha -3.1 cm   abajo 105.0 cm
+ 100.1 izquierda ID 1  adelante +21.8 cm   derecha -2.9 cm   abajo 105.2 cm
+ 100.3 izquierda ID 1  adelante +22.0 cm   derecha -3.5 cm   abajo 106.2 cm
+ 100.5 izquierda ID 1  adelante +25.5 cm   derecha -1.3 cm   abajo 106.9 cm
+ 100.7 izquierda ID 1  adelante +28.0 cm   derecha +0.6 cm   abajo 107.0 cm
+ 100.9 izquierda ID 1  adelante +28.3 cm   derecha +1.5 cm   abajo 107.2 cm
+ 101.1 izquierda ID 1  adelante +29.7 cm   derecha +2.0 cm   abajo 107.1 cm
+ 101.3 izquierda ID 1  adelante +30.0 cm   derecha +0.9 cm   abajo 106.9 cm
+ 101.5 izquierda ID 1  adelante +29.1 cm   derecha +2.0 cm   abajo 106.8 cm
+ 101.7 izquierda ID 1  adelante +27.7 cm   derecha +1.1 cm   abajo 107.0 cm
+ 101.9 izquierda ID 1  adelante +28.4 cm   derecha +0.4 cm   abajo 106.6 cm
+ 102.1 izquierda ID 1  adelante +27.9 cm   derecha +0.4 cm   abajo 106.5 cm
+ 102.3 izquierda ID 1  adelante +27.3 cm   derecha -0.1 cm   abajo 106.5 cm
+ 102.5 izquierda ID 1  adelante +26.9 cm   derecha +0.2 cm   abajo 106.3 cm
+ 102.7 izquierda ID 1  adelante +27.2 cm   derecha -0.2 cm   abajo 105.9 cm
+ 102.9 izquierda ID 1  adelante +27.5 cm   derecha -0.7 cm   abajo 105.7 cm
+ 103.1 izquierda ID 1  adelante +27.3 cm   derecha -0.6 cm   abajo 105.4 cm
+ 103.3 izquierda ID 1  adelante +26.6 cm   derecha -0.8 cm   abajo 105.2 cm
+ 103.5 izquierda ID 1  adelante +26.5 cm   derecha -2.4 cm   abajo 104.2 cm
+ 103.7 izquierda ID 1  adelante +25.2 cm   derecha -3.9 cm   abajo 103.3 cm
+ 103.9 izquierda ID 1  adelante +20.3 cm   derecha -6.9 cm   abajo 102.7 cm
+ 104.1 izquierda ID 1  adelante +18.5 cm   derecha -8.3 cm   abajo 102.3 cm
+ 104.3 izquierda ID 1  adelante +15.5 cm   derecha -8.5 cm   abajo 102.3 cm
+ 104.5 izquierda ID 1  adelante +13.5 cm   derecha -9.4 cm   abajo 101.4 cm
+ 104.7 izquierda ID 1  adelante +13.6 cm   derecha -9.0 cm   abajo 100.8 cm
+ 104.9 izquierda ID 1  adelante +11.2 cm   derecha -10.2 cm   abajo 100.3 cm
+ 105.1 izquierda ID 1  adelante +10.8 cm   derecha -8.6 cm   abajo 100.2 cm
+ 105.3 izquierda ID 1  adelante +10.2 cm   derecha -8.7 cm   abajo 100.0 cm
+ 105.5 izquierda ID 1  adelante +9.3 cm   derecha -9.2 cm   abajo 100.1 cm
+ 105.7 izquierda ID 1  adelante +8.1 cm   derecha -8.6 cm   abajo 100.1 cm
+ 105.9 izquierda ID 1  adelante +5.1 cm   derecha -10.7 cm   abajo 100.3 cm
+ 106.1 izquierda ID 1  adelante +3.4 cm   derecha -10.5 cm   abajo 100.5 cm
+ 106.3 izquierda ID 1  adelante +2.9 cm   derecha -10.2 cm   abajo 100.5 cm
+ 106.6 izquierda ID 1  adelante +1.1 cm   derecha -9.9 cm   abajo 100.5 cm
+ 106.8 izquierda ID 1  adelante -0.9 cm   derecha -10.3 cm   abajo 100.2 cm
+ 107.0 izquierda ID 1  adelante -1.2 cm   derecha -10.6 cm   abajo 99.6 cm
+ 107.2 izquierda ID 1  adelante -2.5 cm   derecha -10.7 cm   abajo 99.5 cm
+ 107.4 izquierda ID 1  adelante -3.4 cm   derecha -10.6 cm   abajo 99.6 cm
+ 107.6 izquierda ID 1  adelante -3.7 cm   derecha -11.1 cm   abajo 99.3 cm
+ 107.8 izquierda ID 1  adelante -3.5 cm   derecha -11.5 cm   abajo 99.2 cm
+ 108.0 izquierda ID 1  adelante -4.1 cm   derecha -11.4 cm   abajo 99.3 cm
+ 108.2 izquierda ID 1  adelante -4.1 cm   derecha -11.3 cm   abajo 99.3 cm
+ 108.4 izquierda ID 1  adelante -4.3 cm   derecha -10.7 cm   abajo 99.4 cm
+ 108.6 izquierda ID 1  adelante -4.3 cm   derecha -11.1 cm   abajo 99.2 cm
+ 108.8 izquierda ID 1  adelante -4.5 cm   derecha -10.9 cm   abajo 99.2 cm
+ 109.0 izquierda ID 1  adelante -4.7 cm   derecha -11.0 cm   abajo 99.3 cm
+ 109.2 izquierda ID 1  adelante -4.6 cm   derecha -11.2 cm   abajo 99.4 cm
+ 109.4 izquierda ID 1  adelante -5.5 cm   derecha -11.1 cm   abajo 99.6 cm
+ 109.6 izquierda ID 1  adelante -4.8 cm   derecha -11.3 cm   abajo 99.8 cm
+ 109.8 izquierda ID 1  adelante -5.6 cm   derecha -11.1 cm   abajo 100.2 cm
+ 110.0 izquierda ID 1  adelante -5.6 cm   derecha -10.9 cm   abajo 100.4 cm
+ 110.2 izquierda ID 1  adelante -5.6 cm   derecha -11.6 cm   abajo 100.2 cm
+ 110.4 izquierda ID 1  adelante -6.5 cm   derecha -12.1 cm   abajo 100.2 cm
+ 110.6 izquierda ID 1  adelante -7.5 cm   derecha -12.8 cm   abajo 100.1 cm
+ 110.8 izquierda ID 1  adelante -9.9 cm   derecha -14.3 cm   abajo 99.3 cm
+ 111.0 izquierda ID 1  adelante -10.9 cm   derecha -14.1 cm   abajo 98.8 cm
+ 111.2 izquierda ID 1  adelante -13.1 cm   derecha -14.2 cm   abajo 98.1 cm
+ 111.4 izquierda ID 1  adelante -15.6 cm   derecha -14.6 cm   abajo 97.3 cm
+ 111.6 izquierda ID 1  adelante -18.6 cm   derecha -15.6 cm   abajo 96.0 cm
+ 111.8 izquierda ID 1  adelante -21.5 cm   derecha -14.7 cm   abajo 95.6 cm
+ 112.0 izquierda ID 1  adelante -23.9 cm   derecha -14.4 cm   abajo 95.2 cm
+ 112.2 izquierda ID 1  adelante -28.4 cm   derecha -15.6 cm   abajo 93.3 cm
+ 112.4 izquierda SIN PAD
+ 112.6 izquierda SIN PAD
+ 112.8 izquierda SIN PAD
+ 113.0 izquierda SIN PAD
+ 113.2 izquierda SIN PAD
+ 113.4 izquierda SIN PAD
+ 113.6 izquierda SIN PAD
+ 113.8 izquierda SIN PAD
+ 114.0 izquierda SIN PAD
+ 114.2 izquierda SIN PAD
+ 114.4 izquierda SIN PAD
+ 114.6 izquierda SIN PAD
+ 114.8 izquierda SIN PAD
+ 115.0 izquierda SIN PAD
+ 115.2 izquierda SIN PAD
+ 115.4 izquierda SIN PAD
+ 115.6 izquierda SIN PAD
+ 115.8 izquierda SIN PAD
+ 116.0 izquierda SIN PAD
+ 116.2 izquierda SIN PAD
+ 116.4 izquierda SIN PAD
+ 116.6 izquierda SIN PAD
+ 116.8 izquierda SIN PAD
+ 117.0 izquierda SIN PAD
+ 117.2 izquierda SIN PAD
+ 117.5 izquierda SIN PAD
+ 117.7 izquierda SIN PAD
+ 117.9 izquierda SIN PAD
+ 118.1 izquierda SIN PAD
+ 118.3 izquierda SIN PAD
+ 118.5 izquierda SIN PAD
+ 118.7 izquierda SIN PAD
+ 118.9 izquierda SIN PAD
+ 119.1 izquierda SIN PAD
+ 119.3 izquierda SIN PAD
+ 119.5 izquierda SIN PAD
+ 119.7 izquierda SIN PAD
+ 119.9 izquierda SIN PAD
+ 120.1 izquierda SIN PAD
+ 120.3 izquierda SIN PAD
+ 120.5 izquierda SIN PAD
+ 120.7 izquierda SIN PAD
+ 120.9 izquierda SIN PAD
+ 121.1 izquierda SIN PAD
+ 121.3 izquierda SIN PAD
+ 121.5 izquierda SIN PAD
+ 121.7 izquierda SIN PAD
+ 121.9 izquierda SIN PAD
+ 122.1 izquierda SIN PAD
+ 122.3 izquierda SIN PAD
+ 122.5 izquierda SIN PAD
+ 122.7 izquierda SIN PAD
+ 122.9 izquierda SIN PAD
+ 123.1 izquierda SIN PAD
+ 123.3 izquierda SIN PAD
+ 123.5 izquierda SIN PAD
+ 123.7 izquierda SIN PAD
+ 123.9 izquierda SIN PAD
+ 124.1 izquierda SIN PAD
+ 124.3 izquierda SIN PAD
+ 124.5 izquierda SIN PAD
+ 124.7 izquierda SIN PAD
+ 124.9 izquierda SIN PAD
+ 125.1 izquierda SIN PAD
+ 125.3 izquierda SIN PAD
+ 125.5 izquierda SIN PAD
+ 125.7 izquierda SIN PAD
+ 125.9 izquierda SIN PAD
+ 126.1 izquierda SIN PAD
+ 126.3 izquierda SIN PAD
+ 126.5 izquierda SIN PAD
+ 126.7 izquierda SIN PAD
+ 126.9 izquierda SIN PAD
+ 127.1 izquierda SIN PAD
+ 127.3 izquierda SIN PAD
+ 127.5 izquierda SIN PAD
+ 127.7 izquierda SIN PAD
+ 127.9 izquierda SIN PAD
+ 128.1 izquierda SIN PAD
+ 128.3 izquierda SIN PAD
+ 128.6 izquierda SIN PAD
+ 128.8 izquierda SIN PAD
+ 129.0 izquierda SIN PAD
+ 129.2 izquierda SIN PAD
+ 129.4 izquierda SIN PAD
+ 129.6 izquierda SIN PAD
+ 129.8 izquierda SIN PAD
+ 130.0 izquierda SIN PAD
+ 130.2 izquierda SIN PAD
+ 130.4 izquierda SIN PAD
+ 130.6 izquierda SIN PAD
+ 130.8 izquierda SIN PAD
+ 131.0 izquierda SIN PAD
+ 131.2 izquierda SIN PAD
+ 131.4 izquierda SIN PAD
+ 131.6 izquierda SIN PAD
+ 131.8 izquierda SIN PAD
+ 132.0 izquierda SIN PAD
+ 132.2 izquierda SIN PAD
+ 132.4 izquierda SIN PAD
+ 132.6 izquierda SIN PAD
+ 132.8 izquierda SIN PAD
+ 133.0 izquierda SIN PAD
+ 133.2 izquierda SIN PAD
+ 133.4 izquierda SIN PAD
+ 133.6 izquierda SIN PAD
+ 133.8 izquierda SIN PAD
+ 134.0 izquierda SIN PAD
+ 134.2 izquierda SIN PAD
+ 134.4 izquierda SIN PAD
+ 134.6 izquierda SIN PAD
+ 134.8 izquierda SIN PAD
+ 135.0 izquierda SIN PAD
+ 135.2 izquierda SIN PAD
+ 135.4 izquierda SIN PAD
+ 135.6 izquierda SIN PAD
+ 135.8 izquierda SIN PAD
+ 136.0 izquierda SIN PAD
+ 136.2 izquierda SIN PAD
+ 136.4 izquierda SIN PAD
+ 136.6 izquierda SIN PAD
+ 136.8 izquierda SIN PAD
+ 137.0 izquierda SIN PAD
+ 137.2 izquierda SIN PAD
+ 137.4 izquierda SIN PAD
+ 137.6 izquierda SIN PAD
+ 137.8 izquierda SIN PAD
+ 138.0 izquierda SIN PAD
+ 138.2 izquierda SIN PAD
+ 138.4 izquierda SIN PAD
+ 138.6 izquierda SIN PAD
+ 138.8 izquierda SIN PAD
+ 139.0 izquierda SIN PAD
+ 139.2 izquierda SIN PAD
+ 139.4 izquierda SIN PAD
+ 139.6 izquierda SIN PAD
+ 139.8 izquierda SIN PAD
+ 140.0 izquierda SIN PAD
+ 140.2 izquierda SIN PAD
+ 140.4 izquierda SIN PAD
+ 140.7 izquierda SIN PAD
+ 140.9 izquierda SIN PAD
+ 141.1 izquierda SIN PAD
+ 141.3 izquierda SIN PAD
+ 141.5 izquierda SIN PAD
+ 141.7 izquierda SIN PAD
+ 141.9 izquierda SIN PAD
+ 142.1 izquierda SIN PAD
+ 142.3 izquierda SIN PAD
+ 142.5 izquierda SIN PAD
+ 142.7 izquierda SIN PAD
+ 142.9 izquierda SIN PAD
+ 143.1 izquierda SIN PAD
+ 143.3 izquierda SIN PAD
+ 143.5 izquierda SIN PAD
+ 143.7 izquierda SIN PAD
+ 143.9 izquierda SIN PAD
+ 144.1 izquierda SIN PAD
+ 144.3 izquierda SIN PAD
+ 144.5 izquierda SIN PAD
+ 144.7 izquierda SIN PAD
+ 144.9 izquierda SIN PAD
+ 145.1 izquierda SIN PAD
+ 145.3 izquierda SIN PAD
+ 145.5 izquierda SIN PAD
+ 145.7 izquierda SIN PAD
+ 145.9 izquierda SIN PAD
+ 146.1 izquierda SIN PAD
+ 146.3 izquierda SIN PAD
+ 146.5 izquierda SIN PAD
+ 146.7 izquierda SIN PAD
+ 146.9 izquierda SIN PAD
+ 147.1 izquierda SIN PAD
+ 147.3 izquierda SIN PAD
+ 147.5 izquierda SIN PAD
+ 147.7 izquierda SIN PAD
+ 147.9 izquierda SIN PAD
+ 148.1 izquierda SIN PAD
+ 148.3 izquierda SIN PAD
+ 148.5 izquierda SIN PAD
+ 148.7 izquierda SIN PAD
+ 148.9 izquierda SIN PAD
+ 149.1 izquierda SIN PAD
+ 149.3 izquierda SIN PAD
+ 149.5 izquierda SIN PAD
+ 149.7 izquierda SIN PAD
+ 149.9 izquierda SIN PAD
+ 150.1 izquierda SIN PAD
+ 150.3 izquierda SIN PAD
+ 150.5 izquierda SIN PAD
+ 150.7 izquierda SIN PAD
+ 150.9 izquierda SIN PAD
+ 151.1 izquierda SIN PAD
+ 151.3 izquierda SIN PAD
+ 151.5 izquierda SIN PAD
+ 151.7 izquierda SIN PAD
+ 151.9 izquierda SIN PAD
+ 152.1 izquierda SIN PAD
+ 152.3 izquierda SIN PAD
+ 152.5 izquierda SIN PAD
+ 152.7 izquierda SIN PAD
+ 153.0 izquierda SIN PAD
+ 153.2 izquierda SIN PAD
+ 153.4 izquierda SIN PAD
+ 153.6 izquierda SIN PAD
+ 153.8 izquierda SIN PAD
+ 154.0 izquierda SIN PAD
+ 154.2 izquierda SIN PAD
+ 154.4 izquierda SIN PAD
+ 154.6 izquierda SIN PAD
+ 154.8 izquierda SIN PAD
+ 155.0 izquierda SIN PAD
+ 155.2 izquierda SIN PAD
+ 155.4 izquierda SIN PAD
+ 155.6 izquierda SIN PAD
+ 155.8 izquierda SIN PAD
+ 156.0 izquierda SIN PAD
+ 156.2 izquierda SIN PAD
+ 156.4 izquierda SIN PAD
+ 156.6 izquierda SIN PAD
+ 156.8 izquierda SIN PAD
+ 157.0 izquierda SIN PAD
+ 157.2 izquierda SIN PAD
+ 157.4 izquierda SIN PAD
+ 157.6 izquierda SIN PAD
+ 157.8 izquierda SIN PAD
+ 158.0 izquierda SIN PAD
+ 158.2 izquierda SIN PAD
+ 158.4 izquierda SIN PAD
+ 158.6 izquierda SIN PAD
+ 158.8 izquierda SIN PAD
+ 159.0 izquierda SIN PAD
+ 159.2 izquierda SIN PAD
+ 159.4 izquierda SIN PAD
+ 159.6 izquierda SIN PAD
+ 159.8 izquierda SIN PAD
+ 160.0 izquierda SIN PAD
+ 160.2 izquierda SIN PAD
+ 160.4 izquierda SIN PAD
+ 160.6 izquierda SIN PAD
+ 160.8 izquierda SIN PAD
+ 161.0 izquierda SIN PAD
+ 161.2 izquierda SIN PAD
+ 161.4 izquierda SIN PAD
+ 161.6 izquierda SIN PAD
+ 161.8 izquierda SIN PAD
+ 162.0 izquierda SIN PAD
+ 162.2 izquierda SIN PAD
+ 162.4 izquierda SIN PAD
+ 162.6 izquierda SIN PAD
+ 162.8 izquierda SIN PAD
+ 163.0 izquierda SIN PAD
+ 163.2 izquierda SIN PAD
+ 163.4 izquierda SIN PAD
+ 163.6 izquierda SIN PAD
+ 163.8 izquierda SIN PAD
+ 164.0 izquierda SIN PAD
+ 164.2 izquierda SIN PAD
+ 164.4 izquierda SIN PAD
+ 164.6 izquierda SIN PAD
+ 164.8 izquierda SIN PAD
+ 165.0 izquierda SIN PAD
+ 165.2 izquierda SIN PAD
+ 165.4 izquierda SIN PAD
+ 165.6 izquierda SIN PAD
+ 165.9 izquierda SIN PAD
+ 166.1 izquierda SIN PAD
+ 166.3 izquierda SIN PAD
+ 166.5 izquierda SIN PAD
+ 166.7 izquierda SIN PAD
+ 166.9 izquierda SIN PAD
+ 167.1 izquierda SIN PAD
+ 167.3 izquierda SIN PAD
+ 167.5 izquierda SIN PAD
+ 167.7 izquierda SIN PAD
+ 167.9 izquierda SIN PAD
+ 168.1 izquierda SIN PAD
+ 168.3 izquierda SIN PAD
+ 168.5 izquierda SIN PAD
+ 168.7 izquierda SIN PAD
+ 168.9 izquierda SIN PAD
+ 169.1 izquierda SIN PAD
+ 169.3 izquierda SIN PAD
+ 169.5 izquierda SIN PAD
+ 169.7 izquierda SIN PAD
+ 169.9 izquierda SIN PAD
+ 170.1 izquierda SIN PAD
+ 170.3 izquierda SIN PAD
+ 170.5 izquierda SIN PAD
+ 170.7 izquierda SIN PAD
+ 170.9 izquierda SIN PAD
+ 171.1 izquierda SIN PAD
+ 171.3 izquierda SIN PAD
+ 171.5 izquierda SIN PAD
+ 171.7 izquierda SIN PAD
+ 171.9 izquierda SIN PAD
+ 172.1 izquierda SIN PAD
+ 172.3 izquierda SIN PAD
+ 172.5 izquierda SIN PAD
+ 172.7 izquierda SIN PAD
+ 172.9 izquierda SIN PAD
+ 173.1 izquierda SIN PAD
+ 173.3 izquierda SIN PAD
+ 173.5 izquierda SIN PAD
+ 173.7 izquierda SIN PAD
+ 173.9 izquierda SIN PAD
+ 174.1 izquierda SIN PAD
+ 174.3 izquierda SIN PAD
+ 174.5 izquierda SIN PAD
+ 174.7 izquierda SIN PAD
+ 174.9 izquierda SIN PAD
+ 175.1 izquierda SIN PAD
+ 175.3 izquierda SIN PAD
+ 175.5 izquierda SIN PAD
+ 175.7 izquierda SIN PAD
+ 175.9 izquierda SIN PAD
+ 176.1 izquierda SIN PAD
+ 176.3 izquierda SIN PAD
+ 176.5 izquierda SIN PAD
+ 176.7 izquierda SIN PAD
+ 176.9 izquierda SIN PAD
+ 177.1 izquierda SIN PAD
+ 177.3 izquierda SIN PAD
+ 177.5 izquierda SIN PAD
+ 177.7 izquierda SIN PAD
+ 177.9 izquierda SIN PAD
+ 178.1 izquierda SIN PAD
+ 178.3 izquierda SIN PAD
+ 178.5 izquierda SIN PAD
+ 178.8 izquierda SIN PAD
+ 179.0 izquierda SIN PAD
+ 179.2 izquierda SIN PAD
+ 179.4 izquierda SIN PAD
+ 179.6 izquierda SIN PAD
+ 179.8 izquierda SIN PAD
+ 180.0 izquierda SIN PAD
+ 180.2 izquierda SIN PAD
+ 180.4 izquierda SIN PAD
+ 180.6 izquierda SIN PAD
+ 180.8 izquierda SIN PAD
+ 181.0 izquierda SIN PAD
+ 181.2 izquierda SIN PAD
+ 181.4 izquierda SIN PAD
+ 181.6 izquierda SIN PAD
+ 181.8 izquierda SIN PAD
+ 182.0 izquierda SIN PAD
+ 182.2 izquierda SIN PAD
+ 182.4 izquierda SIN PAD
+ 182.6 izquierda SIN PAD
+ 182.8 izquierda SIN PAD
+ 183.0 izquierda SIN PAD
+ 183.2 izquierda SIN PAD
+ 183.4 izquierda SIN PAD
+ 183.6 izquierda SIN PAD
+ 183.8 izquierda SIN PAD
+ 184.0 izquierda SIN PAD
+ 184.2 izquierda SIN PAD
+ 184.4 izquierda SIN PAD
+ 184.6 izquierda SIN PAD
+ 184.8 izquierda SIN PAD
+ 185.0 izquierda SIN PAD
+ 185.2 izquierda SIN PAD
+ 185.4 izquierda SIN PAD
+ 185.6 izquierda SIN PAD
+ 185.8 izquierda SIN PAD
+ 186.0 izquierda SIN PAD
+ 186.2 izquierda SIN PAD
+ 186.4 izquierda SIN PAD
+ 186.6 izquierda SIN PAD
+ 186.8 izquierda SIN PAD
+ 187.0 izquierda SIN PAD
+ 187.2 izquierda SIN PAD
+ 187.4 izquierda SIN PAD
+ 187.6 izquierda SIN PAD
+ 187.8 izquierda SIN PAD
+ 188.0 izquierda SIN PAD
+ 188.2 izquierda SIN PAD
+ 188.4 izquierda SIN PAD
+ 188.6 izquierda SIN PAD
+ 188.8 izquierda SIN PAD
+ 189.0 izquierda SIN PAD
+ 189.3 izquierda SIN PAD
+ 189.5 izquierda SIN PAD
+ 189.7 izquierda SIN PAD
+ 189.9 izquierda SIN PAD
+ 190.1 izquierda SIN PAD
+ 190.3 izquierda SIN PAD
+ 190.5 izquierda SIN PAD
+ 190.7 izquierda SIN PAD
+ 190.9 izquierda SIN PAD
+ 191.1 izquierda SIN PAD
+ 191.3 izquierda SIN PAD
+ 191.5 izquierda SIN PAD
+ 191.7 izquierda SIN PAD
+ 191.9 izquierda SIN PAD
+ 192.1 izquierda SIN PAD
+ 192.3 izquierda SIN PAD
+ 192.5 izquierda SIN PAD
+ 192.7 izquierda SIN PAD
+ 192.9 izquierda SIN PAD
+ 193.1 izquierda SIN PAD
+ 193.3 izquierda SIN PAD
+ 193.5 izquierda SIN PAD
+ 193.7 izquierda SIN PAD
+ 193.9 izquierda SIN PAD
+ 194.1 izquierda SIN PAD
+ 194.3 izquierda SIN PAD
+ 194.5 izquierda SIN PAD
+ 194.7 izquierda SIN PAD
+ 194.9 izquierda SIN PAD
+ 195.1 izquierda SIN PAD
+ 195.3 izquierda SIN PAD
+ 195.5 izquierda SIN PAD
+ 195.7 izquierda SIN PAD
+ 195.9 izquierda SIN PAD
+ 196.1 izquierda SIN PAD
+ 196.3 izquierda SIN PAD
+ 196.5 izquierda SIN PAD
+ 196.7 izquierda SIN PAD
+ 196.9 izquierda SIN PAD
+ 197.1 izquierda SIN PAD
+ 197.3 izquierda SIN PAD
+ 197.5 izquierda SIN PAD
+ 197.7 izquierda SIN PAD
+ 197.9 izquierda SIN PAD
+ 198.1 izquierda SIN PAD
+ 198.3 izquierda SIN PAD
+ 198.5 izquierda SIN PAD
+ 198.7 izquierda SIN PAD
+ 198.9 izquierda SIN PAD
+ 199.1 izquierda SIN PAD
+ 199.3 izquierda SIN PAD
+ 199.5 izquierda SIN PAD
+ 199.7 izquierda SIN PAD
+ 199.9 izquierda SIN PAD
+ 200.1 izquierda SIN PAD
+ 200.3 izquierda SIN PAD
+ 200.5 izquierda SIN PAD
+ 200.7 izquierda SIN PAD
+ 200.9 izquierda SIN PAD
+ 201.2 izquierda SIN PAD
+ 201.4 izquierda SIN PAD
+ 201.6 izquierda SIN PAD
+ 201.8 izquierda SIN PAD
+ 202.0 izquierda SIN PAD
+ 202.2 izquierda SIN PAD
+ 202.4 izquierda SIN PAD
+ 202.6 izquierda SIN PAD
+ 202.8 izquierda SIN PAD
+ 203.0 izquierda SIN PAD
+ 203.2 izquierda SIN PAD
+ 203.4 izquierda SIN PAD
+ 203.6 izquierda SIN PAD
+ 203.8 izquierda SIN PAD
+ 204.0 izquierda SIN PAD
+ 204.2 izquierda SIN PAD
+ 204.4 izquierda SIN PAD
+ 204.6 izquierda SIN PAD
+ 204.8 izquierda SIN PAD
+ 205.0 izquierda SIN PAD
+ 205.2 izquierda SIN PAD
+ 205.4 izquierda SIN PAD
+ 205.6 izquierda SIN PAD
+ 205.8 izquierda SIN PAD
+ 206.0 izquierda SIN PAD
+ 206.2 izquierda SIN PAD
+ 206.4 izquierda SIN PAD
+ 206.6 izquierda SIN PAD
+ 206.8 izquierda SIN PAD
+ 207.0 izquierda SIN PAD
+ 207.2 izquierda SIN PAD
+ 207.4 izquierda SIN PAD
+ 207.6 izquierda SIN PAD
+ 207.8 izquierda SIN PAD
+ 208.0 izquierda SIN PAD
+ 208.2 izquierda SIN PAD
+ 208.4 izquierda SIN PAD
+ 208.6 izquierda SIN PAD
+ 208.8 izquierda SIN PAD
+ 209.0 izquierda SIN PAD
+ 209.2 izquierda SIN PAD
+ 209.4 izquierda SIN PAD
+ 209.6 izquierda SIN PAD
+ 209.8 izquierda SIN PAD
+ 210.0 izquierda SIN PAD
+ 210.2 izquierda SIN PAD
+ 210.4 izquierda SIN PAD
+ 210.6 izquierda SIN PAD
+ 210.8 izquierda SIN PAD
+ 211.0 izquierda SIN PAD
+ 211.2 izquierda SIN PAD
+ 211.4 izquierda SIN PAD
+ 211.6 izquierda SIN PAD
+ 211.8 izquierda SIN PAD
+ 212.0 izquierda SIN PAD
+ 212.2 izquierda SIN PAD
+ 212.4 izquierda SIN PAD
+ 212.6 izquierda SIN PAD
+ 212.8 izquierda SIN PAD
+ 213.0 izquierda SIN PAD
+ 213.2 izquierda SIN PAD
+ 213.4 izquierda SIN PAD
+ 213.6 izquierda SIN PAD
+ 213.8 izquierda SIN PAD
+ 214.0 izquierda SIN PAD
+ 214.2 izquierda SIN PAD
+ 214.5 izquierda SIN PAD
+ 214.7 izquierda SIN PAD
+ 214.9 izquierda SIN PAD
+ 215.1 izquierda SIN PAD
+ 215.3 izquierda SIN PAD
+ 215.5 izquierda SIN PAD
+ 215.7 izquierda SIN PAD
+ 215.9 izquierda SIN PAD
+ 216.1 izquierda SIN PAD
+ 216.3 izquierda SIN PAD
+ 216.5 izquierda ID 1  adelante -33.7 cm   derecha -0.4 cm   abajo 95.6 cm
+ 216.7 izquierda ID 1  adelante -27.0 cm   derecha -1.2 cm   abajo 96.4 cm
+ 216.9 izquierda ID 1  adelante -23.9 cm   derecha -0.9 cm   abajo 96.2 cm
+ 217.1 izquierda ID 1  adelante -20.6 cm   derecha +1.5 cm   abajo 95.6 cm
+ 217.3 izquierda ID 1  adelante -17.6 cm   derecha +2.5 cm   abajo 95.7 cm
+ 217.5 izquierda ID 1  adelante -19.0 cm   derecha +7.9 cm   abajo 94.7 cm
+ 217.7 izquierda ID 1  adelante -21.3 cm   derecha +11.2 cm   abajo 93.2 cm
+ 217.9 izquierda ID 1  adelante -20.2 cm   derecha +9.7 cm   abajo 92.8 cm
+ 218.1 izquierda ID 1  adelante -17.5 cm   derecha +7.4 cm   abajo 92.3 cm
+ 218.3 izquierda ID 1  adelante -16.4 cm   derecha +7.0 cm   abajo 91.9 cm
+ 218.5 izquierda ID 1  adelante -16.0 cm   derecha +6.8 cm   abajo 91.3 cm
+ 218.7 izquierda ID 1  adelante -16.1 cm   derecha +6.0 cm   abajo 91.0 cm
+ 218.9 izquierda ID 1  adelante -16.2 cm   derecha +5.9 cm   abajo 90.4 cm
+ 219.1 izquierda ID 1  adelante -15.4 cm   derecha +5.6 cm   abajo 90.5 cm
+ 219.3 izquierda ID 1  adelante -16.2 cm   derecha +1.9 cm   abajo 90.5 cm
+ 219.5 izquierda ID 1  adelante -16.4 cm   derecha +1.0 cm   abajo 90.5 cm
+ 219.7 izquierda ID 1  adelante -15.7 cm   derecha -0.3 cm   abajo 90.6 cm
+ 219.9 izquierda ID 1  adelante -16.1 cm   derecha -3.3 cm   abajo 90.4 cm
+ 220.1 izquierda ID 1  adelante -16.0 cm   derecha -3.1 cm   abajo 90.4 cm
+ 220.3 izquierda ID 1  adelante -17.2 cm   derecha -3.2 cm   abajo 90.3 cm
+ 220.5 izquierda ID 1  adelante -16.9 cm   derecha -5.4 cm   abajo 90.2 cm
+ 220.7 izquierda ID 1  adelante -18.1 cm   derecha -6.7 cm   abajo 89.5 cm
+ 220.9 izquierda ID 1  adelante -18.8 cm   derecha -7.0 cm   abajo 89.1 cm
+ 221.1 izquierda ID 1  adelante -19.1 cm   derecha -10.2 cm   abajo 88.5 cm
+ 221.3 izquierda ID 1  adelante -17.7 cm   derecha -14.6 cm   abajo 88.0 cm
+ 221.5 izquierda ID 1  adelante -17.3 cm   derecha -14.3 cm   abajo 88.1 cm
+ 221.7 izquierda ID 1  adelante -16.3 cm   derecha -11.8 cm   abajo 88.4 cm
+ 221.9 izquierda ID 1  adelante -15.9 cm   derecha -12.1 cm   abajo 88.2 cm
+ 222.1 izquierda ID 1  adelante -16.1 cm   derecha -10.3 cm   abajo 88.3 cm
+ 222.3 izquierda ID 1  adelante -15.3 cm   derecha -8.0 cm   abajo 88.5 cm
+ 222.5 izquierda ID 1  adelante -15.5 cm   derecha -7.1 cm   abajo 88.1 cm
+ 222.7 izquierda ID 1  adelante -16.1 cm   derecha -6.3 cm   abajo 88.1 cm
+ 222.9 izquierda ID 1  adelante -13.8 cm   derecha -5.7 cm   abajo 88.4 cm
+ 223.1 izquierda ID 1  adelante -13.7 cm   derecha -5.4 cm   abajo 88.4 cm
+ 223.3 izquierda ID 1  adelante -14.6 cm   derecha -5.2 cm   abajo 88.6 cm
+ 223.5 izquierda ID 1  adelante -14.1 cm   derecha -4.8 cm   abajo 88.6 cm
+ 223.7 izquierda ID 1  adelante -12.6 cm   derecha -4.4 cm   abajo 88.7 cm
+ 223.9 izquierda ID 1  adelante -12.9 cm   derecha -4.2 cm   abajo 88.8 cm
+ 224.1 izquierda ID 1  adelante -12.4 cm   derecha -4.2 cm   abajo 89.2 cm
+ 224.3 izquierda ID 1  adelante -12.0 cm   derecha -4.1 cm   abajo 89.5 cm
+ 224.5 izquierda ID 1  adelante -11.4 cm   derecha -4.7 cm   abajo 89.7 cm
+ 224.7 izquierda ID 1  adelante -10.9 cm   derecha -4.9 cm   abajo 89.9 cm
+ 224.9 izquierda ID 1  adelante -9.3 cm   derecha -5.8 cm   abajo 90.2 cm
+ 225.1 izquierda ID 1  adelante -11.6 cm   derecha -5.9 cm   abajo 90.6 cm
+ 225.3 izquierda ID 1  adelante -11.5 cm   derecha -6.3 cm   abajo 90.9 cm
+ 225.5 izquierda ID 1  adelante -12.2 cm   derecha -6.5 cm   abajo 90.7 cm
+ 225.7 izquierda ID 1  adelante -11.7 cm   derecha -4.4 cm   abajo 90.7 cm
+ 225.9 izquierda ID 1  adelante -11.6 cm   derecha -4.0 cm   abajo 90.8 cm
+ 226.1 izquierda ID 1  adelante -13.5 cm   derecha -6.3 cm   abajo 90.9 cm
+ 226.3 izquierda ID 1  adelante -17.4 cm   derecha -3.8 cm   abajo 92.7 cm
+ 226.5 izquierda ID 1  adelante -24.1 cm   derecha -5.1 cm   abajo 93.0 cm
+ 226.7 izquierda ID 1  adelante -29.4 cm   derecha -9.9 cm   abajo 93.0 cm
+ 226.9 izquierda SIN PAD
+ 227.1 izquierda SIN PAD
+ 227.4 izquierda SIN PAD
+ 227.6 izquierda SIN PAD
+ 227.8 izquierda SIN PAD
+ 228.0 izquierda SIN PAD
+ 228.2 izquierda SIN PAD
+ 228.4 izquierda SIN PAD
+ 228.6 izquierda SIN PAD
+ 228.8 izquierda SIN PAD
+ 229.0 izquierda SIN PAD
+ 229.2 izquierda SIN PAD
+ 229.4 izquierda SIN PAD
+ 229.6 izquierda SIN PAD
+ 229.8 izquierda SIN PAD
+ 230.0 izquierda SIN PAD
+ 230.2 izquierda SIN PAD
+ 230.4 izquierda SIN PAD
+ 230.6 izquierda SIN PAD
+ 230.8 izquierda SIN PAD
+ 231.0 izquierda SIN PAD
+ 231.2 izquierda SIN PAD
+ 231.4 izquierda SIN PAD
+ 231.6 izquierda SIN PAD
+ 231.8 izquierda SIN PAD
+ 232.0 izquierda SIN PAD
+ 232.2 izquierda SIN PAD
+ 232.4 izquierda SIN PAD
+ 232.6 izquierda SIN PAD
+ 232.8 izquierda SIN PAD
+ 233.0 izquierda SIN PAD
+ 233.2 izquierda SIN PAD
+ 233.4 izquierda SIN PAD
+ 233.6 izquierda SIN PAD
+ 233.8 izquierda SIN PAD
+ 234.0 izquierda SIN PAD
+ 234.2 izquierda SIN PAD
+ 234.4 izquierda SIN PAD
+ 234.6 izquierda SIN PAD
+ 234.8 izquierda SIN PAD
+ 235.0 izquierda SIN PAD
+ 235.2 izquierda SIN PAD
+ 235.4 izquierda SIN PAD
+ 235.6 izquierda SIN PAD
+ 235.8 izquierda SIN PAD
+ 236.0 izquierda SIN PAD
+ 236.2 izquierda SIN PAD
+ 236.4 izquierda SIN PAD
+ 236.6 izquierda SIN PAD
+ 236.8 izquierda SIN PAD
+ 237.0 izquierda SIN PAD
+ 237.2 izquierda SIN PAD
+ 237.4 izquierda SIN PAD
+ 237.6 izquierda SIN PAD
+ 237.8 izquierda SIN PAD
+ 238.0 izquierda SIN PAD
+ 238.3 izquierda SIN PAD
+ 238.5 izquierda SIN PAD
+ 238.7 izquierda SIN PAD
+ 238.9 izquierda SIN PAD
+ 239.1 izquierda SIN PAD
+ 239.3 izquierda SIN PAD
+ 239.5 izquierda SIN PAD
+ 239.7 izquierda SIN PAD
+ 239.9 izquierda SIN PAD

@@ -1,0 +1,275 @@
+# A1  hora Pi: Thu 22 Oct 18:53:00 CST 2026  uptime: 422.34 1631.58
+$ python3 -c "import numpy, cv2, pymavlink, picamera2; print(\x27OK\x27)"
+OK
+numpy 2.2.4 cv2 4.10.0 pymavlink 2.4.50
+$ python3 real/aterrizaje_real.py --help
+
+Aterrizaje en el dron real (Raspberry Pi 5 + Pixhawk, ArduCopter en GUIDED_NOGPS).
+
+Es el mismo aterrizaje_pd_ff.py de la simulacion (estimador, PD + feedforward,
+fases, sincronia del contacto, limite de acercamiento) con:
+  - la camara de la Pi en vez de Gazebo (entradas_pi.py),
+  - la calibracion, la geometria y el pad de config_dron.json,
+  - salida 'actitud': SET_ATTITUDE_TARGET (cabeceo/alabeo + tasa de ascenso),
+    control X-Y relativo al pad (sin GPS no hay posicion del dron).
+
+Seguridad, igual que el control de Carlos:
+  - SIN --volar no manda nada al Pixhawk: solo vision + estimador + log.
+  - NUNCA arma ni cambia de modo. Manda comandos solo mientras el piloto tiene
+    GUIDED_NOGPS desde el radio; si el piloto cambia de modo, termina.
+  - Al contacto NO desarma (--al-tocar piloto): deja el dron nivelado y bajando
+    hasta que el piloto lo desarme.
+  - Sin pad 0.3 s: nivelado y altura constante. Limite de acercamiento siempre activo.
+
+Uso:
+  python3 real/aterrizaje_real.py --freq 0                 # observar, plataforma quieta
+  python3 real/aterrizaje_real.py --freq 0.2 --volar       # volar, plataforma a 0.2 Hz
+  python3 real/aterrizaje_real.py --freq 0.2 --volar --etiqueta "real 0.2 Hz"
+Cualquier otra opcion de aterrizaje_pd_ff.py se puede agregar (p. ej. --wn-xy 1.0).
+
+usage: aterrizaje_real.py [-h] [--mav MAV] [--world WORLD] [--topic TOPIC]
+                          [--baud BAUD]
+                          [--fuente-z {auto,local,vz,global,vfr}]
+                          [--ruido-f450] [--tasa-min TASA_MIN]
+                          [--lado-grande LADO_GRANDE]
+                          [--lado-chico LADO_CHICO]
+                          [--preferir {grande,chico}]
+                          [--estimador {armonico,ca}] [--freq FREQ]
+                          [--z-plat Z_PLAT] [--plat-xy PLAT_XY PLAT_XY]
+                          [--rate RATE] [--salida {velacc,accel,pva,actitud}]
+                          [--relativo] [--ang-max ANG_MAX] [--v-sube V_SUBE]
+                          [--v-baja V_BAJA] [--adelanto-z ADELANTO_Z]
+                          [--adelanto ADELANTO] [--v-max-xy V_MAX_XY]
+                          [--v-max-z V_MAX_Z] [--wn-xy WN_XY]
+                          [--zeta-xy ZETA_XY] [--wn-z WN_Z] [--zeta-z ZETA_Z]
+                          [--a-max-xy A_MAX_XY] [--a-max-up A_MAX_UP]
+                          [--a-max-down A_MAX_DOWN] [--h-hover H_HOVER]
+                          [--align-tol ALIGN_TOL] [--align-time ALIGN_TIME]
+                          [--v-descend V_DESCEND] [--h-commit H_COMMIT]
+                          [--v-commit V_COMMIT] [--abort-tol ABORT_TOL]
+                          [--v-climb V_CLIMB] [--abort-h ABORT_H] [--sync]
+                          [--sync-modo {subida,cresta}]
+                          [--sync-nivel SYNC_NIVEL]
+                          [--sync-ventana SYNC_VENTANA]
+                          [--sync-quieta SYNC_QUIETA]
+                          [--sync-delta SYNC_DELTA] [--sync-frac SYNC_FRAC]
+                          [--sync-tol-h SYNC_TOL_H] [--sync-max SYNC_MAX]
+                          [--sin-ff] [--k-ff-vel K_FF_VEL]
+                          [--k-ff-acc K_FF_ACC] [--q-harm Q_HARM]
+                          [--q-ca Q_CA] [--q-xy Q_XY] [--px-ref PX_REF]
+                          [--t-perdido T_PERDIDO] [--t-rendirse T_RENDIRSE]
+                          [--t-nivelar T_NIVELAR] [--t-max T_MAX]
+                          [--h-contacto H_CONTACTO] [--t-tel-max T_TEL_MAX]
+                          [--sin-limite] [--seg-t SEG_T]
+                          [--seg-h-min SEG_H_MIN]
+                          [--seg-v-contacto SEG_V_CONTACTO]
+                          [--seg-v-alejar SEG_V_ALEJAR]
+                          [--h-atorado H_ATORADO]
+                          [--al-tocar {desarmar,land,piloto}]
+                          [--solo-observar] [--etiqueta ETIQUETA]
+                          [--logdir LOGDIR]
+
+Aterrizaje autonomo sobre la plataforma oscilatoria: vision + PD + feedforward.
+
+Cadena (la misma del simulador en Python, sim_aterrizaje/landing_sim.py):
+
+  camara /downcam/image --> pad ArUco anidado (ID 1 de lejos, ID 2 de cerca)
+     --> punto de aterrizaje en la camara --> FRD --> NED con la actitud del
+         dron EN EL INSTANTE DE LA FOTO (historial de ATTITUDE)
+     --> filtro de Kalman de la plataforma:
+            Z: --estimador armonico (frecuencia conocida, --freq)  [p, v, c]
+               --estimador ca: aceleracion constante, SIN frecuencia [p, v, a]
+            X-Y: velocidad constante
+         con compensacion de latencia (la medicion es del pasado)
+     --> PD + feedforward:
+            a_cmd = Kp (ref - p) + Kd (v_ref - v) + a_ff
+            ref   = p_plataforma + [0, 0, h_ref]
+            v_ref = v_plataforma + [0, 0, h_dot],   a_ff = a_plataforma
+         fases: alinear -> descenso -> compromiso -> contacto (desarmar)
+                (abortar y volver a alinear si el error XY crece)
+     --> a ArduCopter en GUIDED a 50 Hz con SET_POSITION_TARGET_LOCAL_NED.
+         Por defecto (--salida velacc) la misma ley en cascada:
+            v_cmd = v_ref + (wn / 2 zeta) (ref - p),   a = a_ff
+         y el lazo de velocidad de ArduPilot (400 Hz) aporta el termino Kd.
+         --salida accel manda a_cmd directo (como el simulador), pero con el
+         limitador de jerk y los retrasos de ArduPilot el lazo queda al borde
+         de la inestabilidad (ver README, seccion 3).
+
+TODO el tiempo es el RELOJ DE SIMULACION de Gazebo (/world/<mundo>/clock); en
+la maquina virtual Gazebo corre a 30-60 % del tiempo real.
+
+Uso (con Gazebo, la oscilacion y SITL corriendo; dron en GUIDED, armado y
+sobre la plataforma):
+  /usr/bin/python3 aterrizaje_pd_ff.py --freq 0.3
+  /usr/bin/python3 aterrizaje_pd_ff.py --estimador ca --sync     # sin conocer la frecuencia
+Opciones utiles:
+  --solo-observar     no manda comandos: solo vision + estimador (prueba)
+  --sin-ff            PD sin feedforward (para comparar)
+  --estimador ca      estimador sin frecuencia (aceleracion constante)
+  --sync              sincronizar el compromiso con la oscilacion sin usar la
+                      frecuencia: por defecto mientras la plataforma sube tras
+                      un valle (--sync-modo subida); --sync-modo cresta: justo
+                      despues de una cresta
+  --etiqueta TEXTO    condicion de la prueba, se guarda en logs/resumen.csv
+  --lado-grande/--lado-chico   medidas reales del pad [m]
+Ctrl+C: deja al dron manteniendo posicion en GUIDED.
+
+options:
+  -h, --help            show this help message and exit
+
+conexiones:
+  --mav MAV             MAVLink de SITL (5762 = SERIAL1, independiente de
+                        MAVProxy)
+  --world WORLD
+  --topic TOPIC
+  --baud BAUD           baudios si --mav es un puerto serie
+  --fuente-z {auto,local,vz,global,vfr}
+                        de donde sale la altura del dron (auto:
+                        LOCAL_POSITION_NED, si no la integral de la vz de
+                        GLOBAL_POSITION_INT, si no relative_alt, si no
+                        VFR_HUD). 'vz' es la del dron real sin GPS (barometro
+                        con deriva)
+  --ruido-f450          solo simulacion: agrega a la altura y la vz de SITL el
+                        ruido medido en el F450 sin GPS (relative_alt sd 12 cm
+                        con deriva, vz sd 1.2 cm/s)
+  --tasa-min TASA_MIN   Hz minimos de la telemetria para mandar comandos
+                        (real: 20)
+
+pad y plataforma:
+  --lado-grande LADO_GRANDE
+                        lado del ID 1 [m]
+  --lado-chico LADO_CHICO
+                        lado del ID 2 [m]
+  --preferir {grande,chico}
+                        marcador que se usa si se ven los dos
+  --estimador {armonico,ca}
+                        modelo del eje Z de la plataforma. armonico: necesita
+                        --freq (la de oscilar_plataforma.py). ca: aceleracion
+                        constante, no usa la frecuencia
+  --freq FREQ           frecuencia de la plataforma [Hz] para el estimador
+                        armonico (la misma de oscilar_plataforma.py; 0 =
+                        quieta). Se ignora con --estimador ca
+  --z-plat Z_PLAT       altura media de la superficie [m] (metricas)
+  --plat-xy PLAT_XY PLAT_XY
+                        centro del pad en el mundo de Gazebo [m] (metricas)
+
+controlador (valores del simulador en Python):
+  --rate RATE
+  --salida {velacc,accel,pva,actitud}
+                        velacc (por defecto): v = v_ref + (wn/2zeta)(ref - p)
+                        y a = a_ff; el lazo de velocidad de ArduPilot hace de
+                        termino derivativo. accel: a_cmd del PD+FF (como el
+                        simulador; sensible al retardo). pva: referencia
+                        pos/vel/acel. actitud: SET_ATTITUDE_TARGET en
+                        GUIDED_NOGPS (dron real sin GPS): cabeceo y alabeo del
+                        PD+FF horizontal relativo al pad, empuje = tasa de
+                        ascenso
+  --relativo            control X-Y relativo al pad aunque haya posicion
+                        (implicito con actitud)
+  --ang-max ANG_MAX     salida actitud: angulo maximo de cabeceo/alabeo
+                        [grados]
+  --v-sube V_SUBE       salida actitud: WP_SPD_UP [m/s] (por defecto se lee
+                        del autopiloto)
+  --v-baja V_BAJA       salida actitud: WP_SPD_DN [m/s] (por defecto se lee
+                        del autopiloto)
+  --adelanto-z ADELANTO_Z
+                        prediccion de la plataforma en Z [s] (por defecto 0.25
+                        con actitud, que no puede mandar el feedforward de
+                        aceleracion; si no, igual a --adelanto)
+  --adelanto ADELANTO   s de prediccion de la plataforma en la referencia
+                        (compensa el retraso)
+  --v-max-xy V_MAX_XY
+  --v-max-z V_MAX_Z
+  --wn-xy WN_XY         frecuencia natural del PD horizontal (por defecto 2.0;
+                        0.8 con actitud)
+  --zeta-xy ZETA_XY     amortiguamiento horizontal (por defecto 0.9; 1.0 con
+                        actitud)
+  --wn-z WN_Z
+  --zeta-z ZETA_Z
+  --a-max-xy A_MAX_XY
+  --a-max-up A_MAX_UP
+  --a-max-down A_MAX_DOWN
+  --h-hover H_HOVER
+  --align-tol ALIGN_TOL
+  --align-time ALIGN_TIME
+  --v-descend V_DESCEND
+  --h-commit H_COMMIT
+  --v-commit V_COMMIT
+  --abort-tol ABORT_TOL
+  --v-climb V_CLIMB
+  --abort-h ABORT_H     error de altura |h - h_ref| que aborta el descenso [m]
+  --sync                sincronizar el compromiso con la oscilacion (no usa la
+                        frecuencia)
+  --sync-modo {subida,cresta}
+                        subida (por defecto): empezar el compromiso cuando la
+                        plataforma sube tras un valle. cresta: justo despues
+                        de una cresta
+  --sync-nivel SYNC_NIVEL
+                        modo subida: fraccion del pico a pico que debe subir
+                        sobre el valle
+  --sync-ventana SYNC_VENTANA
+                        s de historia de la altura de la plataforma para el
+                        detector de cresta
+  --sync-quieta SYNC_QUIETA
+                        pico a pico [m] por debajo del cual la plataforma se
+                        considera quieta
+  --sync-delta SYNC_DELTA
+                        histeresis minima [m] para reconocer subida y cresta
+  --sync-frac SYNC_FRAC
+                        histeresis como fraccion del pico a pico
+  --sync-tol-h SYNC_TOL_H
+                        |h - h_commit| maximo [m] para empezar el compromiso
+                        con --sync (por defecto no se exige)
+  --sync-max SYNC_MAX   s maximos de espera antes de comprometerse sin
+                        sincronia
+  --sin-ff              desactivar el feedforward
+  --k-ff-vel K_FF_VEL   ganancia del feedforward de velocidad de la plataforma
+                        en Z (por defecto 1 con armonico y 0.5 con ca)
+  --k-ff-acc K_FF_ACC   ganancia del feedforward de aceleracion de la
+                        plataforma en Z (por defecto 1 con armonico y 0 con
+                        ca)
+  --q-harm Q_HARM
+  --q-ca Q_CA           densidad del jerk del estimador ca [m^2/s^5]
+  --q-xy Q_XY
+  --px-ref PX_REF       lado en px por debajo del cual se infla el ruido de
+                        medicion
+
+seguridad y fin:
+  --t-perdido T_PERDIDO
+                        s sin detectar que abortan el descenso (no aplica en
+                        el compromiso)
+  --t-rendirse T_RENDIRSE
+  --t-nivelar T_NIVELAR
+                        s sin pad (fuera del compromiso) tras los que el dron
+                        deja de seguir la prediccion X-Y: se nivela (actitud)
+                        o mantiene su posicion (velacc), no se acerca a la
+                        plataforma y, por debajo de --h-hover, sube a 0.2 m/s
+  --t-max T_MAX
+  --h-contacto H_CONTACTO
+  --t-tel-max T_TEL_MAX
+                        s sin altura del autopiloto que abortan el descenso
+  --sin-limite          desactivar el limite de velocidad de acercamiento (NO
+                        en el dron real)
+  --seg-t SEG_T         limite de acercamiento: v_lim = (h - h_min) / T [s]
+  --seg-h-min SEG_H_MIN
+                        limite de acercamiento: separacion minima fuera del
+                        compromiso [m]
+  --seg-v-contacto SEG_V_CONTACTO
+                        limite de acercamiento en el compromiso: velocidad
+                        relativa permitida [m/s]
+  --seg-v-alejar SEG_V_ALEJAR
+                        velocidad maxima de alejamiento que exige el limite
+                        [m/s]
+  --h-atorado H_ATORADO
+                        altura estimada [m] bajo la cual, con h_ref <= 0 y sin
+                        bajar respecto a la plataforma durante 0.2 s, se
+                        declara el contacto
+  --al-tocar {desarmar,land,piloto}
+                        al contacto: desarmar (forzado), land, o piloto (no
+                        desarma: nivelado y bajando hasta que el piloto
+                        desarme). Por defecto desarmar; piloto con actitud
+  --solo-observar
+  --etiqueta ETIQUETA   texto libre para resumen.csv (p. ej. el perfil de la
+                        plataforma: 'suma 0.2+0.45')
+  --logdir LOGDIR
+exit=0

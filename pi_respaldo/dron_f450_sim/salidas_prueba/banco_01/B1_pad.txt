@@ -1,0 +1,5 @@
+# B1  hora real: 19:23
+lado_ID1_mm: 180
+lado_ID2_mm: 20
+del_pdf_anidado: s
+notas: 

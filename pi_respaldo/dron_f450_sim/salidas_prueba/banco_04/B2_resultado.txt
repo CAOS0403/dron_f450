@@ -1,0 +1,4 @@
+  AVISO: en la posicion NARIZ el pad solo se movio 4 cm del centro (debe ser ~20 cm).
+  Hacia la NARIZ:   'adelante' cambio -0.5 cm  -> MAL (debia crecer)
+  Hacia la DERECHA: 'derecha'  cambio -27.6 cm  -> MAL (debia crecer)
+  B2: FALLA o dudoso. Confirma la nariz (flecha de la Pixhawk) y que moviste el pad unos 20 cm.

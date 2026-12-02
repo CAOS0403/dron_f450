@@ -1,0 +1,1617 @@
+#!/usr/bin/env python3
+"""
+Aterrizaje autonomo sobre la plataforma oscilatoria: vision + PD + feedforward.
+
+Cadena (la misma del simulador en Python, sim_aterrizaje/landing_sim.py):
+
+  camara /downcam/image --> pad ArUco anidado (ID 1 de lejos, ID 2 de cerca)
+     --> punto de aterrizaje en la camara --> FRD --> NED con la actitud del
+         dron EN EL INSTANTE DE LA FOTO (historial de ATTITUDE)
+     --> filtro de Kalman de la plataforma:
+            Z: --estimador armonico (frecuencia conocida, --freq)  [p, v, c]
+               --estimador ca: aceleracion constante, SIN frecuencia [p, v, a]
+            X-Y: velocidad constante
+         con compensacion de latencia (la medicion es del pasado)
+     --> PD + feedforward:
+            a_cmd = Kp (ref - p) + Kd (v_ref - v) + a_ff
+            ref   = p_plataforma + [0, 0, h_ref]
+            v_ref = v_plataforma + [0, 0, h_dot],   a_ff = a_plataforma
+         fases: alinear -> descenso -> compromiso -> contacto (desarmar)
+                (abortar y volver a alinear si el error XY crece)
+     --> a ArduCopter en GUIDED a 50 Hz con SET_POSITION_TARGET_LOCAL_NED.
+         Por defecto (--salida velacc) la misma ley en cascada:
+            v_cmd = v_ref + (wn / 2 zeta) (ref - p),   a = a_ff
+         y el lazo de velocidad de ArduPilot (400 Hz) aporta el termino Kd.
+         --salida accel manda a_cmd directo (como el simulador), pero con el
+         limitador de jerk y los retrasos de ArduPilot el lazo queda al borde
+         de la inestabilidad (ver README, seccion 3).
+
+TODO el tiempo es el RELOJ DE SIMULACION de Gazebo (/world/<mundo>/clock); en
+la maquina virtual Gazebo corre a 30-60 % del tiempo real.
+
+Uso (con Gazebo, la oscilacion y SITL corriendo; dron en GUIDED, armado y
+sobre la plataforma):
+  /usr/bin/python3 aterrizaje_pd_ff.py --freq 0.3
+  /usr/bin/python3 aterrizaje_pd_ff.py --estimador ca --sync     # sin conocer la frecuencia
+Opciones utiles:
+  --solo-observar     no manda comandos: solo vision + estimador (prueba)
+  --sin-ff            PD sin feedforward (para comparar)
+  --estimador ca      estimador sin frecuencia (aceleracion constante)
+  --sync              sincronizar el compromiso con la oscilacion sin usar la
+                      frecuencia: por defecto mientras la plataforma sube tras
+                      un valle (--sync-modo subida); --sync-modo cresta: justo
+                      despues de una cresta
+  --etiqueta TEXTO    condicion de la prueba, se guarda en logs/resumen.csv
+  --lado-grande/--lado-chico   medidas reales del pad [m]
+Ctrl+C: deja al dron manteniendo posicion en GUIDED.
+"""
+import argparse
+import collections
+import csv
+import math
+import os
+import sys
+import threading
+import time
+
+import cv2
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from vision_pad import DIST as DIST_IDEAL, K as K_IDEAL, R_FRD_CV, DetectorPad  # noqa: E402
+
+# --- geometria del Iris (models/iris_downcam) ---
+CAM_BAJO_BASE = 0.145   # camara 14.5 cm debajo de base_link: lente a 5 cm del pad al tocar,
+                        # como en el F450 (antes 0.06) [m]
+ALT_PATAS = 0.195       # base_link sobre la punta de las patas [m]
+
+GUIDED = 4              # custom_mode de ArduCopter
+GUIDED_NOGPS = 20
+NOMBRE_MODO = {GUIDED: "GUIDED", GUIDED_NOGPS: "GUIDED_NOGPS"}
+G = 9.81
+
+
+# ==========================================================================
+# Estimador (igual que landing_sim.py, con la matriz de transicion analitica)
+# ==========================================================================
+class AxisKF:
+    """KF de 3 estados para un eje de la plataforma.
+      'harmonic'  (p, v, c): p'' = -w^2 (p - c), c = altura media (frecuencia conocida)
+      'ca'        (p, v, a): aceleracion constante, el jerk es ruido blanco.
+                  No supone periodicidad ni frecuencia: sigue cualquier movimiento suave.
+      'cv'        (p, v, -): velocidad constante
+    La medicion llega con latencia L: p(t-L) = [F(-L) x(t)]_0."""
+
+    def __init__(self, model, q, w=0.0, q_c=1e-4):
+        if model == 'harmonic' and w < 1e-6:
+            model = 'cv'
+        self.model, self.q, self.w, self.q_c = model, q, w, q_c
+        self.x = np.zeros(3)
+        self.P = np.eye(3)
+
+    def F(self, dt):
+        if self.model == 'harmonic':
+            w = self.w
+            c, s = math.cos(w * dt), math.sin(w * dt)
+            return np.array([[c, s / w, 1.0 - c],
+                             [-w * s, c, w * s],
+                             [0.0, 0.0, 1.0]])
+        if self.model == 'ca':
+            return np.array([[1.0, dt, 0.5 * dt * dt], [0.0, 1.0, dt], [0.0, 0.0, 1.0]])
+        return np.array([[1.0, dt, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]])
+
+    def Q(self, dt):
+        if self.model == 'ca':      # jerk blanco con densidad q [m^2/s^5]
+            return self.q * np.array([[dt**5 / 20, dt**4 / 8, dt**3 / 6],
+                                      [dt**4 / 8, dt**3 / 3, dt**2 / 2],
+                                      [dt**3 / 6, dt**2 / 2, dt]])
+        Q = self.q * np.array([[dt**3 / 3, dt**2 / 2, 0], [dt**2 / 2, dt, 0], [0, 0, 0]])
+        if self.model == 'harmonic':
+            Q[2, 2] = self.q_c * dt
+        return Q
+
+    def init_state(self, z, r):
+        self.x = np.array([z, 0.0, z if self.model == 'harmonic' else 0.0])
+        p_tercero = {'harmonic': 0.05, 'ca': 1.0}.get(self.model, 1e-9)
+        self.P = np.diag([r, 0.3, p_tercero])
+
+    def acc_de(self, x):
+        """Aceleracion del eje para el estado x."""
+        if self.model == 'harmonic':
+            return -self.w * self.w * (x[0] - x[2])
+        if self.model == 'ca':
+            return x[2]
+        return 0.0
+
+    def predict(self, dt):
+        F = self.F(dt)
+        self.x = F @ self.x
+        self.P = F @ self.P @ F.T + self.Q(dt)
+
+    def update(self, z, r, lag):
+        H = self.F(-lag)[0] if lag > 0 else np.array([1.0, 0.0, 0.0])
+        S = H @ self.P @ H + r
+        K = self.P @ H / S
+        self.x = self.x + K * (z - H @ self.x)
+        self.P = (np.eye(3) - np.outer(K, H)) @ self.P
+
+    @property
+    def acc(self):
+        return self.acc_de(self.x)
+
+
+class PlatformKF:
+    """X-Y: velocidad constante. Z: 'armonico' (frecuencia conocida w) o 'ca'
+    (aceleracion constante, sin frecuencia)."""
+
+    def __init__(self, w, q_z, q_xy, modelo_z='armonico'):
+        eje_z = AxisKF('ca', q_z) if modelo_z == 'ca' else AxisKF('harmonic', q_z, w)
+        self.ax = [AxisKF('cv', q_xy), AxisKF('cv', q_xy), eje_z]
+        self.init = False
+        self.t = 0.0
+
+    def predict_to(self, t):
+        dt = t - self.t
+        if dt > 1e-9 and self.init:
+            for k in self.ax:
+                k.predict(dt)
+        self.t = max(self.t, t)
+
+    def update(self, z, R, lag):
+        if not self.init:
+            for i, k in enumerate(self.ax):
+                k.init_state(z[i], R[i])
+            self.init = True
+            return
+        for i, k in enumerate(self.ax):
+            k.update(z[i], R[i], lag)
+
+    def adelantado(self, L):
+        """(p, v, a) predichos L segundos adelante, sin modificar el filtro."""
+        if L <= 0:
+            return self.p, self.v, self.a
+        xs = [k.F(L) @ k.x for k in self.ax]
+        acc = [k.acc_de(x) for k, x in zip(self.ax, xs)]
+        return np.array([x[0] for x in xs]), np.array([x[1] for x in xs]), np.array(acc)
+
+    def frenar_xy(self):
+        """Velocidad X-Y estimada = 0. Se usa sin pad: la plataforma no se traslada y una
+        velocidad estimada con ruido, extrapolada, arrastraba al dron (Gazebo 3 nov:
+        0.35 m/s durante 8 s, el dron se fue a 3-6 m)."""
+        for k in self.ax[:2]:
+            k.x[1] = 0.0
+
+    p = property(lambda s: np.array([k.x[0] for k in s.ax]))
+    v = property(lambda s: np.array([k.x[1] for k in s.ax]))
+    a = property(lambda s: np.array([k.acc for k in s.ax]))
+    # altura media (solo el modelo armonico la estima)
+    c = property(lambda s: s.ax[2].x[2] if s.ax[2].model == 'harmonic' else math.nan)
+
+
+class SincroContacto:
+    """Decide cuando iniciar el compromiso final SIN conocer la frecuencia.
+
+    Usa la altura estimada de la plataforma mientras el dron espera a h_commit.
+    Las subidas y bajadas se reconocen con una histeresis en posicion,
+    delta = max(delta_min, frac * pico a pico), para que el ruido no las dispare.
+
+      0. Si en los ultimos `ventana` s la plataforma se movio menos de `quieta`
+         (pico a pico), no hay oscilacion que sincronizar: compromiso inmediato.
+      modo 'subida' (por defecto): espera una bajada (valle) y despues a que la
+         plataforma haya subido `nivel` del pico a pico desde el valle (con
+         velocidad > 0). Con nivel 0.25 es ~30 grados antes del cruce de la media
+         hacia arriba en una senoide. Asi el compromiso (~0.7 s) empieza mientras la plataforma
+         sube; como el dron la sigue con retraso, es cuando la velocidad relativa
+         del contacto es menor (README, seccion 7: barrido de fase).
+      modo 'cresta': espera una subida y despues una bajada de delta desde el
+         maximo: compromiso justo despues de la cresta (la idea original; en el
+         barrido de fase resulto la PEOR fase a 0.3-0.5 Hz).
+      Si en `t_max` s no se cumple (movimiento irregular), se compromete en cuanto
+      la plataforma no este bajando (vz >= -vz_tol)."""
+
+    def __init__(self, modo="subida", ventana=4.0, quieta=0.02, delta_min=0.01, frac=0.10,
+                 nivel=0.25, t_max=15.0, vz_tol=0.05):
+        self.modo = modo
+        self.ventana, self.quieta = ventana, quieta
+        self.delta_min, self.frac, self.nivel = delta_min, frac, nivel
+        self.t_max, self.vz_tol = t_max, vz_tol
+        self.hist = collections.deque()
+        self.t0 = None
+
+    def observar(self, t, z):
+        """Llamar en cada ciclo (en todas las fases) para tener la ventana llena."""
+        self.hist.append((t, z))
+        while self.hist and self.hist[0][0] < t - self.ventana:
+            self.hist.popleft()
+
+    def pico_a_pico(self):
+        if len(self.hist) < 2:
+            return 0.0
+        zs = [z for _, z in self.hist]
+        return max(zs) - min(zs)
+
+    def empezar(self, t, z):
+        self.t0 = t
+        self.paso1 = False      # subida: ya bajo (hubo un maximo); cresta: ya subio
+        self.zmin = z
+        self.zmax = z
+
+    def listo(self, t, z, vz):
+        """(True, motivo) cuando conviene iniciar el compromiso."""
+        cubierta = self.hist and t - self.hist[0][0] >= 0.75 * self.ventana
+        p2p = self.pico_a_pico()
+        if cubierta and p2p < self.quieta:
+            return True, f"plataforma casi quieta ({p2p * 100:.1f} cm pico a pico)"
+        delta = max(self.delta_min, self.frac * p2p)
+        if self.modo == "subida":
+            if not self.paso1:
+                self.zmax = max(self.zmax, z)
+                if self.zmax - z > delta:
+                    self.paso1 = True
+                    self.zmin = z
+            else:
+                self.zmin = min(self.zmin, z)
+                ref = max(self.zmax - self.zmin, p2p)
+                subida = z - self.zmin
+                if subida > max(delta, self.nivel * ref) and vz > 0:
+                    return True, f"subiendo ({subida * 100:.1f} cm sobre el valle)"
+        else:
+            if not self.paso1:
+                self.zmin = min(self.zmin, z)
+                if z - self.zmin > delta:
+                    self.paso1 = True
+                    self.zmax = z
+            else:
+                self.zmax = max(self.zmax, z)
+                if self.zmax - z > delta and vz < 0:
+                    return True, f"cresta detectada (bajo {(self.zmax - z) * 100:.1f} cm)"
+        if t - self.t0 > self.t_max and vz >= -self.vz_tol:
+            return True, f"sin sincronia en {self.t_max:.0f} s"
+        return False, None
+
+
+def sat_vec(v, m):
+    n = float(np.linalg.norm(v))
+    return v if n <= m else v * (m / n)
+
+
+def R_ned_frd(roll, pitch, yaw):
+    cr, sr = math.cos(roll), math.sin(roll)
+    cp, sp = math.cos(pitch), math.sin(pitch)
+    cy, sy = math.cos(yaw), math.sin(yaw)
+    return np.array([
+        [cy * cp, cy * sp * sr - sy * cr, cy * sp * cr + sy * sr],
+        [sy * cp, sy * sp * sr + cy * cr, sy * sp * cr - cy * sr],
+        [-sp, cp * sr, cp * cr]])
+
+
+def quat_euler(roll, pitch, yaw):
+    """Cuaternion [w, x, y, z] de los angulos de Euler (ZYX, como ArduPilot)."""
+    cr, sr = math.cos(roll / 2), math.sin(roll / 2)
+    cp, sp = math.cos(pitch / 2), math.sin(pitch / 2)
+    cy, sy = math.cos(yaw / 2), math.sin(yaw / 2)
+    return [cr * cp * cy + sr * sp * sy, sr * cp * cy - cr * sp * sy,
+            cr * sp * cy + sr * cp * sy, cr * cp * sy - sr * sp * cy]
+
+
+def R_camara(arriba="adelante"):
+    """FRD <- camara OpenCV para una camara que mira hacia abajo, segun hacia donde
+    del dron apunta la parte de ARRIBA de la imagen (adelante, atras, derecha, izquierda)."""
+    u = {"adelante": (1, 0, 0), "atras": (-1, 0, 0),
+         "derecha": (0, 1, 0), "izquierda": (0, -1, 0)}[arriba]
+    y = -np.array(u, float)
+    d = np.array([0.0, 0.0, 1.0])
+    return np.column_stack([np.cross(y, d), y, d])
+
+
+# ==========================================================================
+# Historial con interpolacion (para la actitud/posicion en el instante de la foto)
+# ==========================================================================
+class Historial:
+    def __init__(self, n=400, angulos=False):
+        self.d = collections.deque(maxlen=n)
+        self.angulos = angulos
+        self.lock = threading.Lock()
+
+    def agregar(self, t, x):
+        with self.lock:
+            if self.d and t <= self.d[-1][0]:
+                return
+            self.d.append((t, np.asarray(x, float)))
+
+    def ultimo(self):
+        with self.lock:
+            return self.d[-1] if self.d else (None, None)
+
+    def en(self, t):
+        with self.lock:
+            if not self.d:
+                return None
+            if t <= self.d[0][0]:
+                return self.d[0][1].copy()
+            if t >= self.d[-1][0]:
+                return self.d[-1][1].copy()
+            lo, hi = 0, len(self.d) - 1
+            while hi - lo > 1:
+                m = (lo + hi) // 2
+                if self.d[m][0] <= t:
+                    lo = m
+                else:
+                    hi = m
+            (t0, x0), (t1, x1) = self.d[lo], self.d[hi]
+        a = (t - t0) / max(t1 - t0, 1e-9)
+        dx = x1 - x0
+        if self.angulos:
+            dx = (dx + math.pi) % (2 * math.pi) - math.pi
+        return x0 + a * dx
+
+
+class SincroTiempo:
+    """offset = t_sim - t_boot del autopiloto (en SITL con lock-step es constante)."""
+
+    def __init__(self):
+        self.m = collections.deque(maxlen=200)
+        self.off = None
+
+    def muestra(self, t_sim, t_boot):
+        if t_sim is None:
+            return
+        self.m.append(t_sim - t_boot)
+        self.off = float(np.median(self.m))
+
+    def a_boot(self, t_sim):
+        return None if self.off is None else t_sim - self.off
+
+
+# ==========================================================================
+# Entradas de Gazebo: reloj, imagen, verdad de terreno (solo para metricas)
+# ==========================================================================
+class EntradasGazebo:
+    def __init__(self, mundo, topic_img, robot="iris_downcam"):
+        from gz.msgs10.clock_pb2 import Clock
+        from gz.msgs10.image_pb2 import Image
+        from gz.msgs10.model_pb2 import Model
+        from gz.msgs10.pose_v_pb2 import Pose_V
+        from gz.transport13 import Node
+        self.node = Node()
+        self.lock = threading.Lock()
+        self._t = None
+        self._img = (0, None, None)
+        self._crudo = (0, None, None)
+        self._retraso = None
+        self._plat = None
+        self._dron = None
+        self.robot = robot
+
+        def on_clock(c):
+            # c.system = hora del sistema cuando Gazebo publico el mensaje (misma maquina):
+            # time.time() - system = cuanto tardo en llegar a este proceso. Una cola en
+            # gz-transport atrasa por igual reloj, imagenes y pose, asi que no se ve
+            # comparando el reloj con la imagen; se ve aqui.
+            try:
+                sis = c.system.sec + c.system.nsec * 1e-9
+            except AttributeError:
+                sis = 0.0
+            with self.lock:
+                self._t = c.sim.sec + c.sim.nsec * 1e-9
+                if sis > 1e9:
+                    self._retraso = time.time() - sis
+
+        # La callback solo guarda los bytes: la conversion a gris se hace en ultima_imagen(),
+        # una vez por cuadro usado. Con la camara a 1280x800 la conversion en la callback
+        # (~10-25 ms en la VM) retrasaba el hilo de gz-transport, que tambien entrega el
+        # reloj y la pose: se acumulaba una cola de ~0.5 s y la imagen quedaba asociada a la
+        # posicion del dron de 0.5 s despues (etapa A, 3 nov: 5 de 5 fallas).
+        def on_img(m):
+            if m.width == 0:
+                return
+            t = m.header.stamp.sec + m.header.stamp.nsec * 1e-9
+            crudo = (m.width, m.height, m.step, m.data)
+            with self.lock:
+                self._crudo = (self._crudo[0] + 1, t, crudo)
+
+        def on_joint(m):
+            for j in m.joint:
+                if j.name == "lift":
+                    with self.lock:
+                        self._plat = (j.axis1.position, j.axis1.velocity)
+
+        def on_pose(m):
+            for p in m.pose:
+                if p.name == self.robot:
+                    with self.lock:
+                        self._dron = np.array([p.position.x, p.position.y, p.position.z])
+                    return
+
+        ok = self.node.subscribe(Clock, f"/world/{mundo}/clock", on_clock)
+        ok &= self.node.subscribe(Image, topic_img, on_img)
+        if not ok:
+            raise SystemExit("No se pudo suscribir al reloj o a la camara de Gazebo")
+        self.node.subscribe(Model, "/plataforma/joint_state", on_joint)
+        self.node.subscribe(Pose_V, f"/world/{mundo}/dynamic_pose/info", on_pose)
+
+    def t_sim(self):
+        with self.lock:
+            return self._t
+
+    def retraso(self):
+        """Atraso de entrega de los mensajes de Gazebo [s de reloj de pared], o None."""
+        with self.lock:
+            return self._retraso
+
+    def ultima_imagen(self):
+        with self.lock:
+            n, t, crudo = self._crudo
+            if n == self._img[0] or crudo is None:
+                return self._img
+        w, h, paso, datos = crudo
+        buf = np.frombuffer(datos, np.uint8)
+        if len(buf) == h * (paso or w) and (paso or w) == w:          # L8 (gris)
+            gris = buf.reshape(h, w)
+        else:                                                        # R8G8B8
+            paso = paso or w * 3
+            rgb = buf.reshape(h, paso)[:, :w * 3].reshape(h, w, 3)
+            gris = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
+        with self.lock:
+            self._img = (n, t, gris)
+            return self._img
+
+    def verdad(self):
+        """{'plat_z': desplazamiento de la junta [m], 'plat_vz', 'dron': xyz mundo} o None."""
+        with self.lock:
+            if self._plat is None:
+                return None
+            return {"plat_z": self._plat[0], "plat_vz": self._plat[1],
+                    "dron": None if self._dron is None else self._dron.copy()}
+
+
+# ==========================================================================
+# Vehiculo (MAVLink)
+# ==========================================================================
+class RuidoAltura:
+    """Ruido de la altura del F450 sin GPS, agregado a la telemetria de SITL (solo
+    simulacion, --ruido-f450). Medido por Carlos (3 nov 2026, 60 s quieto):
+    relative_alt sd 12 cm y 65 cm pico a pico; vz sd 1.2 cm/s, entera en cm/s.
+    Modelo: deriva Ornstein-Uhlenbeck en la altura (sd 0.12 m, constante 3 s) y ruido
+    blanco + sesgo en la vz; la deriva no pasa a la vz (en el F450 la vz casi no la
+    refleja). Hace falta porque los SIM_BARO_* de SITL no se ven en relative_alt en
+    este montaje (medir_altura.py, 4 nov: 0.0 cm con SIM_BARO_RND 0.1)."""
+
+    def __init__(self, sigma=0.12, tau=3.0, sigma_vz=0.012, sesgo_vz=0.003, semilla=None):
+        self.rng = np.random.default_rng(semilla)
+        self.sigma, self.tau, self.sigma_vz = sigma, tau, sigma_vz
+        self.sesgo = self.rng.normal(0.0, sesgo_vz)
+        self.deriva = self.rng.normal(0.0, sigma)
+        self.t = None
+
+    def deriva_en(self, tb):
+        if self.t is not None and tb > self.t:
+            dt = min(tb - self.t, 1.0)
+            a = math.exp(-dt / self.tau)
+            self.deriva = a * self.deriva + self.sigma * math.sqrt(1 - a * a) * self.rng.normal()
+        if self.t is None or tb > self.t:
+            self.t = tb
+        return self.deriva
+
+    def vz(self, vz, cuantizar=False):
+        v = vz + self.sesgo + self.rng.normal(0.0, self.sigma_vz)
+        return round(v * 100.0) / 100.0 if cuantizar else v
+
+
+class Vehiculo:
+    """Enlace MAVLink con ArduCopter (SITL o el Pixhawk real).
+
+    Altura y velocidad vertical del dron, segun lo que publique el autopiloto:
+      local  -> LOCAL_POSITION_NED (SITL, o real con fuente de posicion externa)
+      vz     -> integral de GLOBAL_POSITION_INT.vz (velocidad vertical del EKF).
+                Sin GPS es la mejor opcion: relative_alt sale del barometro y en el
+                F450 se mueve 0.65 m p-p en 60 s quieto; la vz tiene sd 0.012 m/s.
+                La deriva lenta de la integral la absorbe el estimador de la
+                plataforma (el control vertical es relativo al pad).
+      global -> GLOBAL_POSITION_INT (relative_alt, vz)
+      vfr    -> VFR_HUD (alt, climb; sin time_boot_ms, se fecha a la llegada)
+    Con 'auto' se elige al arrancar la primera disponible en ese orden y ya no
+    cambia en vuelo (un cambio de fuente seria un salto de altura). Sin fuente
+    'local' solo se usa la vertical: el control X-Y es relativo al pad.
+
+    Las tasas se piden con SET_MESSAGE_INTERVAL y se vuelven a pedir cada 2 s:
+    un REQUEST_DATA_STREAM de MAVProxy o de la estacion de tierra puede regresarlas
+    a la tasa del stream (4 Hz en el F450). tasa() mide lo que llega de verdad."""
+    FUENTES = ("local", "vz", "global", "vfr")
+    MENSAJES = (30, 32, 33, 74)       # ATTITUDE, LOCAL_POSITION_NED, GLOBAL_POSITION_INT, VFR_HUD
+
+    def __init__(self, url, reloj, baud=921600, fuente_z="auto", ruido=None):
+        from pymavlink import mavutil
+        self.mavutil = mavutil
+        print(f"Conectando a {url} ...")
+        self.m = mavutil.mavlink_connection(url, baud=baud, source_system=255,
+                                            source_component=191, autoreconnect=True)
+        hb = self.m.wait_heartbeat(timeout=30)
+        if hb is None:
+            raise SystemExit(f"Sin HEARTBEAT en {url}. Esta corriendo SITL / conectado el Pixhawk?")
+        self.sys, self.comp = self.m.target_system, self.m.target_component or 1
+        print(f"Autopiloto: sistema {self.sys}, componente {self.comp}")
+        self.reloj = reloj
+        self.ruido = ruido                 # RuidoAltura o None (solo simulacion)
+        self.sync = SincroTiempo()
+        self.hist = {f: Historial() for f in self.FUENTES}   # t_boot -> [N, E, D, vN, vE, vD]
+        self.fuente = None if fuente_z == "auto" else fuente_z
+        self.pos = self.hist[self.fuente or "local"]
+        self.att = Historial(angulos=True)  # t_boot -> [roll, pitch, yaw]
+        self.ult_llegada = {}
+        self.llegadas = {f: collections.deque(maxlen=200) for f in self.FUENTES + ("att",)}
+        self.vz_ant = None                 # (t_boot, vD) de la muestra anterior, para integrar
+        self.z_int = 0.0
+        self.t_pedir = 0.0
+        self.params = {}
+        self.armado = False
+        self.modo = None
+        self.lock_tx = threading.Lock()
+        self.vivo = True
+        self.hilo = threading.Thread(target=self._rx, daemon=True)
+        self.hilo.start()
+        self.pedir_tasas()
+
+    def pedir_tasas(self):
+        """ATTITUDE, LOCAL_POSITION_NED, GLOBAL_POSITION_INT y VFR_HUD a 50 Hz."""
+        for msg_id in self.MENSAJES:
+            self.comando(self.mavutil.mavlink.MAV_CMD_SET_MESSAGE_INTERVAL, msg_id, 20000)
+        self.t_pedir = time.time()
+
+    def tasa(self, fuente=None, ventana=2.0):
+        """Mensajes por segundo de una fuente (por defecto la elegida), medidos con el
+        reloj del autopiloto (time_boot_ms). En SITL es tiempo simulado: con un RTF de
+        0.3, 50 Hz simulados llegan a ~15 Hz de reloj de pared y siguen siendo 50 Hz."""
+        q = list(self.llegadas.get(fuente or self.fuente or "local") or [])
+        if len(q) < 2:
+            return 0.0
+        ahora = self.sync.a_boot(self.reloj() or 0.0)
+        if ahora is not None and ahora - q[-1] > 0.5:      # dejaron de llegar
+            return 0.0
+        sel = [t for t in q if q[-1] - t <= ventana]
+        if len(sel) < 2 or sel[-1] <= sel[0]:
+            return 0.0
+        return (len(sel) - 1) / (sel[-1] - sel[0])
+
+    def _integrar_vz(self, tb, msg, vD, zD):
+        if self.vz_ant is None:
+            self.z_int = zD                              # arranca en la altura del barometro
+        else:
+            dt = tb - self.vz_ant[0]
+            if 0.0 < dt < 1.0:
+                self.z_int += 0.5 * (vD + self.vz_ant[1]) * dt
+        self.vz_ant = (tb, vD)
+        self.hist["vz"].agregar(tb, [0.0, 0.0, self.z_int, 0.0, 0.0, vD])
+
+    def _rx(self):
+        mav = self.mavutil.mavlink
+        while self.vivo:
+            if time.time() - self.t_pedir > 2.0:
+                self.pedir_tasas()
+            try:
+                msg = self.m.recv_match(blocking=True, timeout=0.2)
+            except Exception as e:      # conexion caida: autoreconnect lo intenta
+                print("MAVLink:", e)
+                time.sleep(0.2)
+                continue
+            if msg is None:
+                continue
+            tipo = msg.get_type()
+            if msg.get_srcSystem() != self.sys:
+                continue
+            ahora = self.reloj()
+            if tipo == "LOCAL_POSITION_NED":
+                tb = msg.time_boot_ms * 1e-3
+                self.sync.muestra(ahora, tb)
+                z, vz = msg.z, msg.vz
+                if self.ruido is not None:
+                    z = z - self.ruido.deriva_en(tb)
+                    vz = self.ruido.vz(vz)
+                self.hist["local"].agregar(tb, [msg.x, msg.y, z, msg.vx, msg.vy, vz])
+                self.ult_llegada["local"] = ahora
+                self.llegadas["local"].append(tb)
+            elif tipo == "GLOBAL_POSITION_INT":
+                tb = msg.time_boot_ms * 1e-3
+                self.sync.muestra(ahora, tb)
+                zD, vD = -msg.relative_alt * 1e-3, msg.vz * 1e-2
+                if self.ruido is not None:
+                    zD = round((zD - self.ruido.deriva_en(tb)) * 1000.0) / 1000.0
+                    vD = self.ruido.vz(vD, cuantizar=True)
+                self.hist["global"].agregar(tb, [0.0, 0.0, zD, 0.0, 0.0, vD])
+                self._integrar_vz(tb, msg, vD, zD)
+                for f in ("global", "vz"):
+                    self.ult_llegada[f] = ahora
+                    self.llegadas[f].append(tb)
+            elif tipo == "VFR_HUD":
+                tb = self.sync.a_boot(ahora)
+                if tb is not None:
+                    self.hist["vfr"].agregar(tb, [0.0, 0.0, -msg.alt, 0.0, 0.0, -msg.climb])
+                    self.ult_llegada["vfr"] = ahora
+                    self.llegadas["vfr"].append(tb)
+            elif tipo == "ATTITUDE":
+                tb = msg.time_boot_ms * 1e-3
+                self.sync.muestra(ahora, tb)
+                self.att.agregar(tb, [msg.roll, msg.pitch, msg.yaw])
+                self.llegadas["att"].append(tb)
+            elif tipo == "HEARTBEAT" and msg.type != mav.MAV_TYPE_GCS:
+                self.armado = bool(msg.base_mode & mav.MAV_MODE_FLAG_SAFETY_ARMED)
+                self.modo = msg.custom_mode
+            elif tipo == "PARAM_VALUE":
+                self.params[msg.param_id] = msg.param_value
+            elif tipo == "STATUSTEXT":
+                print(f"  [ArduPilot] {msg.text}")
+
+    def elegir_fuente(self, espera=2.0):
+        """Fija la fuente de altura (una sola vez, antes de volar)."""
+        if self.fuente is None:
+            t0 = time.time()
+            while time.time() - t0 < espera:
+                time.sleep(0.05)
+            for f in self.FUENTES:
+                if f in self.ult_llegada:
+                    self.fuente = f
+                    break
+        if self.fuente is not None:
+            self.pos = self.hist[self.fuente]
+        return self.fuente
+
+    def leer_param(self, nombre, timeout=2.0):
+        """Valor de un parametro del autopiloto, o None si no existe / no responde."""
+        self.params.pop(nombre, None)
+        with self.lock_tx:
+            self.m.mav.param_request_read_send(self.sys, self.comp, nombre.encode(), -1)
+        t0 = time.time()
+        while time.time() - t0 < timeout:
+            if nombre in self.params:
+                return float(self.params[nombre])
+            time.sleep(0.02)
+        return None
+
+    def comando(self, cmd, p1=0, p2=0, p3=0, p4=0, p5=0, p6=0, p7=0):
+        with self.lock_tx:
+            self.m.mav.command_long_send(self.sys, self.comp, cmd, 0, p1, p2, p3, p4, p5, p6, p7)
+
+    def t_boot_ms(self):
+        tb = self.sync.a_boot(self.reloj() or 0.0)
+        return int(max(tb or 0.0, 0.0) * 1000) & 0xFFFFFFFF
+
+    def enviar_accel(self, a_ned, yaw):
+        mav = self.mavutil.mavlink
+        mask = (mav.POSITION_TARGET_TYPEMASK_X_IGNORE | mav.POSITION_TARGET_TYPEMASK_Y_IGNORE |
+                mav.POSITION_TARGET_TYPEMASK_Z_IGNORE | mav.POSITION_TARGET_TYPEMASK_VX_IGNORE |
+                mav.POSITION_TARGET_TYPEMASK_VY_IGNORE | mav.POSITION_TARGET_TYPEMASK_VZ_IGNORE |
+                mav.POSITION_TARGET_TYPEMASK_YAW_RATE_IGNORE)
+        with self.lock_tx:
+            self.m.mav.set_position_target_local_ned_send(
+                self.t_boot_ms(), self.sys, self.comp, mav.MAV_FRAME_LOCAL_NED, mask,
+                0, 0, 0, 0, 0, 0, float(a_ned[0]), float(a_ned[1]), float(a_ned[2]), yaw, 0)
+
+    def enviar_velacc(self, v_ned, a_ned, yaw):
+        """Velocidad + aceleracion (feedforward): ArduCopter GUIDED velaccel_control_run."""
+        mav = self.mavutil.mavlink
+        mask = (mav.POSITION_TARGET_TYPEMASK_X_IGNORE | mav.POSITION_TARGET_TYPEMASK_Y_IGNORE |
+                mav.POSITION_TARGET_TYPEMASK_Z_IGNORE | mav.POSITION_TARGET_TYPEMASK_YAW_RATE_IGNORE)
+        with self.lock_tx:
+            self.m.mav.set_position_target_local_ned_send(
+                self.t_boot_ms(), self.sys, self.comp, mav.MAV_FRAME_LOCAL_NED, mask,
+                0, 0, 0, *[float(x) for x in v_ned], *[float(x) for x in a_ned], yaw, 0)
+
+    def enviar_actitud(self, roll, pitch, yaw, thrust):
+        """SET_ATTITUDE_TARGET (GUIDED o GUIDED_NOGPS): angulo + empuje. Con GUID_OPTIONS = 0
+        el empuje es tasa de ascenso: 0.5 mantiene altura, 0 baja a WP_SPD_DN, 1 sube a
+        WP_SPD_UP. Mascara 7: se ignoran las velocidades angulares."""
+        q = quat_euler(roll, pitch, yaw)
+        with self.lock_tx:
+            self.m.mav.set_attitude_target_send(
+                self.t_boot_ms(), self.sys, self.comp, 0b00000111, q, 0.0, 0.0, 0.0, float(thrust))
+
+    def edad_telemetria(self, t_sim):
+        """Antiguedad de la ultima muestra de altura del dron [s]."""
+        tb_pos, _ = self.pos.ultimo()
+        tb = self.sync.a_boot(t_sim)
+        return float("nan") if tb_pos is None or tb is None else tb - tb_pos
+
+    def enviar_pva(self, p_ned, v_ned, a_ned, yaw):
+        """Posicion + velocidad + aceleracion: el PID de posicion de ArduPilot sigue la
+        referencia y nuestra a_ff/v_ref entran como feedforward (modo alternativo)."""
+        mav = self.mavutil.mavlink
+        with self.lock_tx:
+            self.m.mav.set_position_target_local_ned_send(
+                self.t_boot_ms(), self.sys, self.comp, mav.MAV_FRAME_LOCAL_NED,
+                mav.POSITION_TARGET_TYPEMASK_YAW_RATE_IGNORE,
+                *[float(x) for x in p_ned], *[float(x) for x in v_ned],
+                *[float(x) for x in a_ned], yaw, 0)
+
+    def mantener_posicion(self, ned, yaw):
+        mav = self.mavutil.mavlink
+        mask = (mav.POSITION_TARGET_TYPEMASK_VX_IGNORE | mav.POSITION_TARGET_TYPEMASK_VY_IGNORE |
+                mav.POSITION_TARGET_TYPEMASK_VZ_IGNORE | mav.POSITION_TARGET_TYPEMASK_AX_IGNORE |
+                mav.POSITION_TARGET_TYPEMASK_AY_IGNORE | mav.POSITION_TARGET_TYPEMASK_AZ_IGNORE |
+                mav.POSITION_TARGET_TYPEMASK_YAW_RATE_IGNORE)
+        with self.lock_tx:
+            self.m.mav.set_position_target_local_ned_send(
+                self.t_boot_ms(), self.sys, self.comp, mav.MAV_FRAME_LOCAL_NED, mask,
+                float(ned[0]), float(ned[1]), float(ned[2]), 0, 0, 0, 0, 0, 0, yaw, 0)
+
+    def desarmar_forzado(self):
+        self.comando(self.mavutil.mavlink.MAV_CMD_COMPONENT_ARM_DISARM, 0, 21196)
+
+    def modo_land(self):
+        with self.lock_tx:
+            self.m.mav.set_mode_send(self.sys, self.mavutil.mavlink.MAV_MODE_FLAG_CUSTOM_MODE_ENABLED, 9)
+
+    def estado(self, t_sim):
+        """Posicion/velocidad NED extrapoladas a t_sim y actitud actual."""
+        tb_pos, x = self.pos.ultimo()
+        _, att = self.att.ultimo()
+        if x is None or att is None:
+            return None
+        tb = self.sync.a_boot(t_sim)
+        dt = 0.0 if tb is None else min(max(tb - tb_pos, 0.0), 0.1)
+        return x[:3] + x[3:] * dt, x[3:].copy(), att
+
+    def cerrar(self):
+        self.vivo = False
+
+
+# ==========================================================================
+# Aterrizaje
+# ==========================================================================
+class Aterrizaje:
+    def __init__(self, a, entradas, veh):
+        self.a, self.ent, self.veh = a, entradas, veh
+        # camara y geometria: por defecto las de Gazebo; el dron real las pasa en el
+        # namespace (real/aterrizaje_real.py las lee de config_dron.json)
+        K_cam = getattr(a, "K", None)
+        dist_cam = getattr(a, "dist", None)
+        self.pad = DetectorPad(a.lado_grande, a.lado_chico,
+                               K_=K_IDEAL if K_cam is None else K_cam,
+                               dist=DIST_IDEAL if dist_cam is None else dist_cam,
+                               centro_chico=getattr(a, "centro_chico", None),
+                               preferir=a.preferir)
+        R_cam = getattr(a, "R_cam", None)
+        t_cam = getattr(a, "t_cam", None)
+        self.R_cam = R_FRD_CV if R_cam is None else np.asarray(R_cam, float)
+        self.t_cam = np.array([0.0, 0.0, CAM_BAJO_BASE]) if t_cam is None else np.asarray(t_cam, float)
+        alt_patas = getattr(a, "alt_patas", None)
+        self.alt_patas = ALT_PATAS if alt_patas is None else float(alt_patas)
+        # salida 'actitud' (GUIDED_NOGPS): no hay posicion X-Y del dron, el control
+        # horizontal es relativo al pad y solo se usa la altura del autopiloto
+        self.actitud = a.salida == "actitud"
+        self.relativo = self.actitud or a.relativo
+        self.modo_esperado = GUIDED_NOGPS if self.actitud else GUIDED
+        self.al_tocar = a.al_tocar or ("piloto" if self.actitud else "desarmar")
+        # salida actitud: PD horizontal sobre el lazo de actitud del Pixhawk (retraso 0.15-0.5 s
+        # + ~0.1 s de vision y enlace). wn 0.8, zeta 1.0 deja >= 31 grados de margen de fase en
+        # todo ese rango; wn 2.0 (la de velacc) o Kp 1.2 / Kd 0.8 quedan cerca de oscilar
+        self.wn_xy = a.wn_xy if a.wn_xy is not None else (0.8 if self.actitud else 2.0)
+        self.zeta_xy = a.zeta_xy if a.zeta_xy is not None else (1.0 if self.actitud else 0.9)
+        self.adelanto_z = a.adelanto_z if a.adelanto_z is not None else \
+            (0.25 if self.actitud else a.adelanto)
+        self.v_sube, self.v_baja = a.v_sube, a.v_baja
+        w = 2 * math.pi * a.freq
+        q_z = a.q_ca if a.estimador == "ca" else a.q_harm
+        self.kf = PlatformKF(w, q_z, a.q_xy, a.estimador)
+        # feedforward en Z: con 'ca' la aceleracion estimada es casi ruido y la velocidad
+        # sale con ganancia > 1 cerca de 0.5 Hz (README, seccion 7): por defecto 0 y 0.5
+        def auto(valor, armonico, ca):
+            return valor if valor is not None else (ca if a.estimador == "ca" else armonico)
+        self.k_ff_acc = auto(a.k_ff_acc, 1.0, 0.0)
+        self.k_ff_vel = auto(a.k_ff_vel, 1.0, 0.5)
+        self.cresta = SincroContacto(modo=a.sync_modo, ventana=a.sync_ventana,
+                                     quieta=a.sync_quieta, delta_min=a.sync_delta,
+                                     frac=a.sync_frac, nivel=a.sync_nivel, t_max=a.sync_max)
+        self.cola = collections.deque()
+        self.lock = threading.Lock()
+        self.stats = collections.Counter()
+        self.edades_img = collections.deque(maxlen=20000)
+        self.n_img_vieja = 0
+        self.aviso_img = False
+        self.t_ult_med = None
+        self.ult_id = 0
+        self.ult_hcam = float("nan")
+        self.vivo = True
+        self.hilo_vis = threading.Thread(target=self._vision, daemon=True)
+
+    # ---------------- vision (hilo propio) ----------------
+    def _vision(self):
+        visto = 0
+        while self.vivo:
+            n, t_img, gris = self.ent.ultima_imagen()
+            if n == visto or gris is None:
+                time.sleep(0.002)
+                continue
+            visto = n
+            self.stats["imagenes"] += 1
+            # edad de la imagen al empezar a procesarla (reloj de Gazebo o de la Pi). Si
+            # crece, hay una cola en la entrega de mensajes y la vision llega tarde
+            ahora = self.ent.t_sim()
+            if ahora is not None and t_img is not None:
+                e_img = ahora - t_img
+                r = self.ent.retraso() if hasattr(self.ent, "retraso") else None
+                if r is not None:
+                    e_img += max(r, 0.0)
+                self.edades_img.append(e_img)
+                self.n_img_vieja = self.n_img_vieja + 1 if e_img > 0.15 else 0
+                if self.n_img_vieja == 30 and not self.aviso_img:
+                    self.aviso_img = True
+                    print(f"AVISO: las imagenes llegan con {e_img:.2f} s de atraso. Si sigue asi, "
+                          "baja update_rate de la camara a 30 (README, seccion 11.2).")
+            dets = self.pad.detectar(gris)
+            if not dets:
+                continue
+            d = dets[0]
+            tb = self.veh.sync.a_boot(t_img)
+            if tb is None:
+                continue
+            x = self.veh.pos.en(tb)
+            att = self.veh.att.en(tb)
+            if x is None or att is None:
+                continue
+            frd = self.R_cam @ d["punto_cv"] + self.t_cam
+            rel = R_ned_frd(*att) @ frd
+            base = x[:3].copy()
+            if self.relativo:           # sin posicion X-Y del dron: plataforma relativa
+                base[:2] = 0.0
+            ned = base + rel
+            z = np.array([ned[0], ned[1], -ned[2]])          # N, E, arriba
+            h = float(d["punto_cv"][2])
+            k = max(1.0, self.a.px_ref / max(d["lado_px"], 1.0))   # marcador pequeno en la imagen
+            sxy = (0.003 + 0.010 * h) * k
+            sz = (0.005 + 0.020 * h) * k
+            R = np.array([sxy**2, sxy**2, sz**2]) + 0.005**2
+            with self.lock:
+                self.cola.append((t_img, z, R, d["id"], h))
+            self.stats[f"id{d['id']}"] += 1
+
+    # ---------------- utilidades ----------------
+    def _consumir_mediciones(self, t):
+        with self.lock:
+            meds = list(self.cola)
+            self.cola.clear()
+        for t_img, z, R, idm, h in meds:
+            self.kf.predict_to(t)
+            self.kf.update(z, R, max(t - t_img, 0.0))
+            self.t_ult_med = t_img
+            self.ult_id, self.ult_hcam = idm, h
+            self.n_med += 1
+        return len(meds)
+
+    def _esperar(self, cond, msg, periodo=5.0):
+        t0 = time.time()
+        while not cond():
+            if time.time() - t0 > periodo:
+                print(msg)
+                t0 = time.time()
+            time.sleep(0.05)
+
+    # ---------------- programa principal ----------------
+    def correr(self):
+        a, veh, ent = self.a, self.veh, self.ent
+        self._esperar(lambda: ent.t_sim() is not None,
+                      "Esperando el reloj de Gazebo (el mundo debe estar en Play)...")
+        if hasattr(veh, "elegir_fuente"):
+            fuente = veh.elegir_fuente()
+            print(f"Altura del dron desde: {fuente}")
+            if fuente is None:
+                raise SystemExit("El autopiloto no publica LOCAL_POSITION_NED, GLOBAL_POSITION_INT "
+                                 "ni VFR_HUD")
+            if fuente != "local" and not self.relativo:
+                raise SystemExit(f"Con la fuente '{fuente}' no hay posicion X-Y del dron: usa "
+                                 "--salida actitud (GUIDED_NOGPS) o --relativo")
+        if hasattr(veh, "tasa"):
+            # a 4 Hz (stream de MAVProxy) la edad de la telemetria pasa de --t-tel-max y el
+            # filtro vertical trabaja con datos de hasta 0.25 s: hay que tener ~50 Hz
+            time.sleep(2.5)
+            hz, hz_att = veh.tasa(), veh.tasa("att")
+            print(f"Telemetria: {fuente} a {hz:.0f} Hz, ATTITUDE a {hz_att:.0f} Hz")
+            minimo = getattr(a, "tasa_min", None)
+            if minimo and min(hz, hz_att) < minimo:
+                txt = (f"La telemetria llega a menos de {minimo:.0f} Hz. Revisa que MAVProxy "
+                       "reenvie SET_MESSAGE_INTERVAL (o sube SR/MAVx_* en el Pixhawk).")
+                if not a.solo_observar:
+                    raise SystemExit(txt + " No vuelo asi.")
+                print("AVISO:", txt)
+        self._esperar(lambda: veh.estado(ent.t_sim()) is not None and veh.sync.off is not None,
+                      "Esperando altura y ATTITUDE del autopiloto (EKF listo?)...")
+        if self.actitud:
+            self._parametros_actitud()
+        self.hilo_vis.start()
+        self.n_med = 0
+        if not a.solo_observar:
+            nombre = NOMBRE_MODO[self.modo_esperado]
+            ayuda = ("  En MAVProxy: mode guided / arm throttle / takeoff 2 / position 1.5 0 0"
+                     if not self.actitud else
+                     "  El script no arma ni cambia de modo: el piloto pone GUIDED_NOGPS desde el "
+                     "radio\n  (en SITL: mode guided / arm throttle / takeoff 2 / position 1.5 0 0 "
+                     "/ mode GUIDED_NOGPS)")
+            self._esperar(lambda: veh.armado and veh.modo == self.modo_esperado,
+                          f"Esperando dron ARMADO y en {nombre} sobre la plataforma.\n{ayuda}")
+        print("Buscando el pad ...")
+        t_ini_busqueda = ent.t_sim()
+        while True:
+            t = ent.t_sim()
+            self._consumir_mediciones(t)
+            if self.n_med >= 15:
+                break
+            if t - t_ini_busqueda > 30 and self.n_med == 0:
+                print("  Sin detecciones en 30 s simulados: el pad no esta en la imagen? "
+                      "(ver_camara.py lo muestra)")
+                t_ini_busqueda = t
+            time.sleep(0.01)
+        print(f"Pad detectado (ID {self.ult_id}). Estimador inicializado.")
+        try:
+            return self._lazo()
+        except KeyboardInterrupt:
+            print("\nInterrumpido por el usuario.")
+            self._mantener()
+            return None
+        finally:
+            self.vivo = False
+
+    def _parametros_actitud(self):
+        """Lee del autopiloto lo que necesita la salida 'actitud' y para si algo no cuadra."""
+        veh = self.veh
+        if not hasattr(veh, "leer_param"):
+            return
+        go = veh.leer_param("GUID_OPTIONS")
+        if go is not None and int(go) & 8:
+            raise SystemExit(f"GUID_OPTIONS = {int(go)}: el bit 3 (8) hace que el empuje sea empuje "
+                             "y no tasa de ascenso. Este script necesita el bit 3 en 0.")
+        if self.v_sube is None or self.v_baja is None:
+            up = veh.leer_param("WP_SPD_UP")
+            dn = veh.leer_param("WP_SPD_DN")
+            if up is None or dn is None:            # nombres anteriores, en cm/s
+                up = veh.leer_param("WPNAV_SPEED_UP")
+                dn = veh.leer_param("WPNAV_SPEED_DN")
+                up = None if up is None else up / 100.0
+                dn = None if dn is None else dn / 100.0
+            self.v_sube = self.v_sube or up or 2.5
+            self.v_baja = self.v_baja or dn or 1.5
+        fs = veh.leer_param("FS_GCS_ENABLE")
+        to = veh.leer_param("GUID_TIMEOUT")
+        print(f"Salida actitud: empuje = tasa de ascenso (sube {self.v_sube:.2f} m/s, baja "
+              f"{self.v_baja:.2f} m/s a fondo), angulo max {self.a.ang_max:.1f} grados. "
+              f"GUID_TIMEOUT {to}, FS_GCS_ENABLE {fs}")
+        if fs is not None and int(fs) == 0 and not self.a.solo_observar:
+            print("  AVISO: FS_GCS_ENABLE = 0: si se cae el enlace con la Pi no hay failsafe.")
+
+    def _empuje(self, vz):
+        """Tasa de ascenso deseada [m/s, arriba +] -> campo thrust de SET_ATTITUDE_TARGET."""
+        th = 0.5 + 0.5 * vz / (self.v_sube if vz >= 0 else self.v_baja)
+        return min(max(th, 0.0), 1.0)
+
+    def _mantener(self):
+        if self.a.solo_observar:
+            return
+        if self.actitud:
+            if self.veh.armado:
+                yaw = self.veh.estado(self.ent.t_sim())[2][2]
+                for _ in range(5):
+                    self.veh.enviar_actitud(0.0, 0.0, yaw, 0.5)
+                    time.sleep(0.05)
+                print("Dron nivelado y manteniendo altura en GUIDED_NOGPS. Toma el control con el radio.")
+            return
+        est = self.veh.estado(self.ent.t_sim())
+        if est is not None and self.veh.armado:
+            pos, _, att = est
+            for _ in range(5):
+                self.veh.mantener_posicion(pos, att[2])
+                time.sleep(0.05)
+            print("Dron manteniendo posicion en GUIDED. Controlalo desde MAVProxy.")
+
+    def _lazo(self):
+        a, veh, ent = self.a, self.veh, self.ent
+        dtc = 1.0 / a.rate
+        kxy, dxy = self.wn_xy**2, 2 * self.zeta_xy * self.wn_xy
+        kz, dz = a.wn_z**2, 2 * a.zeta_z * a.wn_z
+        Kp = np.array([kxy, kxy, kz])
+        Kd = np.array([dxy, dxy, dz])
+        Kpos = Kp / Kd          # = wn / (2 zeta): PD equivalente en cascada
+
+        t0 = ent.t_sim()
+        self._consumir_mediciones(t0)
+        self.kf.predict_to(t0)
+        n_med0 = self.n_med
+        pos, vel, att = veh.estado(t0)
+        yaw0 = float(att[2])
+        p = np.array([pos[0], pos[1], -pos[2] - self.alt_patas])
+        if self.relativo:
+            p[:2] = 0.0
+        h_ref = float(np.clip(p[2] - self.kf.p[2], a.h_commit, 2.5))
+        fase = "alinear"
+        aligned_since = None
+        wait_since = None
+        stall_since = None
+        n_aborts = 0
+        perdido_avisado = False
+        sum_eh2, n_eh = 0.0, 0
+        t_espera_sync = math.nan
+        motivo_sync = ""
+        n_sync_rechazos = 0
+        res = None
+        verdad_td = None
+        t_next = t0
+        t_rep = t0
+        n_med_rep = 0
+        a_cmd = np.zeros(3)
+        cmd_act = (0.0, 0.0, 0.5)
+        n_seg = 0
+        contacto_piloto = False
+
+        os.makedirs(a.logdir, exist_ok=True)
+        nombre = time.strftime("aterrizaje_%Y%m%d_%H%M%S.csv")
+        ruta_log = os.path.join(a.logdir, nombre)
+        flog = open(ruta_log, "w", newline="")
+        log = csv.writer(flog)
+        log.writerow(["t", "fase", "id", "h_cam", "pN", "pE", "pU", "vN", "vE", "vU",
+                      "plat_N", "plat_E", "plat_U", "plat_vU", "plat_aU", "plat_c",
+                      "h_est", "h_ref", "e_xy", "aN", "aE", "aU", "roll", "pitch", "yaw",
+                      "gt_plat_U", "gt_plat_vU", "gt_dron_x", "gt_dron_y", "gt_dron_z", "gt_h",
+                      "vcN", "vcE", "vcU", "edad_tel", "t_pc",
+                      "seg", "roll_c", "pitch_c", "thrust"])
+        modo = "SOLO OBSERVAR (no se envian comandos)" if a.solo_observar else \
+            f"PD{'+FF' if not a.sin_ff else ''}{(' +sync ' + a.sync_modo) if a.sync else ''} salida={a.salida}"
+        if a.estimador == "ca":
+            txt_est = "estimador ca (aceleracion constante, frecuencia desconocida)"
+        else:
+            txt_est = f"estimador armonico, f = {a.freq} Hz"
+        if self.relativo:
+            txt_est += ", X-Y relativo al pad"
+        if not a.sin_limite:
+            txt_est += ", limite de acercamiento activo"
+        print(f"Control: {modo}. {txt_est}, 50 Hz de lazo. Log: {ruta_log}")
+
+        try:
+            while True:
+                t = ent.t_sim()
+                if t < t_next:
+                    time.sleep(0.0005)
+                    continue
+                t_next = max(t_next + dtc, t - dtc)
+                n_med_rep += self._consumir_mediciones(t)
+                self.kf.predict_to(t)
+                est = veh.estado(t)
+                if est is None:
+                    continue
+                pos, vel, att = est
+                p = np.array([pos[0], pos[1], -pos[2] - self.alt_patas])
+                v = np.array([vel[0], vel[1], -vel[2]])
+                if self.relativo:
+                    p[:2] = 0.0
+                    v[:2] = 0.0
+                edad_tel = veh.edad_telemetria(t)
+                pp, vp, ap = self.kf.p, self.kf.v, self.kf.a
+                e_xy = math.hypot(pp[0] - p[0], pp[1] - p[1])
+                h_est = p[2] - pp[2]
+                sin_med = t - (self.t_ult_med if self.t_ult_med is not None else t0)
+                h_dot = 0.0
+                self.cresta.observar(t, pp[2])
+
+                # ---------- maquina de estados (landing_sim.py) ----------
+                if fase == "alinear":
+                    if h_ref < a.h_hover:
+                        h_dot = a.v_climb
+                        h_ref = min(h_ref + h_dot * dtc, a.h_hover)
+                    elif h_ref > a.h_hover:
+                        h_dot = -a.v_descend
+                        h_ref = max(h_ref + h_dot * dtc, a.h_hover)
+                    if e_xy < a.align_tol and sin_med < a.t_perdido and \
+                            abs(h_est - h_ref) < a.abort_h / 2:
+                        aligned_since = t if aligned_since is None else aligned_since
+                        if t - aligned_since >= a.align_time:
+                            fase = "descenso"
+                            print(f"[{t - t0:6.2f} s] -> descenso (e_xy {e_xy * 100:.1f} cm)")
+                    else:
+                        aligned_since = None
+                    if sin_med > a.t_rendirse:
+                        print(f"[{t - t0:6.2f} s] Pad perdido {sin_med:.1f} s: me rindo.")
+                        res = "pad_perdido"
+                        break
+                elif fase == "descenso":
+                    h_dot = -a.v_descend
+                    h_ref += h_dot * dtc
+                    motivo = None
+                    if e_xy > a.abort_tol:
+                        motivo = f"e_xy {e_xy * 100:.1f} cm"
+                    elif abs(h_est - h_ref) > a.abort_h:
+                        motivo = f"error de altura {(h_est - h_ref) * 100:+.0f} cm"
+                    elif sin_med > a.t_perdido:
+                        motivo = f"sin deteccion {sin_med:.2f} s"
+                    elif edad_tel > a.t_tel_max:
+                        motivo = f"telemetria de {edad_tel:.2f} s"
+                    if motivo:
+                        fase = "alinear"
+                        n_aborts += 1
+                        aligned_since = None
+                        wait_since = None
+                        print(f"[{t - t0:6.2f} s] ABORTO ({motivo}) -> alinear")
+                    elif h_ref <= a.h_commit:
+                        h_ref = a.h_commit
+                        h_dot = 0.0
+                        listo, motivo_sync = True, ""
+                        if a.sync:
+                            # sincroniza con la oscilacion sin usar la frecuencia (SincroContacto)
+                            if wait_since is None:
+                                wait_since = t
+                                self.cresta.empezar(t, pp[2])
+                            listo, motivo_sync = self.cresta.listo(t, pp[2], vp[2])
+                            # opcional (--sync-tol-h): no empezar el compromiso si el error de altura
+                            # es grande; se espera la siguiente ventana, salvo tras 1.5 x --sync-max.
+                            # Desactivado por defecto: a 0.5 Hz rechaza justo la ventana buena
+                            e_h = h_est - h_ref
+                            if listo and a.sync_tol_h is not None and abs(e_h) > a.sync_tol_h and \
+                                    t - wait_since < 1.5 * a.sync_max:
+                                listo = False
+                                n_sync_rechazos += 1
+                                if n_sync_rechazos == 1 or n_sync_rechazos % 25 == 0:
+                                    print(f"[{t - t0:6.2f} s] sincronia lista pero h - h_ref = "
+                                          f"{e_h * 100:+.0f} cm: espero la siguiente ventana")
+                        if listo:
+                            fase = "compromiso"
+                            if wait_since is not None:
+                                t_espera_sync = t - wait_since
+                            wait_since = None
+                            extra = f", {motivo_sync}, espera {t_espera_sync:.1f} s" if a.sync else ""
+                            print(f"[{t - t0:6.2f} s] -> compromiso (h_est {h_est * 100:.1f} cm, "
+                                  f"vz plataforma {vp[2]:+.2f} m/s{extra})")
+                elif fase == "compromiso":
+                    h_dot = -a.v_commit
+                    h_ref = max(h_ref + h_dot * dtc, -0.10)
+                    # contacto estimado: altura <= 0, o ya no bajamos respecto a la plataforma.
+                    # "Atorado" solo cuenta cerca de la superficie y con la referencia ya en el
+                    # contacto: antes (h_est < 0.10) se disparaba con el dron en el aire cuando la
+                    # plataforma lo alcanzaba (Gazebo 2 nov, 0.5 Hz: desarmo a ~5 cm, -0.81 m/s)
+                    v_rel = v[2] - vp[2]
+                    if h_est < a.h_atorado and h_ref <= 0.0 and v_rel > -0.05:
+                        stall_since = t if stall_since is None else stall_since
+                    else:
+                        stall_since = None
+                    contacto = h_est <= a.h_contacto or \
+                        (stall_since is not None and t - stall_since >= 0.2) or \
+                        (not a.solo_observar and not veh.armado)
+                    if contacto:
+                        res = "aterrizo"
+                        t_td = t
+                        td = dict(e_xy=e_xy, v_rel=v_rel, h_est=h_est,
+                                  fase_plat=self._fase_plataforma())
+                        print(f"[{t - t0:6.2f} s] CONTACTO (estimado): e_xy {e_xy * 100:.1f} cm, "
+                              f"v_rel {v_rel:+.2f} m/s, h_est {h_est * 100:+.1f} cm")
+                        if not a.solo_observar:
+                            if self.al_tocar == "desarmar":
+                                for _ in range(3):
+                                    veh.desarmar_forzado()
+                            elif self.al_tocar == "land":
+                                veh.modo_land()
+                            else:
+                                contacto_piloto = True
+                        break
+
+                # ---------- PD + feedforward ----------
+                # referencia de la plataforma adelantada --adelanto s (compensa el retraso
+                # del vehiculo; 0 = como el simulador)
+                ppL, vpL, apL = self.kf.adelantado(a.adelanto)
+                if self.adelanto_z != a.adelanto:   # prediccion propia en Z
+                    ppZ, vpZ, apZ = self.kf.adelantado(self.adelanto_z)
+                    ppL, vpL, apL = ppL.copy(), vpL.copy(), apL.copy()
+                    ppL[2], vpL[2], apL[2] = ppZ[2], vpZ[2], apZ[2]
+                ref = ppL + np.array([0.0, 0.0, h_ref])
+                if not a.sin_ff:
+                    v_ref = vpL * np.array([1.0, 1.0, self.k_ff_vel]) + np.array([0.0, 0.0, h_dot])
+                    # con 'ca' la aceleracion estimada es casi solo ruido (ver README, 7):
+                    # por defecto el FF de aceleracion vale 0 y queda el de velocidad
+                    a_ff = apL * np.array([1.0, 1.0, self.k_ff_acc])
+                else:
+                    v_ref = np.array([0.0, 0.0, h_dot])
+                    a_ff = np.zeros(3)
+                if self.relativo:       # el termino D usa la velocidad relativa del pad
+                    v_ref[:2] = vpL[:2]
+                a_cmd = Kp * (ref - p) + Kd * (v_ref - v) + a_ff
+                a_cmd[:2] = sat_vec(a_cmd[:2], a.a_max_xy)
+                a_cmd[2] = min(max(a_cmd[2], -a.a_max_down), a.a_max_up)
+                # cascada: P de posicion -> velocidad; el lazo de velocidad de ArduPilot
+                # (400 Hz, sin el retardo de MAVLink) aporta el amortiguamiento (termino Kd)
+                v_cmd = v_ref + Kpos * (ref - p)
+                v_cmd[:2] = sat_vec(v_cmd[:2], a.v_max_xy)
+                v_cmd[2] = min(max(v_cmd[2], -a.v_max_z), a.v_max_z)
+
+                # ---------- limite de seguridad: velocidad de acercamiento ----------
+                # El dron no se acerca a la plataforma (en vertical) mas rapido de
+                # v_lim(h) = (h - h_min) / T: lo que puede frenar con su retraso. En el
+                # compromiso se permite al menos --seg-v-contacto para poder aterrizar;
+                # fuera de el, bajo h_min obliga a alejarse. Corrige el comando, no el
+                # estado: con retraso grande el dron puede pasarse un poco.
+                seg = 0
+                if not a.sin_limite:
+                    v_lim = (h_est - a.seg_h_min) / a.seg_t
+                    v_lim = max(v_lim, a.seg_v_contacto) if fase == "compromiso" else \
+                        max(v_lim, -a.seg_v_alejar)
+                    v_min_cmd = vp[2] - v_lim
+                    if v_cmd[2] < v_min_cmd:
+                        v_cmd[2] = min(v_min_cmd, a.v_max_z)
+                        a_ff[2] = max(a_ff[2], 0.0)
+                        a_cmd[2] = max(a_cmd[2], Kd[2] * (v_cmd[2] - v[2]))
+                        seg = 1
+                        n_seg += 1
+
+                # sin pad > --t-nivelar (fuera del compromiso): no seguir la prediccion X-Y
+                # (velocidad estimada a 0, mantener la posicion) y no acercarse a la
+                # plataforma; si se esta por debajo de --h-hover, subir 0.2 m/s para
+                # recuperar el pad en la imagen (el campo de la OV9281 es de 59 x 39 grados)
+                sin_pad = sin_med > a.t_nivelar and fase != "compromiso"
+                vz_esp = 0.0
+                if sin_pad:
+                    self.kf.frenar_xy()
+                    vz_esp = 0.0 if a.sin_limite else \
+                        max(0.0, vp[2] - max((h_est - a.seg_h_min) / a.seg_t, -a.seg_v_alejar))
+                    if h_est < a.h_hover:
+                        vz_esp = max(vz_esp, 0.2)
+                    vz_esp = min(vz_esp, a.v_max_z)
+                    if not self.actitud:
+                        v_cmd[0] = v_cmd[1] = 0.0
+                        a_ff[:] = 0.0
+                        v_cmd[2] = vz_esp
+
+                if self.actitud:
+                    # aceleracion horizontal (marco nivelado, N-E) -> cabeceo y alabeo en el
+                    # marco del dron, como el control del dron real: pitch = -atan(a_adelante / g)
+                    yaw_a = float(att[2])
+                    cy, sy = math.cos(yaw_a), math.sin(yaw_a)
+                    a_ad = cy * a_cmd[0] + sy * a_cmd[1]
+                    a_de = -sy * a_cmd[0] + cy * a_cmd[1]
+                    lim = math.radians(a.ang_max)
+                    pitch_c = min(max(-math.atan(a_ad / G), -lim), lim)
+                    roll_c = min(max(math.atan(a_de * math.cos(pitch_c) / G), -lim), lim)
+                    cmd_act = (roll_c, pitch_c, self._empuje(v_cmd[2]))
+                    # sin pad > --t-nivelar (fuera del compromiso): sin fuente de posicion, seguir
+                    # la prediccion seria volar a ciegas -> nivelado y altura constante (como el
+                    # control del dron real), respetando el limite de acercamiento
+                    if sin_pad:
+                        cmd_act = (0.0, 0.0, self._empuje(vz_esp))
+
+                if not a.solo_observar:
+                    if not veh.armado or veh.modo != self.modo_esperado:
+                        print(f"[{t - t0:6.2f} s] El dron salio de {NOMBRE_MODO[self.modo_esperado]} "
+                              "o se desarmo: termino (el piloto tiene el control).")
+                        res = "cancelado"
+                        break
+                    if self.actitud:
+                        veh.enviar_actitud(cmd_act[0], cmd_act[1], yaw0, cmd_act[2])
+                    elif a.salida == "velacc":
+                        veh.enviar_velacc([v_cmd[0], v_cmd[1], -v_cmd[2]],
+                                          [a_ff[0], a_ff[1], -a_ff[2]], yaw0)
+                    elif a.salida == "accel":
+                        veh.enviar_accel([a_cmd[0], a_cmd[1], -a_cmd[2]], yaw0)
+                    else:
+                        veh.enviar_pva([ref[0], ref[1], -(ref[2] + ALT_PATAS)],
+                                       [v_ref[0], v_ref[1], -v_ref[2]],
+                                       [a_ff[0], a_ff[1], -a_ff[2]], yaw0)
+
+                if fase in ("descenso", "compromiso") and h_ref > 0.0:
+                    sum_eh2 += (h_est - h_ref) ** 2
+                    n_eh += 1
+
+                gt = ent.verdad()
+                gtd = gt["dron"] if gt and gt["dron"] is not None else [math.nan] * 3
+                gtz = (a.z_plat + gt["plat_z"]) if gt else math.nan
+                gtv = gt["plat_vz"] if gt else math.nan
+                log.writerow([f"{t:.4f}", fase, self.ult_id, f"{self.ult_hcam:.3f}",
+                              *[f"{x:.4f}" for x in p], *[f"{x:.4f}" for x in v],
+                              *[f"{x:.4f}" for x in pp], f"{vp[2]:.4f}", f"{ap[2]:.4f}",
+                              f"{self.kf.c:.4f}", f"{h_est:.4f}", f"{h_ref:.4f}", f"{e_xy:.4f}",
+                              *[f"{x:.3f}" for x in a_cmd], *[f"{x:.4f}" for x in att],
+                              f"{gtz:.4f}", f"{gtv:.4f}", *[f"{x:.4f}" for x in gtd],
+                              f"{gtd[2] - ALT_PATAS - gtz:.4f}",
+                              *[f"{x:.3f}" for x in v_cmd], f"{edad_tel:.3f}",
+                              f"{time.time():.3f}", seg, f"{math.degrees(cmd_act[0]):.2f}",
+                              f"{math.degrees(cmd_act[1]):.2f}", f"{cmd_act[2]:.3f}"])
+                # contacto real (verdad de Gazebo) para las metricas
+                if verdad_td is None and gt and gt["dron"] is not None:
+                    pies = gt["dron"][2] - ALT_PATAS
+                    if pies - gtz <= 0.015:
+                        verdad_td = dict(t=t, e_xy=math.hypot(gt["dron"][0] - a.plat_xy[0],
+                                                              gt["dron"][1] - a.plat_xy[1]),
+                                         v_rel=v[2] - gtv, vz_plat=gtv)
+
+                if sin_med > a.t_perdido and not perdido_avisado and fase != "compromiso":
+                    print(f"[{t - t0:6.2f} s] (sin deteccion hace {sin_med:.2f} s)")
+                    perdido_avisado = True
+                elif sin_med < a.t_perdido:
+                    perdido_avisado = False
+
+                if t - t0 > a.t_max:
+                    res = "tiempo"
+                    break
+                if t - t_rep >= 1.0:
+                    print(f"[{t - t0:6.2f} s] {fase:10s} ID{self.ult_id} h_est {h_est:5.2f} "
+                          f"h_ref {h_ref:5.2f} e_xy {e_xy * 100:4.1f} cm  plat z {pp[2]:+.3f} "
+                          f"vz {vp[2]:+.2f}  med {n_med_rep / (t - t_rep):4.1f} Hz  "
+                          f"a [{a_cmd[0]:+.1f} {a_cmd[1]:+.1f} {a_cmd[2]:+.1f}]")
+                    t_rep, n_med_rep = t, 0
+        except KeyboardInterrupt:
+            print("\nInterrumpido por el usuario.")
+            self._mantener()
+            res = res or "interrumpido"
+        finally:
+            # seguir registrando 1.5 s simulados para capturar el contacto real
+            if res == "aterrizo":
+                t_fin = ent.t_sim() + 1.5
+                t_env = 0.0
+                while ent.t_sim() < t_fin and (verdad_td is None or contacto_piloto):
+                    if contacto_piloto and time.time() - t_env > 0.05:
+                        veh.enviar_actitud(0.0, 0.0, yaw0, 0.0)    # nivelado, bajando a fondo
+                        t_env = time.time()
+                    gt = ent.verdad()
+                    if verdad_td is None and gt and gt["dron"] is not None:
+                        if gt["dron"][2] - ALT_PATAS - (a.z_plat + gt["plat_z"]) <= 0.015:
+                            _, vel, _ = veh.estado(ent.t_sim())
+                            verdad_td = dict(t=ent.t_sim(), e_xy=math.hypot(
+                                gt["dron"][0] - a.plat_xy[0], gt["dron"][1] - a.plat_xy[1]),
+                                v_rel=-vel[2] - gt["plat_vz"], vz_plat=gt["plat_vz"])
+                    time.sleep(0.002)
+            flog.close()
+        if res in ("pad_perdido", "tiempo"):
+            self._mantener()
+
+        t_end = ent.t_sim()
+        dur = (t_td if res == "aterrizo" else t_end) - t0
+        rms = math.sqrt(sum_eh2 / n_eh) if n_eh else math.nan
+        tasa = (self.n_med - n_med0) / max(t_end - t0, 1e-6)
+        print("\n================ RESUMEN ================")
+        print(f"Resultado:            {res}")
+        print(f"Tiempo de aterrizaje: {dur:6.1f} s simulados   (criterio <= 90 s)")
+        print(f"Abortos:              {n_aborts}")
+        if not a.sin_limite:
+            print(f"Limite de acercamiento activo: {n_seg} ciclos ({n_seg / a.rate:.1f} s)")
+        print(f"Detecciones del pad:  {tasa:5.1f} Hz (s simulado)  ID1 {self.stats['id1']}, "
+              f"ID2 {self.stats['id2']}, imagenes {self.stats['imagenes']}")
+        if self.edades_img:
+            ed = np.array(self.edades_img)
+            print(f"Edad de las imagenes al procesarlas: mediana {np.median(ed) * 1000:.0f} ms, "
+                  f"p95 {np.percentile(ed, 95) * 1000:.0f} ms"
+                  + ("   <-- ATRASO: resultado no confiable (README 11.2)"
+                     if np.percentile(ed, 95) > 0.15 else ""))
+        print(f"RMS error de altura en el descenso: {rms * 100:5.1f} cm")
+        if a.sync and math.isfinite(t_espera_sync):
+            print(f"Espera de sincronia:  {t_espera_sync:5.1f} s ({motivo_sync})")
+        fila = dict(fecha=time.strftime("%Y-%m-%d %H:%M:%S"), resultado=res, modo=modo,
+                    estimador=a.estimador, sync=int(a.sync), etiqueta=a.etiqueta,
+                    freq=(a.freq if a.estimador == "armonico" else ""),
+                    t_aterrizaje=round(dur, 2), abortos=n_aborts,
+                    tasa_det=round(tasa, 1), rms_h=round(rms, 4),
+                    t_espera_sync=("" if not math.isfinite(t_espera_sync)
+                                   else round(t_espera_sync, 2)))
+        if res == "aterrizo":
+            print(f"Estimado al contacto: e_xy {td['e_xy'] * 100:5.1f} cm, "
+                  f"v_rel {td['v_rel']:+.2f} m/s")
+            fila.update(e_xy_est=round(td["e_xy"], 4), v_rel_est=round(td["v_rel"], 3))
+        if verdad_td:
+            ok = verdad_td["e_xy"] <= 0.10
+            print(f"Verdad (Gazebo):      e_xy {verdad_td['e_xy'] * 100:5.1f} cm "
+                  f"[{'OK' if ok else 'NO'} <= 10 cm, {'OK' if verdad_td['e_xy'] <= 0.05 else 'NO'}"
+                  f" <= 5 cm], v_rel {verdad_td['v_rel']:+.2f} m/s "
+                  f"[{'OK' if abs(verdad_td['v_rel']) <= 0.6 else 'NO'} <= 0.6], "
+                  f"vz plataforma {verdad_td['vz_plat']:+.2f} m/s")
+            fila.update(e_xy_real=round(verdad_td["e_xy"], 4), v_rel_real=round(verdad_td["v_rel"], 3),
+                        vz_plat_real=round(verdad_td["vz_plat"], 3))
+        elif res == "aterrizo":
+            print("Verdad (Gazebo):      no disponible (sin /dynamic_pose/info o /plataforma/joint_state)")
+        print(f"Log: {ruta_log}")
+        fila.update(seg_s=round(n_seg / a.rate, 2), salida=a.salida)
+        agregar_resumen(os.path.join(a.logdir, "resumen.csv"), fila)
+        if contacto_piloto:
+            self._sostener_contacto(yaw0)
+        return fila
+
+    def _sostener_contacto(self, yaw):
+        """--al-tocar piloto: el script no desarma. Mantiene el dron nivelado y bajando a
+        fondo (empuje 0 = tasa de descenso maxima) hasta que el piloto lo desarme o cambie
+        de modo desde el radio, o Ctrl+C."""
+        veh = self.veh
+        print("CONTACTO: el dron queda nivelado y empujando hacia abajo. DESARMA DESDE EL RADIO.")
+        t_aviso = time.time()
+        try:
+            while veh.armado and veh.modo == self.modo_esperado:
+                veh.enviar_actitud(0.0, 0.0, yaw, 0.0)
+                if time.time() - t_aviso > 2.0:
+                    print("  ... esperando desarme o cambio de modo desde el radio")
+                    t_aviso = time.time()
+                time.sleep(0.05)
+        except KeyboardInterrupt:
+            print("Interrumpido: dejo de mandar comandos (ArduPilot aplica GUID_TIMEOUT).")
+        print("Desarmado o fuera de GUIDED_NOGPS: el script termina.")
+
+    def _fase_plataforma(self):
+        """Fase estimada de la oscilacion [rad] (0 = cruzando la media hacia arriba)."""
+        k = self.kf.ax[2]
+        if k.model != 'harmonic':
+            return math.nan
+        w = max(k.w, 1e-6)
+        return math.atan2(k.x[0] - k.x[2], k.x[1] / w) % (2 * math.pi)
+
+
+CAMPOS_RESUMEN = ["fecha", "resultado", "modo", "estimador", "sync", "etiqueta", "freq",
+                  "t_aterrizaje", "abortos", "tasa_det", "rms_h", "t_espera_sync",
+                  "e_xy_est", "v_rel_est", "e_xy_real", "v_rel_real", "vz_plat_real",
+                  "salida", "seg_s"]
+
+
+def agregar_resumen(ruta, fila):
+    """Agrega una fila a resumen.csv. Si el archivo es de una version anterior
+    (otras columnas), lo reescribe con las columnas nuevas sin perder filas."""
+    filas, reescribir = [], not os.path.exists(ruta)
+    if not reescribir:
+        with open(ruta, newline="") as f:
+            r = csv.DictReader(f)
+            if r.fieldnames != CAMPOS_RESUMEN:
+                filas, reescribir = list(r), True
+    if reescribir:
+        with open(ruta, "w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=CAMPOS_RESUMEN, extrasaction="ignore")
+            w.writeheader()
+            for x in filas:
+                if not x.get("estimador"):
+                    x["estimador"] = "armonico"      # todas las versiones anteriores
+                w.writerow(x)
+    with open(ruta, "a", newline="") as f:
+        csv.DictWriter(f, fieldnames=CAMPOS_RESUMEN, extrasaction="ignore").writerow(fila)
+
+
+def argumentos(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    g = ap.add_argument_group("conexiones")
+    g.add_argument("--mav", default="tcp:127.0.0.1:5762",
+                   help="MAVLink de SITL (5762 = SERIAL1, independiente de MAVProxy)")
+    g.add_argument("--world", default="plataforma_oscilatoria")
+    g.add_argument("--topic", default="/downcam/image")
+    g.add_argument("--baud", type=int, default=921600, help="baudios si --mav es un puerto serie")
+    g.add_argument("--fuente-z", choices=["auto", "local", "vz", "global", "vfr"], default="auto",
+                   help="de donde sale la altura del dron (auto: LOCAL_POSITION_NED, si no la "
+                        "integral de la vz de GLOBAL_POSITION_INT, si no relative_alt, si no "
+                        "VFR_HUD). 'vz' es la del dron real sin GPS (barometro con deriva)")
+    g.add_argument("--ruido-f450", action="store_true",
+                   help="solo simulacion: agrega a la altura y la vz de SITL el ruido medido en el "
+                        "F450 sin GPS (relative_alt sd 12 cm con deriva, vz sd 1.2 cm/s)")
+    g.add_argument("--tasa-min", type=float, default=None,
+                   help="Hz minimos de la telemetria para mandar comandos (real: 20)")
+    g = ap.add_argument_group("pad y plataforma")
+    g.add_argument("--lado-grande", type=float, default=0.18, help="lado del ID 1 [m]")
+    g.add_argument("--lado-chico", type=float, default=0.02, help="lado del ID 2 [m]")
+    g.add_argument("--preferir", choices=["grande", "chico"], default="grande",
+                   help="marcador que se usa si se ven los dos")
+    g.add_argument("--estimador", choices=["armonico", "ca"], default="armonico",
+                   help="modelo del eje Z de la plataforma. armonico: necesita --freq (la de "
+                        "oscilar_plataforma.py). ca: aceleracion constante, no usa la frecuencia")
+    g.add_argument("--freq", type=float, default=0.3,
+                   help="frecuencia de la plataforma [Hz] para el estimador armonico "
+                        "(la misma de oscilar_plataforma.py; 0 = quieta). Se ignora con --estimador ca")
+    g.add_argument("--z-plat", type=float, default=0.45, help="altura media de la superficie [m] (metricas)")
+    g.add_argument("--plat-xy", type=float, nargs=2, default=[0.0, 0.0],
+                   help="centro del pad en el mundo de Gazebo [m] (metricas)")
+    g = ap.add_argument_group("controlador (valores del simulador en Python)")
+    g.add_argument("--rate", type=float, default=50.0)
+    g.add_argument("--salida", choices=["velacc", "accel", "pva", "actitud"], default="velacc",
+                   help="velacc (por defecto): v = v_ref + (wn/2zeta)(ref - p) y a = a_ff; el lazo de "
+                        "velocidad de ArduPilot hace de termino derivativo. accel: a_cmd del PD+FF "
+                        "(como el simulador; sensible al retardo). pva: referencia pos/vel/acel. "
+                        "actitud: SET_ATTITUDE_TARGET en GUIDED_NOGPS (dron real sin GPS): cabeceo y "
+                        "alabeo del PD+FF horizontal relativo al pad, empuje = tasa de ascenso")
+    g.add_argument("--relativo", action="store_true",
+                   help="control X-Y relativo al pad aunque haya posicion (implicito con actitud)")
+    g.add_argument("--ang-max", type=float, default=8.0,
+                   help="salida actitud: angulo maximo de cabeceo/alabeo [grados]")
+    g.add_argument("--v-sube", type=float, default=None,
+                   help="salida actitud: WP_SPD_UP [m/s] (por defecto se lee del autopiloto)")
+    g.add_argument("--v-baja", type=float, default=None,
+                   help="salida actitud: WP_SPD_DN [m/s] (por defecto se lee del autopiloto)")
+    g.add_argument("--adelanto-z", type=float, default=None,
+                   help="prediccion de la plataforma en Z [s] (por defecto 0.25 con actitud, que no "
+                        "puede mandar el feedforward de aceleracion; si no, igual a --adelanto)")
+    g.add_argument("--adelanto", type=float, default=0.0,
+                   help="s de prediccion de la plataforma en la referencia (compensa el retraso)")
+    g.add_argument("--v-max-xy", type=float, default=1.0)
+    g.add_argument("--v-max-z", type=float, default=1.0)
+    g.add_argument("--wn-xy", type=float, default=None,
+                   help="frecuencia natural del PD horizontal (por defecto 2.0; 0.8 con actitud)")
+    g.add_argument("--zeta-xy", type=float, default=None,
+                   help="amortiguamiento horizontal (por defecto 0.9; 1.0 con actitud)")
+    g.add_argument("--wn-z", type=float, default=2.2)
+    g.add_argument("--zeta-z", type=float, default=0.9)
+    g.add_argument("--a-max-xy", type=float, default=3.0)
+    g.add_argument("--a-max-up", type=float, default=4.0)
+    g.add_argument("--a-max-down", type=float, default=3.0)
+    g.add_argument("--h-hover", type=float, default=0.80)
+    g.add_argument("--align-tol", type=float, default=0.05)
+    g.add_argument("--align-time", type=float, default=0.8)
+    g.add_argument("--v-descend", type=float, default=0.25)
+    g.add_argument("--h-commit", type=float, default=0.20)
+    g.add_argument("--v-commit", type=float, default=0.35)
+    g.add_argument("--abort-tol", type=float, default=0.12)
+    g.add_argument("--v-climb", type=float, default=0.30)
+    g.add_argument("--abort-h", type=float, default=0.25,
+                   help="error de altura |h - h_ref| que aborta el descenso [m]")
+    g.add_argument("--sync", action="store_true",
+                   help="sincronizar el compromiso con la oscilacion (no usa la frecuencia)")
+    g.add_argument("--sync-modo", choices=["subida", "cresta"], default="subida",
+                   help="subida (por defecto): empezar el compromiso cuando la plataforma sube "
+                        "tras un valle. cresta: justo despues de una cresta")
+    g.add_argument("--sync-nivel", type=float, default=0.25,
+                   help="modo subida: fraccion del pico a pico que debe subir sobre el valle")
+    g.add_argument("--sync-ventana", type=float, default=4.0,
+                   help="s de historia de la altura de la plataforma para el detector de cresta")
+    g.add_argument("--sync-quieta", type=float, default=0.02,
+                   help="pico a pico [m] por debajo del cual la plataforma se considera quieta")
+    g.add_argument("--sync-delta", type=float, default=0.01,
+                   help="histeresis minima [m] para reconocer subida y cresta")
+    g.add_argument("--sync-frac", type=float, default=0.10,
+                   help="histeresis como fraccion del pico a pico")
+    g.add_argument("--sync-tol-h", type=float, default=None,
+                   help="|h - h_commit| maximo [m] para empezar el compromiso con --sync "
+                        "(por defecto no se exige)")
+    g.add_argument("--sync-max", type=float, default=15.0,
+                   help="s maximos de espera antes de comprometerse sin sincronia")
+    g.add_argument("--sin-ff", action="store_true", help="desactivar el feedforward")
+    g.add_argument("--k-ff-vel", type=float, default=None,
+                   help="ganancia del feedforward de velocidad de la plataforma en Z "
+                        "(por defecto 1 con armonico y 0.5 con ca)")
+    g.add_argument("--k-ff-acc", type=float, default=None,
+                   help="ganancia del feedforward de aceleracion de la plataforma en Z "
+                        "(por defecto 1 con armonico y 0 con ca)")
+    g.add_argument("--q-harm", type=float, default=0.01)
+    g.add_argument("--q-ca", type=float, default=2.0,
+                   help="densidad del jerk del estimador ca [m^2/s^5]")
+    g.add_argument("--q-xy", type=float, default=0.02)
+    g.add_argument("--px-ref", type=float, default=25.0,
+                   help="lado en px por debajo del cual se infla el ruido de medicion")
+    g = ap.add_argument_group("seguridad y fin")
+    g.add_argument("--t-perdido", type=float, default=0.5,
+                   help="s sin detectar que abortan el descenso (no aplica en el compromiso)")
+    g.add_argument("--t-rendirse", type=float, default=8.0)
+    g.add_argument("--t-nivelar", type=float, default=0.3,
+                   help="s sin pad (fuera del compromiso) tras los que el dron deja de seguir la "
+                        "prediccion X-Y: se nivela (actitud) o mantiene su posicion (velacc), no se "
+                        "acerca a la plataforma y, por debajo de --h-hover, sube a 0.2 m/s")
+    g.add_argument("--t-max", type=float, default=90.0)
+    g.add_argument("--h-contacto", type=float, default=0.0)
+    g.add_argument("--t-tel-max", type=float, default=0.3,
+                   help="s sin altura del autopiloto que abortan el descenso")
+    g.add_argument("--sin-limite", action="store_true",
+                   help="desactivar el limite de velocidad de acercamiento (NO en el dron real)")
+    g.add_argument("--seg-t", type=float, default=0.7,
+                   help="limite de acercamiento: v_lim = (h - h_min) / T [s]")
+    g.add_argument("--seg-h-min", type=float, default=0.05,
+                   help="limite de acercamiento: separacion minima fuera del compromiso [m]")
+    g.add_argument("--seg-v-contacto", type=float, default=0.45,
+                   help="limite de acercamiento en el compromiso: velocidad relativa permitida [m/s]")
+    g.add_argument("--seg-v-alejar", type=float, default=0.5,
+                   help="velocidad maxima de alejamiento que exige el limite [m/s]")
+    g.add_argument("--h-atorado", type=float, default=0.04,
+                   help="altura estimada [m] bajo la cual, con h_ref <= 0 y sin bajar respecto a la "
+                        "plataforma durante 0.2 s, se declara el contacto")
+    g.add_argument("--al-tocar", choices=["desarmar", "land", "piloto"], default=None,
+                   help="al contacto: desarmar (forzado), land, o piloto (no desarma: nivelado y "
+                        "bajando hasta que el piloto desarme). Por defecto desarmar; piloto con actitud")
+    g.add_argument("--solo-observar", action="store_true")
+    g.add_argument("--etiqueta", default="",
+                   help="texto libre para resumen.csv (p. ej. el perfil de la plataforma: 'suma 0.2+0.45')")
+    g.add_argument("--logdir", default=os.path.join(os.path.dirname(os.path.dirname(
+        os.path.abspath(__file__))), "logs"))
+    return ap.parse_args(argv)
+
+
+def main():
+    a = argumentos()
+    ent = EntradasGazebo(a.world, a.topic)
+    # antes del 4 nov faltaba fuente_z aqui: en simulacion --fuente-z se ignoraba y se
+    # usaba siempre LOCAL_POSITION_NED (las corridas "B vz" y "B baro" fueron iguales)
+    ruido = RuidoAltura() if a.ruido_f450 else None
+    veh = Vehiculo(a.mav, ent.t_sim, fuente_z=a.fuente_z, ruido=ruido)
+    try:
+        Aterrizaje(a, ent, veh).correr()
+    finally:
+        veh.cerrar()
+
+
+if __name__ == "__main__":
+    main()

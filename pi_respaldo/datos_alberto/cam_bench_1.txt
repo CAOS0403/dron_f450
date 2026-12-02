@@ -1,0 +1,16 @@
+sensor_modes: [((640, 400), R8, 309.8), ((1280, 720), R8, 171.8), ((1280, 800), R8, 143.7), ((640, 400), R10_CSI2P, 247.8), ((1280, 720), R10_CSI2P, 137.4), ((1280, 800), R10_CSI2P, 114.9)]
+config main: {'format': 'YUV420', 'size': (1280, 800), 'preserve_ar': True, 'stride': 1280, 'framesize': 1536000} raw: {'format': 'MONO_PISP_COMP1', 'size': (1280, 800), 'stride': 1280, 'framesize': 1024000}
+controls: {'NoiseReductionMode': <NoiseReductionModeEnum.Fast: 1>, 'FrameDurationLimits': (33333, 33333), 'FrameRate': 60}
+
+cuadros: 600   fps sensor (1/media dt): 60.00   cuadros saltados (dt>1.5x): 0
+dt SensorTimestamp                 media    16.667  sd    0.009  min    16.643  p95    16.684  max    16.691 ms  (n=599)
+ExposureTime                       media  6575.347  sd  235.558  min  6225.000  p95  6894.000  max  6894.000 us  (n=600)
+AnalogueGain                       media     1.000  sd    0.000  min     1.000  p95     1.000  max     1.000 x  (n=600)
+FrameDuration                      media 16657.000  sd    0.000  min 16657.000  p95 16657.000  max 16657.000 us  (n=600)
+detectMarkers                      media     5.544  sd    0.357  min     4.821  p95     5.845  max     7.906 ms  (n=600)
+solvePnP (todos los IDs)           media     0.001  sd    0.001  min     0.001  p95     0.002  max     0.022 ms  (n=600)
+lat. sensor->array (MONOTONIC)     media     9.864  sd    0.674  min     9.233  p95    11.357  max    12.003 ms  (n=600)
+lat. sensor->resultado (MONOTONIC) media    16.118  sd    0.861  min    14.821  p95    17.907  max    19.657 ms  (n=600)
+lat. sensor->resultado (BOOTTIME)  media    16.119  sd    0.860  min    14.823  p95    17.908  max    19.658 ms  (n=600)
+IDs detectados (cuadros): {}
+metadata ultimo cuadro: {'AeState': 2, 'AnalogueGain': 1.0, 'ControlListSequence': 662, 'DigitalGain': 1.001070499420166, 'ExposureTime': 6225, 'FocusFoM': 11, 'FrameDuration': 16657, 'FrameWallClock': 1792714382954921984, 'Lux': 155.95468139648438, 'ScalerCrop': (8, 8, 1280, 800), 'SensorTimestamp': 1657183957000}

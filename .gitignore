@@ -1,3 +1,4 @@
+# Python
 __pycache__/
 *.pyc
 logs/
@@ -28,3 +29,12 @@ dist/
 id_rsa*
 secrets*
 *.token
+
+# Metadatos de Windows
+*:Zone.Identifier
+
+# Estado de ejecución de SITL (se regenera al simular)
+f450_sim_panel/sitl_run/
+
+# Sesiones crudas del grabador del Pi (2.9 GB): se suben comprimidas en datos_comprimidos/
+pi_respaldo/grabador_vuelo/datos/

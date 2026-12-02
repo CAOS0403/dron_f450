@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/home/drones/dron_f450_sim/visor_video.py", line 96, in <module>
+    main()
+    ~~~~^^
+  File "/home/drones/dron_f450_sim/visor_video.py", line 88, in main
+    srv = ThreadingHTTPServer(("0.0.0.0", a.puerto), Manejador)
+  File "/usr/lib/python3.13/socketserver.py", line 457, in __init__
+    self.server_bind()
+    ~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/http/server.py", line 136, in server_bind
+    socketserver.TCPServer.server_bind(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/lib/python3.13/socketserver.py", line 478, in server_bind
+    self.socket.bind(self.server_address)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+OSError: [Errno 98] Address already in use

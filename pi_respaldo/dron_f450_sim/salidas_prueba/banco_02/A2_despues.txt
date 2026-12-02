@@ -1,0 +1,5 @@
+# A2 despues   hora real: 19:49   uptime 2137.52s
+throttled=0x0
+     EXT5V_V volt(24)=5.20054000V
+temp=51.6'C
+avisos de bajo voltaje desde el arranque: 0

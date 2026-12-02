@@ -1,0 +1,7 @@
+# A2 antes   hora real:    uptime 788.49s
+throttled=0x0
+     EXT5V_V volt(24)=5.16436000V
+temp=50.5'C
+PSU max_current:        3000 mA
+avisos de bajo voltaje desde el arranque: 0
+Alimentacion: pila

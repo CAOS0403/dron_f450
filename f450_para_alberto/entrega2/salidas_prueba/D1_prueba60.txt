@@ -1,0 +1,50 @@
+# D1  hora laptop: 2026-11-06 16:43:02 CST  hora Pi (sin NTP): Thu 22 Oct 18:55:36 CST 2026  uptime 275.31s
+# Puerto 14551 (no existe la 14553 en MAVProxy; fc.py y precland.py no corren). Dron desarmado, sin helices.
+# get_throttled antes: throttled=0x50000
+$ python3 grabador_vuelo.py --url udpin:127.0.0.1:14551 --prueba 60
+[   275.526] inicio: sesion_002 pid 1773 throttled 0x50005
+Grabando en /home/drones/grabador_vuelo/datos/sesion_002
+[   276.221] conectado: udpin:127.0.0.1:14551 (udp), sistema 1 comp 1, enlace 1
+[   276.222] estado_inicial: desarmado, modo STABILIZE
+[   276.539] parametros: conexion: 21 leidos; MOT_THST_HOVER=0.6875, LOG_BITMASK=180222
+[   285.534] tasas: cpu 4.7% re-peticiones 63 | AHRS=3.7 AHRS2=3.7 ATTITUDE=45.6 ATTITUDE_TARGET=46.5 COMMAND_ACK=12.8 EKF_STATUS_REPORT=3.7 GLOBAL_POSITION_INT=45.5 GPS_RAW_INT=3.7 HEARTBEAT=1.0 MEMINFO=3.7 MISSION_CURRENT=3.7 NAV_CONTROLLER_OUTPUT=45.5 PARAM_VALUE=2.1 POWER_STATUS=3.7 RAW_IMU=3.7 RC_CHANNELS=45.5 SCALED_IMU=46.5 SCALED_PRESSURE=15.5 SERVO_OUTPUT_RAW=45.5 SYSTEM_TIME=3.7 SYS_STATUS=4.4 TERRAIN_REPORT=3.7 TIMESYNC=0.1 VFR_HUD=45.5 VIBRATION=4.4
+[   295.535] tasas: cpu 4.8% re-peticiones 128 | AHRS=4.0 AHRS2=4.0 ATTITUDE=49.3 ATTITUDE_TARGET=50.0 COMMAND_ACK=13.0 EKF_STATUS_REPORT=4.0 GLOBAL_POSITION_INT=49.3 GPS_RAW_INT=4.0 HEARTBEAT=1.0 MEMINFO=4.0 MISSION_CURRENT=4.0 NAV_CONTROLLER_OUTPUT=49.3 POWER_STATUS=4.0 RAW_IMU=4.0 RC_CHANNELS=49.3 SCALED_IMU=50.0 SCALED_PRESSURE=18.6 SERVO_OUTPUT_RAW=49.3 SYSTEM_TIME=4.0 SYS_STATUS=4.9 TERRAIN_REPORT=4.0 TIMESYNC=0.1 VFR_HUD=49.3 VIBRATION=4.9
+[   302.756] statustext: [2] PreArm: Hardware safety switch
+# ps a los 30 s:    1773  5.3 47392      30        1  (pidstat no instalado)
+[   305.535] tasas: cpu 4.7% re-peticiones 198 | AHRS=4.0 AHRS2=4.0 ATTITUDE=50.0 ATTITUDE_TARGET=50.0 COMMAND_ACK=13.5 EKF_STATUS_REPORT=4.0 GLOBAL_POSITION_INT=50.1 GPS_RAW_INT=4.0 HEARTBEAT=1.0 MEMINFO=4.0 MISSION_CURRENT=4.0 NAV_CONTROLLER_OUTPUT=50.0 PARAM_VALUE=0.1 POWER_STATUS=4.0 RAW_IMU=4.0 RC_CHANNELS=50.0 SCALED_IMU=50.0 SCALED_PRESSURE=20.0 SERVO_OUTPUT_RAW=50.0 STATUSTEXT=0.1 SYSTEM_TIME=4.0 SYS_STATUS=5.0 TERRAIN_REPORT=4.0 TIMESYNC=0.1 VFR_HUD=50.1 VIBRATION=5.0
+[   315.552] tasas: cpu 4.7% re-peticiones 266 | AHRS=4.0 AHRS2=4.0 ATTITUDE=49.3 ATTITUDE_TARGET=50.0 COMMAND_ACK=13.3 EKF_STATUS_REPORT=4.0 GLOBAL_POSITION_INT=49.2 GPS_RAW_INT=4.0 HEARTBEAT=1.0 MEMINFO=4.0 MISSION_CURRENT=4.0 NAV_CONTROLLER_OUTPUT=49.3 POWER_STATUS=4.0 RAW_IMU=4.0 RC_CHANNELS=49.3 SCALED_IMU=50.0 SCALED_PRESSURE=16.9 SERVO_OUTPUT_RAW=49.3 SYSTEM_TIME=4.0 SYS_STATUS=4.8 TERRAIN_REPORT=4.0 TIMESYNC=0.1 VFR_HUD=49.2 VIBRATION=4.8
+[   325.552] tasas: cpu 4.9% re-peticiones 338 | AHRS=4.0 AHRS2=4.0 ATTITUDE=49.3 ATTITUDE_TARGET=50.0 COMMAND_ACK=13.7 EKF_STATUS_REPORT=4.0 GLOBAL_POSITION_INT=49.4 GPS_RAW_INT=4.0 HEARTBEAT=1.0 MEMINFO=4.0 MISSION_CURRENT=4.0 NAV_CONTROLLER_OUTPUT=49.3 POWER_STATUS=4.0 RAW_IMU=4.0 RC_CHANNELS=49.3 SCALED_IMU=50.0 SCALED_PRESSURE=18.4 SERVO_OUTPUT_RAW=49.3 SYSTEM_TIME=4.0 SYS_STATUS=4.8 TERRAIN_REPORT=4.0 TIMESYNC=0.1 VFR_HUD=49.4 VIBRATION=4.8
+[   333.810] statustext: [2] PreArm: Hardware safety switch
+[   335.533] fin: filas 28476
+
+===== PRUEBA: 60.1 s, sesion sesion_002 =====
+mensaje                   pedido  logrado   filas
+ATTITUDE                      50     48.8    2935 OK
+ATTITUDE_TARGET               50     49.3    2965 OK
+GLOBAL_POSITION_INT           50     48.8    2934 OK
+NAV_CONTROLLER_OUTPUT         50     48.8    2934 OK
+RC_CHANNELS                   50     48.8    2934 OK
+SCALED_IMU                    50     49.3    2965 OK
+SERVO_OUTPUT_RAW              50     48.8    2934 OK
+VFR_HUD                       50     48.8    2934 OK
+LOCAL_POSITION_NED            20      0.0       0 
+SCALED_PRESSURE               20     18.2    1094 
+SYS_STATUS                     5      4.8     289 
+VIBRATION                      5      4.8     289 
+AHRS                                  3.9     237 
+AHRS2                                 3.9     237 
+COMMAND_ACK                          13.3     797 
+EKF_STATUS_REPORT                     3.9     237 
+GPS_RAW_INT                           3.9     237 
+HEARTBEAT                             1.0      60 
+MEMINFO                               3.9     237 
+MISSION_CURRENT                       3.9     237 
+PARAM_VALUE                           0.4      23 
+POWER_STATUS                          3.9     237 
+RAW_IMU                               3.9     237 
+STATUSTEXT                            0.0       2 
+SYSTEM_TIME                           3.9     237 
+TERRAIN_REPORT                        3.9     237 
+TIMESYNC                              0.1       6 
+CPU del grabador: 4.8 % de un nucleo (time.process_time / tiempo real)
+# get_throttled despues: throttled=0x50000

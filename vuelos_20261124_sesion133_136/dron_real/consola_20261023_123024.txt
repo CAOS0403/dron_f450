@@ -1,0 +1,93 @@
+DETECTOR: IDs 1, 2 y anillo 10-17 con /home/drones/dron_real/real/pad_layout_20261119.json
+Linea de comandos: /home/drones/dron_real/real/aterrizaje_real.py --config /home/drones/dron_real/real/config_f450.json --volar --tiempo-real --etiqueta osc 0.126 rt +anillo
+==================================================================
+MODO: VOLAR (manda comandos en GUIDED_NOGPS)
+Camara 1280x800, fx 1125.7, cx 620.7, cy 441.7; pad ID1 18 cm, ID2 2 cm
+Antes de seguir: helices revisadas, jaula cerrada, piloto con el radio y el switch
+de modo a la mano. El script no arma. Solo cambia de modo para devolver el control
+(ALT_HOLD) si pierde el pad: palanca de aceleracion AL CENTRO al activar.
+==================================================================
+Conectando a udpin:127.0.0.1:14551 ...
+Camara: timestamp del sensor en base 'mono'
+Autopiloto: sistema 1, componente 1
+Altura del dron desde: vz
+Telemetria: vz a 50 Hz, ATTITUDE a 50 Hz
+Relojes: camara/autopiloto = 1.000 (debe ser ~1, tolerancia 0.24)
+Salida actitud: empuje = tasa de ascenso (sube 2.50 m/s, baja 1.50 m/s a fondo), angulo max 8.0 grados. GUID_TIMEOUT 1.0, FS_GCS_ENABLE 0.0
+  AVISO: FS_GCS_ENABLE = 0: si se cae el enlace con la Pi no hay failsafe.
+Al perder el pad (o no verlo al empezar): quieto y control al piloto en ALT_HOLD. Ciclo: el piloto vuela, pone GUIDED_NOGPS con el pad centrado para aterrizar; si se pierde el pad, el control vuelve a ALT_HOLD.
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+  El script no arma ni cambia de modo: el piloto vuela el dron hasta tener el pad en la imagen
+  y pone GUIDED_NOGPS con el radio (en SITL: mode guided / arm throttle / takeoff 2 / position 1.5 0 0 / rc 3 1500 / mode GUIDED_NOGPS)
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+  [ArduPilot] EKF3 IMU0 MAG0 ground mag anomaly, yaw re-aligned
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad a -0.15 m adelante, -0.65 m a la derecha, 1.05 m abajo; en la imagen al 97 % del centro al borde -> CERCA DEL BORDE de la imagen: centra el dron antes de activar  (SITL: position -0.15 -0.65 0)
+Esperando dron ARMADO y en GUIDED_NOGPS. pad a -0.29 m adelante, -0.16 m a la derecha, 1.29 m abajo; en la imagen al 54 % del centro al borde -> CENTRADO, listo para activar  (SITL: position -0.29 -0.16 0)
+Secuencia activada. pad a -0.36 m adelante, +0.09 m a la derecha, 1.36 m abajo; en la imagen al 67 % del centro al borde -> CERCA DEL BORDE de la imagen: centra el dron antes de activar  (SITL: position -0.36 0.09 0)
+Buscando el pad ...
+Pad detectado (ID 1). Estimador inicializado.
+Altura del EKF: diferencia con el barometro -0.04 m/s, vibracion Z 14 m/s^2
+Control: PD+FF +sync tiempo_real salida=actitud. estimador ca (aceleracion constante, frecuencia desconocida), X-Y relativo al pad con la aceleracion del dron como entrada, limite de acercamiento activo, 50 Hz de lazo. Log: /home/drones/dron_real/logs_real/aterrizaje_20261023_123106.csv
+[  1.00 s] alinear    ID1 h_est  0.99 h_ref  1.00 e_xy 48.7 cm  plat z +0.082 vz +0.30  med 40.0 Hz  a [+0.4 +0.2 +3.7]
+[  2.00 s] alinear    ID1 h_est  0.48 h_ref  0.80 e_xy 27.3 cm  plat z +0.065 vz +0.09  med 48.0 Hz  a [+0.6 -0.7 +2.6]
+[  3.00 s] alinear    ID1 h_est  0.81 h_ref  0.80 e_xy 16.5 cm  plat z +0.047 vz -0.03  med 50.0 Hz  a [-0.1 -0.8 -1.9]
+[  4.00 s] alinear    ID1 h_est  0.75 h_ref  0.80 e_xy  9.8 cm  plat z +0.023 vz +0.02  med 61.0 Hz  a [-0.5 -0.4 +1.7]
+[  4.72 s] -> descenso (e_xy 4.4 cm)
+[  5.00 s] descenso   ID1 h_est  0.74 h_ref  0.73 e_xy  5.8 cm  plat z -0.077 vz -0.10  med 57.9 Hz  a [-0.2 +0.2 -1.2]
+[  6.02 s] descenso   ID1 h_est  0.43 h_ref  0.52 e_xy 13.2 cm  plat z -0.087 vz +0.04  med 56.9 Hz  a [+0.1 +0.2 +2.3]
+[  6.10 s] ABORTO (e_xy 13.8 cm > 14 cm) -> alinear
+[  7.02 s] alinear    ID1 h_est  0.48 h_ref  0.80 e_xy 19.5 cm  plat z -0.046 vz -0.10  med 49.9 Hz  a [+0.1 +0.0 -0.5]
+[  8.02 s] alinear    ID1 h_est  0.93 h_ref  0.80 e_xy 12.4 cm  plat z -0.100 vz +0.02  med 57.0 Hz  a [+0.1 -0.3 +0.4]
+[  9.04 s] alinear    ID1 h_est  0.65 h_ref  0.80 e_xy  3.0 cm  plat z -0.037 vz +0.07  med 57.9 Hz  a [+0.0 -0.3 +0.3]
+[  9.68 s] -> descenso (e_xy 5.2 cm)
+[ 10.04 s] descenso   ID1 h_est  0.85 h_ref  0.71 e_xy  6.1 cm  plat z -0.048 vz +0.02  med 55.0 Hz  a [-0.4 -0.3 -1.0]
+[ 11.06 s] descenso   ID1 h_est  0.31 h_ref  0.50 e_xy 11.6 cm  plat z -0.072 vz +0.07  med 55.0 Hz  a [-0.8 +0.4 +4.0]
+[ 11.14 s] ABORTO (error de altura -25 cm) -> alinear
+[ 12.06 s] alinear    ID2 h_est  0.21 h_ref  0.78 e_xy  7.1 cm  plat z -0.068 vz -0.07  med 36.0 Hz  a [-0.1 +0.4 +1.0]
+[ 13.08 s] alinear    ID1 h_est  1.11 h_ref  0.80 e_xy  8.4 cm  plat z -0.137 vz -0.13  med 50.0 Hz  a [-0.1 -0.2 -3.0]
+[ 14.10 s] alinear    ID1 h_est  0.72 h_ref  0.80 e_xy  7.3 cm  plat z -0.092 vz +0.17  med 53.0 Hz  a [+0.1 -0.1 +3.7]
+[ 15.12 s] alinear    ID1 h_est  0.85 h_ref  0.80 e_xy  1.5 cm  plat z -0.088 vz -0.08  med 52.0 Hz  a [-0.1 -0.0 -2.8]
+[ 16.12 s] alinear    ID1 h_est  0.91 h_ref  0.80 e_xy  0.7 cm  plat z -0.147 vz -0.12  med 53.0 Hz  a [-0.1 -0.2 +0.1]
+[ 16.58 s] -> descenso (e_xy 3.9 cm)
+[ 17.14 s] descenso   ID1 h_est  0.60 h_ref  0.66 e_xy  5.8 cm  plat z -0.214 vz -0.07  med 51.0 Hz  a [-0.2 +0.1 -0.7]
+[ 18.14 s] descenso   ID1 h_est  0.42 h_ref  0.41 e_xy  5.3 cm  plat z -0.128 vz +0.16  med 50.0 Hz  a [+0.0 -0.0 -0.1]
+[ 18.18 s] -> compromiso (h_est 41.4 cm, vz plataforma +0.15 m/s, ventana: v_rel prevista -0.27 m/s (lim 0.35) en 1.84 s, vz_pad +0.15 m/s, a_pad +0.07 m/s^2, espera 0.0 s, espera 0.0 s)
+[ 19.14 s] compromiso ID1 h_est  0.25 h_ref  0.16 e_xy  2.4 cm  plat z -0.073 vz +0.06  med 53.0 Hz  a [-0.1 -0.1 +0.4]
+[ 19.76 s] CONTACTO (estimado): e_xy 4.1 cm, v_rel -0.20 m/s, h_est -0.4 cm
+
+================ RESUMEN ================
+Resultado:            aterrizo
+Tiempo de aterrizaje:   19.8 s simulados   (criterio <= 90 s)
+Abortos:              2
+Limite de acercamiento activo: 0 ciclos (0.0 s)
+Limite de inclinacion por campo de vision: 13 ciclos (0.3 s)
+Detecciones del pad:   48.3 Hz (s simulado)  ID1 1081, ID2 68, imagenes 3263
+Detecciones sin telemetria de su instante (extrapoladas): 13
+Edad de las imagenes al procesarlas: mediana 15 ms, p95 24 ms
+RMS error de altura en el descenso:   8.0 cm
+RMS e_xy en descenso y compromiso:   7.0 cm estimado   (estimador X-Y rel, reinicios 0, esperas por X-Y 0.0 s)
+Espera de sincronia:    0.0 s (ventana: v_rel prevista -0.27 m/s (lim 0.35) en 1.84 s, vz_pad +0.15 m/s, a_pad +0.07 m/s^2, espera 0.0 s)
+Estimado al contacto: e_xy   4.1 cm, v_rel -0.20 m/s
+Verdad (Gazebo):      no disponible (sin /dynamic_pose/info o /plataforma/joint_state)
+Log: /home/drones/dron_real/logs_real/aterrizaje_20261023_123106.csv
+CONTACTO: el dron queda nivelado y empujando hacia abajo. DESARMA DESDE EL RADIO.
+  ... esperando desarme o cambio de modo desde el radio
+Desarmado o fuera de GUIDED_NOGPS: el script termina.
+Latencia de la camara (llegada - exposicion): mediana 9 ms, p95 14 ms
+Consola: /home/drones/dron_real/logs_real/consola_20261023_123024.txt
+Detector con anillo (pad_layout_20261119.json): pose combinada en 1199 cuadros, descartada en 49

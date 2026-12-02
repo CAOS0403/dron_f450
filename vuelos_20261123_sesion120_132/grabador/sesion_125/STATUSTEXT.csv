@@ -1,0 +1,12 @@
+n,t_mono,tb_ms,tb_fuente,enlace,seq,severity,text,id,chunk_seq
+4580,22.553281,30541.4,est,1,121,2,PreArm: RC not found,0,0
+19311,53.546869,61537.4,est,1,0,2,PreArm: RC not found,0,0
+33677,83.544185,91536.7,est,1,26,2,PreArm: RC not found,0,0
+48545,114.545461,122539.5,est,1,42,2,PreArm: RC not found,0,0
+63425,145.545109,153540.3,est,1,70,2,PreArm: RC not found,0,0
+77259,174.339600,182336.4,est,1,76,7,RCInput: decoding PPM (IOMCU),0,0
+170462,371.772177,379780.5,est,1,166,6,EKF3 IMU0 MAG0 in-flight yaw alignment complete,0,0
+252998,545.279464,553297.3,est,1,139,4,"EKF3 IMU0 MAG0 ground mag anomaly, yaw re-aligned",0,0
+272534,586.088192,594108.0,est,1,208,4,Radio Failsafe - Disarming,0,0
+273268,587.533186,595553.2,est,1,173,2,PreArm: Throttle below failsafe,0,0
+273270,587.534123,595554.1,est,1,174,2,PreArm: Radio failsafe on,0,0

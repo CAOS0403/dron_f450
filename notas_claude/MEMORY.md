@@ -1,0 +1,2 @@
+- [Plataforma oscilante y modo osc](plataforma-oscilante-z.md) — 0.126 Hz ±6 cm; aterrizar.py --modo osc; cómo simular
+- [Control de la simulación en el dron real](control-simulacion-dron-real.md) — dron_real_prueba/ es otro control; adaptaciones sin tocar originales

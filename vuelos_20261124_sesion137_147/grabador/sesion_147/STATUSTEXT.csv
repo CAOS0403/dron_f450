@@ -1,0 +1,10 @@
+n,t_mono,tb_ms,tb_fuente,enlace,seq,severity,text,id,chunk_seq
+147,13.336318,121208.2,est,1,86,2,PreArm: RC not found,0,0
+149,13.336948,121208.8,est,1,87,2,PreArm: Hardware safety switch,0,0
+151,13.337606,121209.4,est,1,88,2,PreArm: Battery 1 low voltage failsafe,0,0
+14214,43.340301,151213.5,est,1,224,2,PreArm: RC not found,0,0
+14216,43.341075,151214.3,est,1,225,2,PreArm: Hardware safety switch,0,0
+14218,43.341490,151214.7,est,1,226,2,PreArm: Battery 1 low voltage failsafe,0,0
+28964,74.336377,182211.5,est,1,120,2,PreArm: RC not found,0,0
+28966,74.337733,182212.8,est,1,121,2,PreArm: Hardware safety switch,0,0
+28968,74.338393,182213.5,est,1,122,2,PreArm: Battery 1 low voltage failsafe,0,0

@@ -1,0 +1,36 @@
+# C2c  hora laptop: 2026-11-06 19:14:15 CST  uptime 43.70s  tercera fuente; dmesg undervoltage previos: 0
+$ python3 -u real/prueba_camara.py --mav udpin:127.0.0.1:14552 --segundos 20 --guardar 3
+Calibracion: fx 1125.7 fy 1127.6 cx 620.7 cy 441.7, dist [-0.4633, 0.2929, -0.0005, -0.0004, -0.108]
+[0:00:46.218882101] [1746]  INFO Camera camera_manager.cpp:340 libcamera v0.7.2+rpt20261009
+[0:00:46.227761138] [1772]  INFO RPI pisp.cpp:725 libpisp version v1.7.0 07-08-2026 (09:22:13)
+[0:00:46.237186934] [1772]  INFO IPAProxy ipa_proxy.cpp:184 Using tuning file /usr/share/libcamera/ipa/rpi/pisp/ov9281_mono.json
+[0:00:46.238282064] [1772]  INFO Camera camera_manager.cpp:223 Adding camera '/base/axi/pcie@1000120000/rp1/i2c@88000/ov9281@60' for pipeline handler rpi/pisp
+[0:00:46.238305915] [1772]  INFO RPI pisp.cpp:1186 Registered camera /base/axi/pcie@1000120000/rp1/i2c@88000/ov9281@60 to CFE device /dev/media0 and ISP device /dev/media2 using PiSP variant BCM2712_C0
+[0:00:46.240556786] [1772]  WARN V4L2 v4l2_pixelformat.cpp:346 Unsupported V4L2 pixel format Nc30
+[0:00:46.240582064] [1772]  WARN V4L2 v4l2_pixelformat.cpp:346 Unsupported V4L2 pixel format Nc12
+[0:00:46.240968489] [1746]  INFO Camera camera.cpp:1216 configuring streams: (0) 1280x800-YUV420/Rec709 (1) 1280x800-MONO_PISP_COMP1/RAW
+[0:00:46.241044415] [1772]  INFO RPI pisp.cpp:1502 Sensor: /base/axi/pcie@1000120000/rp1/i2c@88000/ov9281@60 - Selected sensor format: 1280x800-Y10_1X10/RAW - Selected CFE format: 1280x800-PC1M/RAW/Linear/Rec601/Limited
+Conectando a udpin:127.0.0.1:14552 ...
+Autopiloto: sistema 1, componente 1
+Fuente de altura del dron: vz
+Camara: timestamp del sensor en base 'mono'
+  GUID_OPTIONS     = 0.0
+  WP_SPD_UP        = 2.5
+  WP_SPD_DN        = 1.5
+  [ArduPilot] PreArm: Hardware safety switch
+  WPNAV_SPEED_UP   = None
+  WPNAV_SPEED_DN   = None
+  FS_GCS_ENABLE    = 0.0
+  GUID_TIMEOUT     = 3.0
+Guardado /home/drones/dron_f450_sim/logs_real/cuadro_0.png
+Guardado /home/drones/dron_f450_sim/logs_real/cuadro_1.png
+Guardado /home/drones/dron_f450_sim/logs_real/cuadro_2.png
+
+============ RESUMEN DE LA PRUEBA ============
+Camara:       59.4 cuadros/s procesados
+Detecciones:   0.0 Hz  (ID1 0, ID2 0)  [NO >= 25 Hz]
+Deteccion + PnP: mediana 9.6 ms, p95 11.2 ms
+Latencia camara: mediana 7.5 ms, p95 8.2 ms (el filtro la compensa; anotarla)
+Telemetria: GLOBAL_POSITION_INT 42 Hz, ATTITUDE 42 Hz [OK >= 20 Hz]
+Altura 'global' (ultimos 8 s, quieto): sd 8.4 cm, pico a pico 40.1 cm
+Altura 'vz' (ultimos 8 s, quieto): sd 1.0 cm, pico a pico 4.4 cm

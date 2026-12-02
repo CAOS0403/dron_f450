@@ -1,0 +1,268 @@
+<title>F450 Entrega 3</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: una columna de lectura (reporte técnico de banco de pruebas), tablas con scroll propio */
+:root {
+  --bg: #f6f7f8; --surface: #ffffff; --fg: #1b2228; --muted: #5b6770; --line: #d9dee2;
+  --accent: #0b6a7e; --accent-soft: #e2f0f3;
+  --crit: #b3261e; --crit-soft: #fbe9e7; --ok: #1d7a46; --ok-soft: #e6f4ec; --warn: #8a5a00; --warn-soft: #fbf1dc;
+  --code-bg: #eef1f3;
+  --f-display: "Space Grotesk", "IBM Plex Sans", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12171b; --surface: #182026; --fg: #e3e8ec; --muted: #9aa7b1; --line: #2c363e;
+  --accent: #5cc3d8; --accent-soft: #15323a;
+  --crit: #ff8a80; --crit-soft: #3a1c1a; --ok: #6fd39a; --ok-soft: #16301f; --warn: #f0c060; --warn-soft: #33290f;
+  --code-bg: #1f2930; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #12171b; --surface: #182026; --fg: #e3e8ec; --muted: #9aa7b1; --line: #2c363e;
+  --accent: #5cc3d8; --accent-soft: #15323a;
+  --crit: #ff8a80; --crit-soft: #3a1c1a; --ok: #6fd39a; --ok-soft: #16301f; --warn: #f0c060; --warn-soft: #33290f;
+  --code-bg: #1f2930; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font: 15px/1.6 var(--f-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 32px 64px; }
+.wrap { max-width: 980px; margin: 0 auto; display: grid; gap: 40px; }
+header { display: grid; gap: 10px; border-bottom: 1px solid var(--line); padding-bottom: 24px; }
+.eyebrow { font: 500 12px/1.3 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font: 600 clamp(28px, 5vw, 40px)/1.1 var(--f-display); margin: 0; text-wrap: balance; }
+h2 { font: 600 22px/1.25 var(--f-display); margin: 0 0 12px; text-wrap: balance; }
+h3 { font: 600 16px/1.3 var(--f-body); margin: 20px 0 8px; }
+p { margin: 0 0 10px; max-width: 72ch; }
+.meta { color: var(--muted); font-size: 14px; display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; color: var(--muted); }
+.tag { font: 500 11px/1 var(--f-mono); padding: 4px 6px; border-radius: 4px; background: var(--code-bg); color: var(--fg); white-space: nowrap; }
+section { display: grid; gap: 4px; min-width: 0; }
+.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+th { font: 600 12px/1.3 var(--f-body); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; background: var(--code-bg); }
+tr:last-child td { border-bottom: 0; }
+td.num, .num { font-variant-numeric: tabular-nums; font-family: var(--f-mono); font-size: 13px; white-space: nowrap; }
+code { font: 13px var(--f-mono); background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { font: 13px/1.5 var(--f-mono); background: var(--code-bg); padding: 14px 16px; border-radius: 8px; overflow-x: auto; margin: 6px 0 0; }
+ul { margin: 0 0 10px; padding-left: 20px; max-width: 72ch; } li { margin: 3px 0; }
+.findings { display: grid; gap: 10px; }
+.finding { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+.finding > div { min-width: 0; }
+.finding b { display: block; margin-bottom: 2px; }
+.finding .sim { color: var(--muted); font-size: 13.5px; }
+.pill { font: 600 11px/1 var(--f-mono); letter-spacing: .05em; text-transform: uppercase; padding: 6px 8px; border-radius: 999px; white-space: nowrap; }
+.pill.crit { background: var(--crit-soft); color: var(--crit); } .pill.ok { background: var(--ok-soft); color: var(--ok); }
+.pill.warn { background: var(--warn-soft); color: var(--warn); } .pill.info { background: var(--accent-soft); color: var(--accent); }
+.callout { border-left: 3px solid var(--crit); background: var(--crit-soft); padding: 12px 16px; border-radius: 0 8px 8px 0; max-width: 80ch; }
+.callout p:last-child { margin: 0; }
+.best td { background: var(--ok-soft); font-weight: 600; }
+.bad { color: var(--crit); font-weight: 600; }
+.note { color: var(--muted); font-size: 13.5px; }
+a { color: var(--accent); }
+@media (max-width: 560px) { .finding { grid-template-columns: 1fr; } }
+</style>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">F450 · aterrizaje de precisión · datos para Gazebo / ArduPilot SITL</div>
+  <h1>F450 real, entrega 3: recalibración, vuelos y datos para la simulación</h1>
+  <div class="meta"><span>10–11 nov 2026</span><span>Preparado por Carlos Ortiz</span><span>ArduCopter 4.7.1 · Pixhawk1 · Raspberry Pi 5 + OV9281</span></div>
+  <p class="note">Los archivos (parámetros, código, datos de vuelo y análisis) van en <code>f450_para_alberto_3.zip</code>, que Carlos comparte aparte. La Pi no tiene NTP: sus archivos dicen 22–23 oct, pero la fecha real es 10–11 nov.</p>
+  <div class="legend"><span class="tag">[P]</span> leído del Pixhawk <span class="tag">[A]</span> de un archivo <span class="tag">[M]</span> medido <span class="tag">[E]</span> estimado</div>
+</header>
+
+<section>
+  <h2>Lo más importante</h2>
+  <div class="findings">
+    <div class="finding"><span class="pill crit">Crítico</span><div><b>La cámara está girada 180°: arriba de la imagen = cola.</b>Medido en vuelo (ver Cámara). Con 0° el control empujaba el dron lejos del pad.<div class="sim">Simulación: <code>arriba_imagen = "atras"</code>, <code>cam_yaw = 180</code></div></div></div>
+    <div class="finding"><span class="pill crit">Crítico</span><div><b>Con la Pixhawk montada rígida, la vibración hizo fallar ALT_HOLD y GUIDED.</b>Z 25–33 m/s² y 63 eventos de clipping. El EKF creyó que el dron caía y lo mandó para arriba. Con montaje sobre espuma: Z 16–19 y clipping 0–1.<div class="sim">Si simulas el EKF, ese modo de falla existe en el real.</div></div></div>
+    <div class="finding"><span class="pill ok">Validado</span><div><b>ALT_HOLD funciona.</b>Mantiene la altura con 23–38 cm de pico a pico en tramos de 8–40 s.<div class="sim">Referencia para el ruido vertical.</div></div></div>
+    <div class="finding"><span class="pill info">Dato</span><div><b>MOT_THST_HOVER aprendido = 0.569; PWM de hover ~1745 µs (72 % del rango).</b>Poco margen de empuje.<div class="sim">Empuje de hover del modelo.</div></div></div>
+    <div class="finding"><span class="pill info">Dato</span><div><b>Retrasos:</b> script → objetivo de la Pixhawk ~0.1–0.15 s; objetivo → actitud medida ~70 ms (0–90 ms).<div class="sim">Retraso total del lazo.</div></div></div>
+    <div class="finding"><span class="pill warn">Ojo</span><div><b>El pad se detecta solo en el 40–55 % de los cuadros en GUIDED</b> (80–100 % en banco). El lazo de la cámara va a 58.8 Hz.<div class="sim">Simular pérdidas de detección.</div></div></div>
+    <div class="finding"><span class="pill info">Dato</span><div><b>El pitch del radio estaba invertido</b> (<code>RC2_REVERSED=1</code>). Solo afecta al vuelo manual.</div></div>
+  </div>
+</section>
+
+<section>
+  <h2>1. Parámetros del Pixhawk</h2>
+  <p>En el zip: <code>parametros/f450_20261111.param</code> (992 parámetros), <code>cambios_vs_3nov.txt</code> (56 cambios contra la entrega 1) y el respaldo de cada cambio en <code>respaldos_de_cambios/</code>. <span class="tag">[P]</span></p>
+  <div class="scroll"><table>
+    <tr><th>Parámetro</th><th>3-nov</th><th>11-nov</th><th>Por qué</th></tr>
+    <tr><td><code>FRAME_TYPE</code></td><td class="num">1</td><td class="num">18</td><td>BetaFlight X Reversed (hélices hacia afuera): nariz en los brazos rojos sin girar la placa</td></tr>
+    <tr><td><code>SERVO1..4_FUNCTION</code></td><td class="num">33/34/35/36</td><td class="num">36/33/35/34</td><td>Mapeo para el frame 18</td></tr>
+    <tr><td><code>AHRS_ORIENTATION</code></td><td class="num">0</td><td class="num">0</td><td>La flecha de la Pixhawk es la nariz</td></tr>
+    <tr><td><code>MOT_THST_HOVER</code></td><td class="num">0.6875</td><td class="num">0.569</td><td>Aprendido en vuelo (<code>MOT_HOVER_LEARN=2</code>)</td></tr>
+    <tr><td><code>BATT_MONITOR</code></td><td class="num">0</td><td class="num">4</td><td>Voltaje y corriente, 2200 mAh</td></tr>
+    <tr><td><code>FS_THR_ENABLE</code></td><td class="num">0</td><td class="num">3</td><td>Aterrizar si se pierde el radio (el failsafe del receptor no está comprobado)</td></tr>
+    <tr><td><code>FLTMODE1..6</code></td><td class="num">todos 0</td><td class="num">0 · 2 · 2 · 2 · 2 · 20</td><td>Perilla CH5: STABILIZE / ALT_HOLD (centro ancho) / GUIDED_NOGPS</td></tr>
+    <tr><td><code>RC2_REVERSED</code></td><td class="num">0</td><td class="num">1</td><td>El pitch del radio estaba invertido</td></tr>
+    <tr><td><code>RC6_OPTION</code></td><td class="num">0</td><td class="num">153</td><td>Armar y desarmar con la perilla CH6</td></tr>
+    <tr><td><code>SERIAL2_BAUD</code></td><td class="num">57</td><td class="num">921</td><td>Pi ↔ Pixhawk por UART (TELEM2 ↔ GPIO14/15)</td></tr>
+    <tr><td>Brújula / acelerómetro</td><td>—</td><td>recalibrados</td><td>Brújula con fitness 10.5; AHRS_TRIM ~0.1–0.2° tras remontar</td></tr>
+  </table></div>
+  <p class="note">Sin cambios: GUID_OPTIONS 0, GUID_TIMEOUT 3 s, WP_SPD_UP/DN 2.5/1.5 m/s, ATC_INPUT_TC 0.1, ATC_ANG_RLL/PIT_P 4.5, ATC_RAT_RLL/PIT 0.135/0.135/0.0036, PSC_D_VEL_P 5, PSC_D_ACC_P/I 0.05/0.1, filtros a 20 Hz sin notch, MOT_PWM 1017–2021, MOT_THST_EXPO 0.65.</p>
+</section>
+
+<section>
+  <h2>2. Frame, motores y orientación</h2>
+  <p>Nariz = brazos <b>rojos</b> = flecha de la Pixhawk. Prueba de motores confirmada a la vista el 11-nov. <span class="tag">[M]</span></p>
+  <div class="scroll"><table>
+    <tr><th>Prueba</th><th>Salida</th><th>Posición</th><th>Giro (visto desde arriba)</th></tr>
+    <tr><td class="num">A</td><td class="num">SERVO4</td><td>brazo rojo, lejano</td><td>CW</td></tr>
+    <tr><td class="num">B</td><td class="num">SERVO2</td><td>brazo blanco, lejano</td><td>CCW</td></tr>
+    <tr><td class="num">C</td><td class="num">SERVO3</td><td>brazo blanco, cercano</td><td>CW</td></tr>
+    <tr><td class="num">D</td><td class="num">SERVO1</td><td>brazo rojo, cercano</td><td>CCW</td></tr>
+  </table></div>
+  <p class="note">"Lejano" y "cercano" son respecto al lado del cable Ethernet de la Pi. La Pixhawk se remontó sobre espuma el 11-nov: antes estaba ~4° inclinada en roll y ahora está casi plana (AHRS_TRIM_X −0.11°, Y +0.21°).</p>
+</section>
+
+<section>
+  <h2>3. Vibraciones</h2>
+  <div class="scroll"><table>
+    <tr><th>Condición</th><th>Vib X</th><th>Vib Y</th><th>Vib Z (m/s²)</th><th>Clipping</th></tr>
+    <tr><td>Reposo</td><td class="num">0.05</td><td class="num">0.05</td><td class="num">0.05</td><td class="num">0</td></tr>
+    <tr><td>Vuelo, montaje rígido (sesión 040)</td><td class="num">10–17</td><td class="num">10–15</td><td class="num bad">25–33</td><td class="num bad">+63</td></tr>
+    <tr><td>Vuelo sobre espuma (sesión 042)</td><td class="num">10–11</td><td class="num">8</td><td class="num">16–18 (p95 25–27)</td><td class="num">+9, +11</td></tr>
+    <tr><td>ALT_HOLD sobre espuma (sesión 043)</td><td class="num">—</td><td class="num">—</td><td class="num">18–19 (p95 25–27)</td><td class="num">0–1</td></tr>
+    <tr><td>Banco: un motor al 50 % con hélice, dron sujeto</td><td class="num">1.0–2.1</td><td class="num">1.0–2.5</td><td class="num">A 2.4 · B 0.9 · C 1.7 · D 4.6</td><td class="num">0</td></tr>
+  </table></div>
+  <p><b>El ascenso del 10-nov:</b> al entrar a GUIDED a 1.1 m, el dron subió a 2.7 m en 1.4 s. El EKF marcaba de −1 a −6 m/s (bajando), mientras la cámara medía +1 a +2.4 m/s. El script pedía bajar todo el tiempo, y el barómetro sí vio la subida (0.28 hPa). El desbalance de la diagonal de motores bajó de ~150 µs a 18 µs después de recalibrar los ESC y remontar.</p>
+</section>
+
+<section>
+  <h2>4. Hover, empuje y batería</h2>
+  <div class="scroll"><table>
+    <tr><th>Dato</th><th>Valor</th><th>Origen</th></tr>
+    <tr><td>PWM medio de motores en hover</td><td class="num">1740–1750 µs (0.72)</td><td>[M] alta</td></tr>
+    <tr><td>VFR_HUD.throttle en hover</td><td class="num">46–47 %</td><td>[M] alta</td></tr>
+    <tr><td>MOT_THST_HOVER aprendido</td><td class="num">0.569</td><td>[P] alta</td></tr>
+    <tr><td>Corriente en hover</td><td class="num">10–11 A (picos 14 A)</td><td>[M] media, sensor sin calibrar</td></tr>
+    <tr><td>Caída de la batería 3S 2200 mAh</td><td class="num">11.7 → 10.2 V</td><td>[M] alta, parece gastada</td></tr>
+    <tr><td>Masa del dron</td><td class="num">PENDIENTE</td><td>—</td></tr>
+  </table></div>
+</section>
+
+<section>
+  <h2>5. Control vertical</h2>
+  <ul>
+    <li><b>ALT_HOLD (sesión 043):</b> 27, 23 y 38 cm de pico a pico en tramos de 7.5, 13.7 y 40 s. La velocidad vertical del EKF tuvo mediana ~0 y p5/p95 de ±0.08 m/s. <span class="tag">[M]</span></li>
+    <li><b>GUIDED_NOGPS con GUID_OPTIONS=0:</b> <code>thrust</code> es velocidad vertical, (thrust − 0.5) · 2 · WP_SPD_UP (2.5 m/s) para subir o WP_SPD_DN (1.5 m/s) para bajar. El script limita a 0.5 ± 0.12, es decir +0.6 / −0.36 m/s.</li>
+    <li>La altura medida con la cámara tiene ~1 cm de ruido en quieto. Un salto de más de 30 cm entre cuadros se descarta.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>6. Cámara y pad</h2>
+  <h3>Calibración y campo de visión</h3>
+  <p>La calibración no cambió desde el 3-nov (<code>calib.npz</code>, mismo md5): RMS 0.121 px; fx 1125.7, fy 1127.6, cx 620.7, cy 441.7 a 1280×800. El campo de visión es ±29.6° en el eje largo y ±19.5° en el corto. A 1 m eso da ±0.57 m de lado a lado y solo ±0.35 m hacia adelante y atrás. El lazo de la cámara en vuelo va a 58.8 Hz.</p>
+  <h3>Orientación: cam_yaw = 180</h3>
+  <p>Con la orientación correcta, la posición del pad (compensada por la inclinación) no cambia cuando el dron se inclina. Ajusté la pendiente "cambio del error cuadro a cuadro" contra "cambio del ángulo" en todo el vuelo con marcador visible, probando las 4 orientaciones. La tabla muestra pitch / roll en m/rad:</p>
+  <div class="scroll"><table>
+    <tr><th>Vuelo (CSV del script)</th><th>0° (el que se usó)</th><th>90°</th><th>180°</th><th>270°</th></tr>
+    <tr><td><code>hover_20261023_023005</code></td><td class="num bad">+2.16 / −2.09</td><td class="num">+1.27 / −1.18</td><td class="num" style="color:var(--ok);font-weight:600">+0.21 / −0.24</td><td class="num">+1.10 / −1.15</td></tr>
+    <tr><td><code>hover_20261023_023510</code></td><td class="num bad">+2.88 / −3.02</td><td class="num">+1.04 / −1.76</td><td class="num" style="color:var(--ok);font-weight:600">−0.22 / +0.10</td><td class="num">+1.62 / −1.17</td></tr>
+    <tr><td><code>hover_20261023_021208</code></td><td class="num bad">+1.86 / −2.68</td><td class="num">+1.31 / −1.48</td><td class="num" style="color:var(--ok);font-weight:600">+0.66 / +0.06</td><td class="num">+1.21 / −1.14</td></tr>
+  </table></div>
+  <div class="callout"><p>Con 0° la pendiente es ≈ 2 × la altura, lo que pasa cuando la cámara está volteada. Con 180° se anula. Antes de remontar era 270°. Después de remontar se eligió 0° mirando la flecha "NARIZ" del video, y esa revisión visual falló. El criterio fiable es esta pendiente, o mover el pad 25 cm y leer ADELANTE / DERECHA.</p></div>
+  <h3>Pad anidado</h3>
+  <ul>
+    <li>ID 1 = 180 mm e ID 2 = 20 mm, según la hoja impresa. El ID 2 está dentro de una celda del ID 1, a ~2 cm de su centro.</li>
+    <li>El borde negro del ID 2 mancha una celda del ID 1, y <code>detectMarkers</code> descarta el ID 1. <code>pad_aruco.py</code> lo resuelve en 3 pasadas: normal; tapar el ID 2 y buscar de nuevo; y leer los candidatos grandes rechazados tolerando 2 celdas malas. Da esquinas exactas al píxel y sigue funcionando con la imagen reducida 2× y 3×.</li>
+    <li>Detección en GUIDED: 37–54 % de los cuadros; en banco, 80–100 %. Hipótesis: barrido por movimiento con la exposición automática (6–15 ms) y vibración. <span class="tag">[E]</span></li>
+  </ul>
+</section>
+
+<section>
+  <h2>7. Comunicación y respuesta de actitud</h2>
+  <ul>
+    <li><b>Enlace:</b> UART a 921600 → MAVProxy → UDP 14551 (scripts), 14552 (lecturas), 14553 (grabador) y 14550 (estaciones de tierra).</li>
+    <li><b>Script → objetivo:</b> <code>ATTITUDE_TARGET</code> sigue los roll/pitch del script con ~0.1–0.15 s de retraso, que incluye ATC_INPUT_TC 0.1.</li>
+    <li><b>Objetivo → medido</b> (sesión 045, 9 ejes): 0–90 ms, mediana 70 ms. La amplitud medida es 0.8–1.9 veces la del objetivo; está inflada por el ruido de los comandos, así que no es la respuesta limpia de la planta.</li>
+    <li>Falta un vuelo de identificación con escalones limpios.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>8. Script de control <code>hover_1m.py</code></h2>
+  <ul>
+    <li><b>Lazo:</b> cámara → <code>pad_aruco</code> → solvePnP → <code>cam_to_level</code> (compensa roll y pitch) → PD → roll/pitch, con <code>thrust</code> como velocidad vertical. Solo manda en GUIDED_NOGPS.</li>
+    <li><b>Ganancias actuales:</b> kp 2.0, kd 1.5, máximo 7°, kz 0.10, kzd 0.05, ±0.12 de thrust, sin integral. Con 1.0 / 0.8 / 4° era demasiado suave. Con 2.0 / 1.5 y la detección intermitente, el comando brinca de −7° a +3° en 0.2 s.</li>
+    <li><b>Aborto automático a ALT_HOLD</b> cuando: no ve el marcador o la altura está fuera de rango al entrar; la altura pasa el máximo; sube a más de 0.6 m/s durante 0.4 s; se inclina más de 15°; pierde el marcador más de 1.5 s; la telemetría llega con más de 0.5 s de retraso; o la batería baja de 9 V. Para reintentar: perilla al centro y otra vez a la derecha. Probado en banco y en vuelo.</li>
+    <li>El ID 2 se corrige al centro del ID 1 con un desplazamiento que el script aprende en vuelo.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>9. Índice de vuelos</h2>
+  <p class="note"><code>vuelos/grabador_y_hover.tgz</code>: datos del grabador a 50 Hz (alinear por <code>tb_ms</code>) y los CSV del script, uno por corrida.</p>
+  <div class="scroll"><table>
+    <tr><th>Grabador</th><th>Script</th><th>Qué pasó</th><th>cam_yaw</th></tr>
+    <tr><td class="num">sesion_040</td><td><code>hover_…005047</code></td><td>Ascenso por vibración, montaje rígido</td><td class="num">270</td></tr>
+    <tr><td class="num">sesion_042</td><td>—</td><td>STABILIZE 84 + 32 s, sobre espuma</td><td>—</td></tr>
+    <tr><td class="num">sesion_043</td><td>—</td><td>ALT_HOLD correcto</td><td>—</td></tr>
+    <tr><td class="num">sesion_044</td><td><code>hover_…020607</code></td><td>Banco: prueba de aborto (sin hélices)</td><td class="num">0</td></tr>
+    <tr><td class="num">sesion_045</td><td><code>hover_…021208</code></td><td>GUIDED a 1.0 m con kp 1: el pad se salió en 1.1 s</td><td class="num bad">0</td></tr>
+    <tr><td class="num">sesion_045</td><td><code>hover_…022402</code></td><td>Abortó al entrar: estaba a 1.63 m</td><td class="num">0</td></tr>
+    <tr><td class="num">sesion_045</td><td><code>hover_…023005</code></td><td>kp 2, kd 1.5: el error creció de 0.3 a 0.7 m</td><td class="num bad">0</td></tr>
+    <tr><td class="num">sesion_045</td><td><code>hover_…023510</code></td><td>3 entradas a GUIDED, mismo efecto</td><td class="num bad">0</td></tr>
+  </table></div>
+  <p class="note">Logs .bin: hay 215 en la SD (los de estos días son ~202–215, de 2–30 MB). Por MAVLink bajan a ~32 KB/s, así que se sacarán con la microSD. Solo va <code>214.bin</code> como muestra.</p>
+</section>
+
+<section>
+  <h2>10. JSON para <code>config_dron.json</code></h2>
+<pre>{
+  "camara": {
+    "ancho": 1280, "alto": 800, "fps_medido_lazo": 58.8,
+    "calibracion": "calib.npz",
+    "arriba_imagen": "atras",
+    "cam_yaw_deg": 180,
+    "t_cam_m": "PENDIENTE"
+  },
+  "dron": {
+    "alt_patas_m": "PENDIENTE",
+    "masa_kg": "PENDIENTE",
+    "mot_thst_hover": 0.569,
+    "pwm_hover_us": 1745
+  },
+  "pad": {
+    "lado_grande_m": 0.18, "lado_chico_m": 0.02,
+    "anidado": true, "preferir": "grande"
+  },
+  "mavlink": {
+    "enlace_fisico": "UART TELEM2 &lt;-&gt; GPIO14/15 a 921600",
+    "url_scripts": "udpin:127.0.0.1:14551",
+    "url_lecturas": "udpin:127.0.0.1:14552",
+    "url_grabador": "udpin:127.0.0.1:14553"
+  },
+  "deteccion_en_vuelo": {"fraccion_cuadros_guided": [0.37, 0.54], "fraccion_banco": [0.8, 1.0]}
+}</pre>
+</section>
+
+<section>
+  <h2>11. Sugerencias para el SITL / Gazebo</h2>
+  <ul>
+    <li><b>Orientación:</b> cámara hacia abajo con arriba de la imagen hacia la cola, como en el real, para que el código sea el mismo.</li>
+    <li><b>Pérdidas de detección:</b> descartar al azar ~50 % de los cuadros en vuelo y meter 1–2 cm de ruido en la posición del pad.</li>
+    <li><b>Retraso:</b> ~70 ms del objetivo a la actitud, más ~17 ms de la cámara.</li>
+    <li><b>Empuje de hover:</b> ~0.57. Usar la masa real cuando se pese.</li>
+    <li><b>Validar en SITL:</b> que con cam_yaw 180 la pendiente de la sección 6 sea ~0. Luego ajustar el PD con 50 % de cuadros perdidos: kp 1.5–2.0, kd 1.0–1.5 y más filtro en la derivada (<code>d_alpha</code> de 0.3 a ~0.15).</li>
+    <li><b>Opcional:</b> simular la vibración (ruido en el acelerómetro Z de ~18 m/s² RMS) para ver el EKF.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>12. Pendientes</h2>
+  <div class="scroll"><table>
+    <tr><th>Dato</th><th>Cómo</th></tr>
+    <tr><td><b>Validar cam_yaw 180 en el real</b></td><td>Prueba en seco: pad 25 cm hacia los brazos rojos → ADELANTE; 25 cm a la derecha → DERECHA. Luego un vuelo corto en GUIDED.</td></tr>
+    <tr><td>Logs .bin 202–215</td><td>Sacar la microSD de la Pixhawk</td></tr>
+    <tr><td>Masa, <code>t_cam_m</code>, <code>alt_patas_m</code></td><td>Báscula y cinta métrica</td></tr>
+    <tr><td>Vuelo de identificación de actitud</td><td>ALT_HOLD con toques bruscos de roll y pitch, 1–2 min, con el grabador encendido</td></tr>
+    <tr><td>¿Hélice o motor D?</td><td>Intercambiar hélices D↔B y repetir la prueba de vibración al 50 %</td></tr>
+    <tr><td>Failsafe del receptor</td><td>Apagar el radio y comprobar que <code>RC_CHANNELS.chancount</code> llegue a 0</td></tr>
+    <tr><td>Alimentación de la Pi</td><td>Se reinicia al manipular el dron (¿conector de 5 V?). En reposo 4.87–5.11 V, <code>throttled</code> 0x0.</td></tr>
+    <tr><td>Arduino de la plataforma y fotos del montaje</td><td>Pendientes desde la entrega 1</td></tr>
+  </table></div>
+</section>
+</div>

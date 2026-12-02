@@ -1,0 +1,6 @@
+  GUID_OPTIONS     = 0.0
+  WP_SPD_UP        = 2.5
+  WP_SPD_DN        = 1.5
+  FS_GCS_ENABLE    = 0.0
+  GUID_TIMEOUT     = 3.0
+Telemetria: GLOBAL_POSITION_INT 50 Hz, ATTITUDE 50 Hz [OK >= 20 Hz]

@@ -1,0 +1,7 @@
+fecha,resultado,modo,estimador,sync,etiqueta,freq,t_aterrizaje,abortos,tasa_det,rms_h,t_espera_sync,e_xy_est,v_rel_est,e_xy_real,v_rel_real,vz_plat_real,salida,seg_s
+2026-11-03 20:59:47,aterrizo,PD+FF +sync subida salida=velacc,armonico,1,A camara nueva 0.3,0.3,10.13,0,58.4,0.0379,4.05,0.0015,0.007,0.0007,-0.376,0.076,velacc,1.04
+2026-11-03 21:01:03,pad_perdido,PD+FF +sync subida salida=velacc,armonico,1,A camara nueva 0.3,0.3,23.4,1,28.7,0.1015,,,,0.08,1.287,0.173,velacc,0.8
+2026-11-03 21:04:22,aterrizo,PD+FF +sync subida salida=velacc,armonico,1,A camara nueva 0.3,0.3,9.32,0,59.9,0.0395,1.68,0.0015,-0.288,0.0009,-0.395,0.1,velacc,0.82
+2026-11-03 21:05:32,aterrizo,PD+FF +sync subida salida=velacc,armonico,1,A2 0.2,0.2,12.45,0,59.9,0.0277,4.5,0.0005,-0.436,0.0008,-0.434,0.134,velacc,0.72
+2026-11-03 21:07:10,pad_perdido,PD+FF +sync subida salida=velacc,armonico,1,A2 0.2,0.2,34.97,0,21.7,nan,,,,,,,velacc,0.0
+2026-11-03 21:09:12,pad_perdido,PD+FF +sync subida salida=velacc,armonico,1,A2 0.2,0.2,10.85,0,15.0,nan,,,,,,,velacc,0.0

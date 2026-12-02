@@ -1,0 +1,16 @@
+sensor_modes: [((640, 400), R8, 309.8), ((1280, 720), R8, 171.8), ((1280, 800), R8, 143.7), ((640, 400), R10_CSI2P, 247.8), ((1280, 720), R10_CSI2P, 137.4), ((1280, 800), R10_CSI2P, 114.9)]
+config main: {'format': 'YUV420', 'size': (1280, 800), 'preserve_ar': True, 'stride': 1280, 'framesize': 1536000} raw: {'format': 'MONO_PISP_COMP1', 'size': (1280, 800), 'stride': 1280, 'framesize': 1024000}
+controls: {'NoiseReductionMode': <NoiseReductionModeEnum.Fast: 1>, 'FrameDurationLimits': (33333, 33333), 'FrameRate': 60}
+
+cuadros: 600   fps sensor (1/media dt): 60.00   cuadros saltados (dt>1.5x): 0
+dt SensorTimestamp                 media    16.667  sd    0.010  min    16.639  p95    16.685  max    16.695 ms  (n=599)
+ExposureTime                       media 14994.000  sd    0.000  min 14994.000  p95 14994.000  max 14994.000 us  (n=600)
+AnalogueGain                       media     1.103  sd    0.030  min     1.062  p95     1.125  max     1.125 x  (n=600)
+FrameDuration                      media 16657.000  sd    0.000  min 16657.000  p95 16657.000  max 16657.000 us  (n=600)
+detectMarkers                      media    12.197  sd    1.017  min    10.842  p95    14.522  max    18.455 ms  (n=600)
+solvePnP (todos los IDs)           media     0.111  sd    0.022  min     0.097  p95     0.142  max     0.506 ms  (n=600)
+lat. sensor->array (MONOTONIC)     media     9.853  sd    0.746  min     9.347  p95    11.404  max    12.213 ms  (n=600)
+lat. sensor->resultado (MONOTONIC) media    22.839  sd    1.291  min    21.199  p95    25.328  max    28.725 ms  (n=600)
+lat. sensor->resultado (BOOTTIME)  media    22.839  sd    1.291  min    21.200  p95    25.332  max    28.726 ms  (n=600)
+IDs detectados (cuadros): {2: 590, 1: 33}
+metadata ultimo cuadro: {'AeState': 2, 'AnalogueGain': 1.0625, 'ControlListSequence': 662, 'DigitalGain': 1.051775574684143, 'ExposureTime': 14994, 'FocusFoM': 354, 'FrameDuration': 16657, 'FrameWallClock': 1792714742643234048, 'Lux': 44.944698333740234, 'ScalerCrop': (8, 8, 1280, 800), 'SensorTimestamp': 2016872269000}

@@ -1,0 +1,6 @@
+# D1 ronda 2: retraso relativo (t_mono - time_boot_ms, menos su minimo) y huecos, por UART
+ATTITUDE             Hz(tb)  48.7  dt p50 20 p99 28 max 250 ms  huecos>40ms 8  retraso p50 2.5 p95 168.4 max 290.6 ms
+ATTITUDE_TARGET      Hz(tb)  50.0  dt p50 20 p99 30 max 31 ms  huecos>40ms 0  retraso p50 4.9 p95 180.5 max 307.0 ms
+GLOBAL_POSITION_INT  Hz(tb)  48.7  dt p50 20 p99 30 max 280 ms  huecos>40ms 7  retraso p50 2.9 p95 170.6 max 290.4 ms
+RC_CHANNELS          Hz(tb)  49.0  dt p50 20 p99 30 max 271 ms  huecos>40ms 6  retraso p50 4.4 p95 177.9 max 306.8 ms
+SCALED_IMU           Hz(tb)  50.0  dt p50 20 p99 29 max 31 ms  huecos>40ms 0  retraso p50 4.9 p95 178.9 max 307.3 ms

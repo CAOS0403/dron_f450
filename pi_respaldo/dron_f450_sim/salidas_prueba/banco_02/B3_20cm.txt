@@ -1,0 +1,24 @@
+# B3 distancia de cinta 0.20 m   uptime 1836.54s
+Video: cuadros en /dev/shm/video_banco.jpg (pagina en http://10.42.0.1:8000)
+Calibracion: fx 1125.7 fy 1127.6 cx 620.7 cy 441.7, dist [-0.4633, 0.2929, -0.0005, -0.0004, -0.108]
+Camara: timestamp del sensor en base 'mono'
+ID 2 (123 px): adelante   +2.6 cm  derecha   +5.5 cm  abajo   24.5 cm  (patas a   9.5 cm del pad)
+ID 2 (128 px): adelante   +1.4 cm  derecha   +5.5 cm  abajo   24.1 cm  (patas a   9.1 cm del pad)
+ID 2 (127 px): adelante   +1.0 cm  derecha   +5.7 cm  abajo   24.3 cm  (patas a   9.3 cm del pad)
+ID 2 (120 px): adelante   +1.7 cm  derecha   +5.7 cm  abajo   25.3 cm  (patas a  10.3 cm del pad)
+ID 2 (120 px): adelante   +1.7 cm  derecha   +5.1 cm  abajo   25.7 cm  (patas a  10.7 cm del pad)
+ID 2 (137 px): adelante   -2.0 cm  derecha   +3.5 cm  abajo   25.0 cm  (patas a  10.0 cm del pad)
+ID 2 (140 px): adelante   -3.4 cm  derecha   +2.4 cm  abajo   25.2 cm  (patas a  10.2 cm del pad)
+ID 2 (140 px): adelante   -3.4 cm  derecha   +2.2 cm  abajo   25.1 cm  (patas a  10.1 cm del pad)
+ID 2 (143 px): adelante   -3.8 cm  derecha   +1.4 cm  abajo   25.1 cm  (patas a  10.1 cm del pad)
+ID 2 (145 px): adelante   -3.7 cm  derecha   +0.1 cm  abajo   25.1 cm  (patas a  10.1 cm del pad)
+ID 2 (146 px): adelante   -3.7 cm  derecha   +2.5 cm  abajo   24.3 cm  (patas a   9.3 cm del pad)
+ID 2 (144 px): adelante   -3.9 cm  derecha   +4.5 cm  abajo   23.1 cm  (patas a   8.1 cm del pad)
+ID 2 (153 px): adelante   -4.7 cm  derecha   +1.0 cm  abajo   23.6 cm  (patas a   8.6 cm del pad)
+ID 2 (152 px): adelante   -2.0 cm  derecha   +4.5 cm  abajo   22.2 cm  (patas a   7.2 cm del pad)
+
+============ RESUMEN DE LA PRUEBA ============
+Camara:       59.7 cuadros/s procesados
+Detecciones:  41.4 Hz  (ID1 0, ID2 414)  [OK >= 25 Hz]
+Deteccion + PnP: mediana 14.6 ms, p95 17.6 ms
+Latencia camara: mediana 7.9 ms, p95 9.4 ms (el filtro la compensa; anotarla)

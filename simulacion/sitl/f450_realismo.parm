@@ -1,0 +1,35 @@
+# Realismo del F450 real en ArduPilot SITL (datos de Carlos, 3 nov 2026: f450.param, ArduCopter 4.7.1)
+#
+# Uso (la primera vez con -w para borrar los parametros guardados de corridas anteriores):
+#   sim_vehicle.py -v ArduCopter -f gazebo-iris --model JSON --map --console -w \
+#       --add-param-file=$HOME/dron_f450/simulacion/sitl/f450_realismo.parm
+# Para volver al SITL de siempre: correr otra vez con -w y sin --add-param-file.
+#
+# Lo que NO se copia del F450 y por que:
+#  - ATC_RAT_* y MOT_*: dependen de la fisica del dron. Con las ganancias de rate del F450
+#    (sin autotune) sobre la fisica del iris el resultado no representa a ninguno de los dos.
+#    Se ajustan cuando haya un vuelo estacionario del F450 (pendiente 5 del reporte).
+#  - GPS: se deja para despegar en GUIDED y como verdad del terreno. La vertical del EKF
+#    queda solo con barometro + IMU (EK3_SRC1_VELZ 0), como en el F450, y el script se corre
+#    con --salida actitud --fuente-z vz (control X-Y relativo al pad, sin usar el GPS).
+
+# --- vertical del EKF como en el F450 (sin GPS) ---
+EK3_SRC1_VELZ   0       # F450: 3 (GPS), pero sin GPS conectado; aqui se quita para no ayudar a la vz
+EK3_SRC1_POSZ   1       # barometro
+EK3_ALT_M_NSE   2       # F450: 2
+SIM_BARO_RND    0.10    # ruido del barometro [m] (F450 quieto: relative_alt sd 0.12 m)
+SIM_BARO_DRIFT  0.005   # deriva [m/s] (F450: 0.65 m pico a pico en 60 s; BAlt +-1-3 m por sesion)
+# SIM_BARO_GEFF_M 0.3   # opcional: error del barometro por efecto suelo (rotores cerca de la plataforma)
+
+# --- modo guiado y velocidades verticales (el thrust de SET_ATTITUDE_TARGET escala con WP_SPD) ---
+GUID_OPTIONS    0
+GUID_TIMEOUT    3
+WP_SPD_UP       2.5     # ArduCopter 4.7 (m/s)
+WP_SPD_DN       1.5
+WPNAV_SPEED_UP  250     # versiones anteriores (cm/s); el que no exista se ignora
+WPNAV_SPEED_DN  150
+
+# --- moldeado del objetivo de actitud (log 168: 93 % del escalon a ~0.4 s) ---
+ATC_INPUT_TC    0.1
+ATC_ANG_RLL_P   4.5
+ATC_ANG_PIT_P   4.5

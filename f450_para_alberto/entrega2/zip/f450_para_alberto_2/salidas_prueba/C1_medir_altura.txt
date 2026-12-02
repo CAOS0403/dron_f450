@@ -1,0 +1,20 @@
+# C1  hora laptop: 2026-11-06 16:31:03 CST  hora Pi (sin NTP): Thu 22 Oct 18:53:14 CST 2026  uptime 436.70s
+# No existe salida 14552 en MAVProxy: se usa udpin:127.0.0.1:14551 (fc.py y precland.py NO corren)
+# fc.py/precland.py: no corren (la linea de ps que salia aqui era el propio comando de la prueba)
+$ python3 tools/medir_altura.py --mav udpin:127.0.0.1:14551 --segundos 60
+Conectando a udpin:127.0.0.1:14551 ...
+Autopiloto: sistema 1, componente 1
+  EK3_SRC1_VELZ   = 3
+  EK3_SRC1_POSZ   = 1
+Midiendo 60 s ...
+  [ArduPilot] PreArm: Hardware safety switch
+  [ArduPilot] PreArm: Hardware safety switch
+
+Tasas: GLOBAL_POSITION_INT 50 Hz, LOCAL_POSITION_NED 0 Hz
+altura   muestras  sd [cm]  p-p [cm]  deriva [cm/min]  sd vz [cm/s]
+global       2737     11.9      70.5            -26.8          0.28
+vz           2737      2.0       4.4             -6.3          0.28
+local           0   (no llega)
+
+F450 real: relative_alt sd 12 cm y 65 cm p-p; vz sd 1.2 cm/s.
+exit=0

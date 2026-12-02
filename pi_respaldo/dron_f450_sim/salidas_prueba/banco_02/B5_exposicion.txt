@@ -1,0 +1,87 @@
+# B5  hora real: 19:46
+en_flight_cage: n
+## ganancia 2
+Video: cuadros en /dev/shm/video_banco.jpg (pagina en http://10.42.0.1:8000)
+Calibracion: fx 1125.7 fy 1127.6 cx 620.7 cy 441.7, dist [-0.4633, 0.2929, -0.0005, -0.0004, -0.108]
+Camara: timestamp del sensor en base 'mono'
+Guardado /home/drones/dron_f450_sim/logs_real/cuadro_0.png
+ID 1 (283 px): adelante   +3.6 cm  derecha  +11.5 cm  abajo   78.6 cm  (patas a  63.6 cm del pad)
+Guardado /home/drones/dron_f450_sim/logs_real/cuadro_1.png
+Guardado /home/drones/dron_f450_sim/logs_real/cuadro_2.png
+ID 1 (246 px): adelante   +7.2 cm  derecha  +13.4 cm  abajo   89.0 cm  (patas a  74.0 cm del pad)
+Guardado /home/drones/dron_f450_sim/logs_real/cuadro_3.png
+ID 1 (217 px): adelante  +16.6 cm  derecha  +11.4 cm  abajo   97.6 cm  (patas a  82.6 cm del pad)
+Guardado /home/drones/dron_f450_sim/logs_real/cuadro_4.png
+ID 1 (223 px): adelante  +10.8 cm  derecha  +16.8 cm  abajo   94.9 cm  (patas a  79.9 cm del pad)
+ID 1 (249 px): adelante   -2.9 cm  derecha  +20.8 cm  abajo   85.7 cm  (patas a  70.7 cm del pad)
+ID 1 (280 px): adelante  -10.6 cm  derecha  +18.0 cm  abajo   76.5 cm  (patas a  61.5 cm del pad)
+ID 1 (330 px): adelante   +0.0 cm  derecha  +11.7 cm  abajo   68.3 cm  (patas a  53.3 cm del pad)
+ID 1 (427 px): adelante   -1.0 cm  derecha   +7.8 cm  abajo   54.8 cm  (patas a  39.8 cm del pad)
+ID 2 (70 px): adelante   +0.4 cm  derecha   +3.7 cm  abajo   41.3 cm  (patas a  26.3 cm del pad)
+ID 2 (133 px): adelante   -0.4 cm  derecha   +3.6 cm  abajo   25.5 cm  (patas a  10.5 cm del pad)
+ID 2 (255 px): adelante   -1.7 cm  derecha   +2.3 cm  abajo   17.0 cm  (patas a   2.0 cm del pad)
+ID 2 (312 px): adelante   -0.2 cm  derecha   +1.4 cm  abajo   15.6 cm  (patas a   0.6 cm del pad)
+ID 2 (308 px): adelante   -0.2 cm  derecha   +1.5 cm  abajo   15.7 cm  (patas a   0.7 cm del pad)
+ID 2 (307 px): adelante   -0.2 cm  derecha   +1.5 cm  abajo   15.7 cm  (patas a   0.7 cm del pad)
+ID 2 (307 px): adelante   -0.2 cm  derecha   +1.5 cm  abajo   15.7 cm  (patas a   0.7 cm del pad)
+
+============ RESUMEN DE LA PRUEBA ============
+Camara:       54.7 cuadros/s procesados
+Detecciones:  39.4 Hz  (ID1 218, ID2 97)  [OK >= 25 Hz]
+Deteccion + PnP: mediana 16.6 ms, p95 21.2 ms
+Latencia camara: mediana 8.3 ms, p95 13.4 ms (el filtro la compensa; anotarla)
+## ganancia 4
+Video: cuadros en /dev/shm/video_banco.jpg (pagina en http://10.42.0.1:8000)
+Calibracion: fx 1125.7 fy 1127.6 cx 620.7 cy 441.7, dist [-0.4633, 0.2929, -0.0005, -0.0004, -0.108]
+Camara: timestamp del sensor en base 'mono'
+Guardado /home/drones/dron_f450_sim/logs_real/cuadro_0.png
+ID 2 (309 px): adelante   -0.2 cm  derecha   +1.4 cm  abajo   15.7 cm  (patas a   0.7 cm del pad)
+Guardado /home/drones/dron_f450_sim/logs_real/cuadro_1.png
+Guardado /home/drones/dron_f450_sim/logs_real/cuadro_2.png
+ID 2 (308 px): adelante   -0.2 cm  derecha   +1.5 cm  abajo   15.7 cm  (patas a   0.7 cm del pad)
+Guardado /home/drones/dron_f450_sim/logs_real/cuadro_3.png
+Guardado /home/drones/dron_f450_sim/logs_real/cuadro_4.png
+ID 2 (308 px): adelante   -0.2 cm  derecha   +1.5 cm  abajo   15.7 cm  (patas a   0.7 cm del pad)
+ID 2 (309 px): adelante   -0.2 cm  derecha   +1.4 cm  abajo   15.7 cm  (patas a   0.7 cm del pad)
+ID 2 (309 px): adelante   -0.3 cm  derecha   +1.5 cm  abajo   15.7 cm  (patas a   0.7 cm del pad)
+ID 2 (309 px): adelante   -0.2 cm  derecha   +1.4 cm  abajo   15.7 cm  (patas a   0.7 cm del pad)
+ID 2 (309 px): adelante   -0.2 cm  derecha   +1.4 cm  abajo   15.7 cm  (patas a   0.7 cm del pad)
+ID 2 (308 px): adelante   -0.2 cm  derecha   +1.4 cm  abajo   15.8 cm  (patas a   0.8 cm del pad)
+ID 2 (308 px): adelante   -0.2 cm  derecha   +1.5 cm  abajo   15.7 cm  (patas a   0.7 cm del pad)
+ID 2 (309 px): adelante   -0.2 cm  derecha   +1.4 cm  abajo   15.7 cm  (patas a   0.7 cm del pad)
+ID 2 (308 px): adelante   -0.2 cm  derecha   +1.5 cm  abajo   15.7 cm  (patas a   0.7 cm del pad)
+ID 2 (309 px): adelante   -0.2 cm  derecha   +1.5 cm  abajo   15.7 cm  (patas a   0.7 cm del pad)
+ID 2 (308 px): adelante   -0.2 cm  derecha   +1.5 cm  abajo   15.7 cm  (patas a   0.7 cm del pad)
+ID 2 (308 px): adelante   -0.2 cm  derecha   +1.5 cm  abajo   15.7 cm  (patas a   0.7 cm del pad)
+ID 2 (309 px): adelante   -0.2 cm  derecha   +1.4 cm  abajo   15.7 cm  (patas a   0.7 cm del pad)
+
+============ RESUMEN DE LA PRUEBA ============
+Camara:       59.6 cuadros/s procesados
+Detecciones:  59.6 Hz  (ID1 0, ID2 477)  [OK >= 25 Hz]
+Deteccion + PnP: mediana 12.2 ms, p95 14.5 ms
+Latencia camara: mediana 7.5 ms, p95 8.6 ms (el filtro la compensa; anotarla)
+## ganancia 6
+Video: cuadros en /dev/shm/video_banco.jpg (pagina en http://10.42.0.1:8000)
+Calibracion: fx 1125.7 fy 1127.6 cx 620.7 cy 441.7, dist [-0.4633, 0.2929, -0.0005, -0.0004, -0.108]
+Camara: timestamp del sensor en base 'mono'
+Guardado /home/drones/dron_f450_sim/logs_real/cuadro_0.png
+ID 2 (307 px): adelante   -0.2 cm  derecha   +1.5 cm  abajo   15.7 cm  (patas a   0.7 cm del pad)
+Guardado /home/drones/dron_f450_sim/logs_real/cuadro_1.png
+Guardado /home/drones/dron_f450_sim/logs_real/cuadro_2.png
+ID 2 (307 px): adelante   -0.2 cm  derecha   +1.5 cm  abajo   15.7 cm  (patas a   0.7 cm del pad)
+Guardado /home/drones/dron_f450_sim/logs_real/cuadro_3.png
+Guardado /home/drones/dron_f450_sim/logs_real/cuadro_4.png
+ID 2 (307 px): adelante   -0.2 cm  derecha   +1.5 cm  abajo   15.7 cm  (patas a   0.7 cm del pad)
+ID 2 (307 px): adelante   -0.2 cm  derecha   +1.5 cm  abajo   15.8 cm  (patas a   0.8 cm del pad)
+ID 2 (307 px): adelante   -0.2 cm  derecha   +1.5 cm  abajo   15.7 cm  (patas a   0.7 cm del pad)
+ID 2 (308 px): adelante   -0.2 cm  derecha   +1.5 cm  abajo   15.7 cm  (patas a   0.7 cm del pad)
+ID 2 (307 px): adelante   -0.2 cm  derecha   +1.5 cm  abajo   15.7 cm  (patas a   0.7 cm del pad)
+ID 2 (308 px): adelante   -0.2 cm  derecha   +1.5 cm  abajo   15.7 cm  (patas a   0.7 cm del pad)
+ID 2 (308 px): adelante   -0.2 cm  derecha   +1.4 cm  abajo   15.7 cm  (patas a   0.7 cm del pad)
+ID 2 (310 px): adelante   -0.1 cm  derecha   +1.4 cm  abajo   15.7 cm  (patas a   0.7 cm del pad)
+
+============ RESUMEN DE LA PRUEBA ============
+Camara:       59.3 cuadros/s procesados
+Detecciones:  39.7 Hz  (ID1 0, ID2 318)  [OK >= 25 Hz]
+Deteccion + PnP: mediana 14.6 ms, p95 17.4 ms
+Latencia camara: mediana 8.0 ms, p95 10.1 ms (el filtro la compensa; anotarla)

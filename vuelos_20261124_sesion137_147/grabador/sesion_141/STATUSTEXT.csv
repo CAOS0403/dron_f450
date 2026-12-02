@@ -1,0 +1,6 @@
+n,t_mono,tb_ms,tb_fuente,enlace,seq,severity,text,id,chunk_seq
+3859,22.614545,30731.5,est,1,101,2,PreArm: RC not found,0,0
+17525,51.521181,59639.3,est,1,195,7,RCInput: decoding PPM (IOMCU),0,0
+49908,122.660440,130782.8,est,1,105,4,"EKF3 IMU0 MAG0 ground mag anomaly, yaw re-aligned",0,0
+55531,134.279873,142402.9,est,1,90,4,"EKF3 IMU0 MAG0 ground mag anomaly, yaw re-aligned",0,0
+56691,136.502598,144625.5,est,1,225,0,Potential Thrust Loss (3),0,0

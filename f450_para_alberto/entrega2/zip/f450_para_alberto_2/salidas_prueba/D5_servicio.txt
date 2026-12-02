@@ -1,0 +1,7 @@
+● grabador_vuelo.service - Grabador de vuelo F450 (MAVLink -> CSV, solo lectura)
+     Loaded: loaded (/home/drones/.config/systemd/user/grabador_vuelo.service; enabled; preset: enabled)
+     Active: active (running) since Thu 2026-10-22 19:06:52 CST; 52s ago
+ Invocation: 951e3c14226446efa26d4aada1dfec7f
+    Process: 2198 ExecStartPre=/bin/sleep 5 (code=exited, status=0/SUCCESS)
+   Main PID: 2202 (python3)
+22788,1001.647066,1007403,tasas,cpu 5.5% re-peticiones 25 | AHRS=4.0 AHRS2=4.0 ATTITUDE=49.7 ATTITUDE_TARGET=50.1 COMMAN

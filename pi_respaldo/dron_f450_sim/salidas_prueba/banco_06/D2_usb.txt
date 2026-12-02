@@ -1,0 +1,4 @@
+    330.897151  enlace_perdido     3 s sin mensajes (udp)
+    335.936578  esperando          sin HEARTBEAT del autopiloto en udpin:127.0.0.1:14553
+    357.335265  enlace_recuperado  udpin:127.0.0.1:14553 (udp), sistema 1 comp 1, enlace 2
+  D2: PASA (se reconecto solo)

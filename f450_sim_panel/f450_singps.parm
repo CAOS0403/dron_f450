@@ -1,0 +1,19 @@
+# Como el F450 real: sin GPS (EKF sin posicion horizontal, solo actitud y vertical).
+# Se carga despues de f450_realismo.parm (de Alberto).
+GPS1_TYPE        0      # sin GPS
+EK3_SRC1_POSXY   0
+EK3_SRC1_VELXY   0
+EK3_SRC1_VELZ    0
+EK3_SRC1_POSZ    1      # barometro
+ARMING_SKIPCHK   0
+# radio: el panel no usa RC; sin radio no hay failsafe de RC (como hoy en el dron: FS_THR_ENABLE 0)
+FS_THR_ENABLE    0
+FS_GCS_ENABLE    0
+# bateria simulada 3S 2200 mAh, como el dron
+BATT_MONITOR     4
+BATT_CAPACITY    2200
+SIM_BATT_VOLTAGE 12.6
+SIM_BATT_CAP_AH  2.2
+DISARM_DELAY     10
+# deriva del barometro medida en el F450 real (C1 ronda 2, 2026-11-09): ~6 cm/min
+SIM_BARO_DRIFT   0.001

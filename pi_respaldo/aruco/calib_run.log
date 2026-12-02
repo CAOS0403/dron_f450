@@ -1,0 +1,40 @@
+[0:01:07.210780495] [1865]  INFO Camera camera_manager.cpp:340 libcamera v0.7.2+rpt20261009
+[0:01:07.219408050] [1877]  INFO RPI pisp.cpp:725 libpisp version v1.7.0 07-08-2026 (09:22:13)
+[0:01:07.228308754] [1877]  INFO IPAProxy ipa_proxy.cpp:184 Using tuning file /usr/share/libcamera/ipa/rpi/pisp/ov9281_mono.json
+[0:01:07.229327958] [1877]  INFO Camera camera_manager.cpp:223 Adding camera '/base/axi/pcie@1000120000/rp1/i2c@88000/ov9281@60' for pipeline handler rpi/pisp
+[0:01:07.229346754] [1877]  INFO RPI pisp.cpp:1186 Registered camera /base/axi/pcie@1000120000/rp1/i2c@88000/ov9281@60 to CFE device /dev/media0 and ISP device /dev/media2 using PiSP variant BCM2712_C0
+[0:01:07.231445439] [1877]  WARN V4L2 v4l2_pixelformat.cpp:346 Unsupported V4L2 pixel format Nc30
+[0:01:07.231459476] [1877]  WARN V4L2 v4l2_pixelformat.cpp:346 Unsupported V4L2 pixel format Nc12
+[0:01:07.231814032] [1865]  INFO Camera camera.cpp:1216 configuring streams: (0) 1280x800-YUV420/Rec709 (1) 1280x800-MONO_PISP_COMP1/RAW
+[0:01:07.231882606] [1877]  INFO RPI pisp.cpp:1502 Sensor: /base/axi/pcie@1000120000/rp1/i2c@88000/ov9281@60 - Selected sensor format: 1280x800-Y10_1X10/RAW - Selected CFE format: 1280x800-PC1M/RAW/Linear/Rec601/Limited
+Video en http://192.168.137.242:8000 (cable) o http://10.42.0.1:8000 (Wi-Fi dron-pi)  (Ctrl+C para salir)
+Captura 1/25
+Captura 2/25
+Captura 3/25
+Captura 4/25
+Captura 5/25
+Captura 6/25
+Captura 7/25
+Captura 8/25
+Captura 9/25
+Captura 10/25
+Captura 11/25
+Captura 12/25
+Captura 13/25
+Captura 14/25
+Captura 15/25
+Captura 16/25
+Captura 17/25
+Captura 18/25
+Captura 19/25
+Captura 20/25
+Captura 21/25
+Captura 22/25
+Captura 23/25
+Captura 24/25
+Captura 25/25
+Calculando calibracion...
+Fotos usadas: 25/25
+Error RMS: 0.109 px  (bueno)
+fx=1120.3 fy=1122.5 cx=623.2 cy=435.3  (cx,cy deberian estar cerca de 640,400)
+Guardado en calib.npz

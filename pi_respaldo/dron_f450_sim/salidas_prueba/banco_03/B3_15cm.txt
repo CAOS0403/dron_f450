@@ -1,0 +1,28 @@
+# B3 distancia de cinta 0.15 m (desde el lente)
+Video: cuadros en /dev/shm/video_banco.jpg (pagina en http://10.42.0.1:8000)
+Calibracion: fx 1125.7 fy 1127.6 cx 620.7 cy 441.7, dist [-0.4633, 0.2929, -0.0005, -0.0004, -0.108]
+Camara: timestamp del sensor en base 'mono'
+Guardado /home/drones/dron_f450_sim/logs_real/cuadro_0.png
+ID 2 (99 px): adelante   -2.6 cm  derecha   +6.1 cm  abajo   31.9 cm  (patas a  16.9 cm del pad)
+Guardado /home/drones/dron_f450_sim/logs_real/cuadro_1.png
+Guardado /home/drones/dron_f450_sim/logs_real/cuadro_2.png
+ID 2 (99 px): adelante   -2.7 cm  derecha   +6.1 cm  abajo   31.9 cm  (patas a  16.9 cm del pad)
+ID 2 (100 px): adelante   -2.3 cm  derecha   +6.2 cm  abajo   31.7 cm  (patas a  16.7 cm del pad)
+ID 2 (100 px): adelante   -2.2 cm  derecha   +6.1 cm  abajo   31.6 cm  (patas a  16.6 cm del pad)
+ID 2 (99 px): adelante   -2.3 cm  derecha   +6.0 cm  abajo   31.8 cm  (patas a  16.8 cm del pad)
+ID 2 (99 px): adelante   -2.1 cm  derecha   +5.5 cm  abajo   32.1 cm  (patas a  17.1 cm del pad)
+ID 2 (98 px): adelante   -2.2 cm  derecha   +5.5 cm  abajo   32.3 cm  (patas a  17.3 cm del pad)
+ID 2 (97 px): adelante   -1.9 cm  derecha   +5.2 cm  abajo   32.6 cm  (patas a  17.6 cm del pad)
+ID 2 (95 px): adelante   -1.6 cm  derecha   +5.2 cm  abajo   33.1 cm  (patas a  18.1 cm del pad)
+ID 2 (95 px): adelante   -2.0 cm  derecha   +5.2 cm  abajo   33.3 cm  (patas a  18.3 cm del pad)
+ID 2 (95 px): adelante   -2.0 cm  derecha   +4.7 cm  abajo   33.4 cm  (patas a  18.4 cm del pad)
+ID 2 (94 px): adelante   -2.0 cm  derecha   +4.6 cm  abajo   33.6 cm  (patas a  18.6 cm del pad)
+ID 2 (94 px): adelante   -1.9 cm  derecha   +4.6 cm  abajo   33.6 cm  (patas a  18.6 cm del pad)
+ID 2 (94 px): adelante   -1.9 cm  derecha   +4.8 cm  abajo   33.5 cm  (patas a  18.5 cm del pad)
+ID 2 (92 px): adelante   -1.9 cm  derecha   +4.4 cm  abajo   34.1 cm  (patas a  19.1 cm del pad)
+
+============ RESUMEN DE LA PRUEBA ============
+Camara:       59.5 cuadros/s procesados
+Detecciones:  59.5 Hz  (ID1 0, ID2 476)  [OK >= 25 Hz]
+Deteccion + PnP: mediana 13.8 ms, p95 16.8 ms
+Latencia camara: mediana 7.7 ms, p95 9.2 ms (el filtro la compensa; anotarla)

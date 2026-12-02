@@ -1,0 +1,30 @@
+Tramos armados:
+  STABILIZE        272.4 ->    282.4  ( 10.0 s)
+  ALT_HOLD         283.0 ->    288.4  (  5.4 s)
+  GUIDED_NOGPS     288.7 ->    360.4  ( 71.6 s)
+  ALT_HOLD         361.3 ->    370.4  (  9.0 s)
+  STABILIZE        370.8 ->    373.4  (  2.6 s)
+  STABILIZE       1173.3 ->   1182.3  (  9.0 s)
+  STABILIZE       1244.3 ->   1253.3  (  9.0 s)
+  STABILIZE       1257.3 ->   1270.3  ( 13.0 s)
+  ALT_HOLD        1272.2 ->   1304.3  ( 32.1 s)
+  GUIDED_NOGPS    1304.6 ->   1316.3  ( 11.7 s)
+  LAND            1316.8 ->   1319.3  (  2.5 s)
+
+GUIDED_NOGPS 288.7->360.4 (71.6 s)
+  roll : retraso 50 ms + primer orden tau 20 ms, ganancia 0.87, R2 0.64   (objetivo sd 0.64 deg, medido sd 0.73 deg)
+  pitch: retraso 100 ms + primer orden tau 0 ms, ganancia 0.77, R2 0.63   (objetivo sd 0.92 deg, medido sd 0.89 deg)
+  PWM medio por motor (SERVO1..4): [1739 1740 1669 1701]  promedio 1712  sd 9
+  VFR_HUD.throttle medio 47.9 %   climb sd 0.027 m/s
+  bateria 10.54 V (min 10.38)   corriente 11.1 A (max 11.6)
+  vibracion x/y/z media 14.9/7.7/15.9  z max 27.5  clipping +0
+
+GUIDED_NOGPS 1304.6->1316.3 (11.7 s)
+  roll : retraso 0 ms + primer orden tau 0 ms, ganancia 1.05, R2 0.66   (objetivo sd 0.59 deg, medido sd 0.89 deg)
+  pitch: retraso 0 ms + primer orden tau 0 ms, ganancia 1.58, R2 0.86   (objetivo sd 0.86 deg, medido sd 1.53 deg)
+  PWM medio por motor (SERVO1..4): [1722 1716 1746 1779]  promedio 1740  sd 5
+  VFR_HUD.throttle medio 51.4 %   climb sd 0.039 m/s
+  bateria 10.04 V (min 10.01)   corriente 11.4 A (max 11.8)
+  vibracion x/y/z media 11.4/6.9/15.3  z max 21.0  clipping +0
+
+LAND 1316.8->1319.3: PWM promedio cada 0.5 s: [1745, 1679, 1469, 1252, 1239, 1239, 1162]

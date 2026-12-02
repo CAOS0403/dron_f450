@@ -1,0 +1,16 @@
+Repositorio dron_f450_sim, rama vuelo-real, commit e11bbf24c0906599c261ed6a687da54db379c492
+Armado el 2026-11-19 20:04
+
+sha256 de los archivos que corren en el dron:
+6ef91a1b6a17b91953adc42f004784664fe8f99ce95fbed734b988940dbe07ec  ./instalar_pi.sh
+56082b57e86da041fcd2a678f9da3c5a15d6b67d447c1146c079cf80406883b2  ./real/aterrizaje_real.py
+68b6457d0124658218e115298d2cc890cfb9d695a7fe4452066e63da442c0533  ./real/calib.json
+927815d58d9b0fac55e4fda6016e89c3b798cc44cabaf31f5e88c4123c521fff  ./real/calib.npz
+5be2bb86977dc88edd483a0b57b063c2b1d113172ddf23c67e45935f22bc342d  ./real/config_dron.json
+2c00df6f6b54869e84673a7636639cf52cb4bd1ed412f58d504d6d6f8ebaf0fb  ./real/entradas_pi.py
+994d84e402b1ed77f42e996b0ac2190b96b036ab42400c1ae40f48a88d1ce33a  ./real/prueba_camara.py
+de656b240b26a7ee57922c23e15d6918e2c3172e034eefddcef748b5475ef2a5  ./real/verificar_instalacion.py
+9452d48d201d827996b63879d4a3c3b1bb0cee275cf40b413ca88695991c22a2  ./requisitos_bookworm.txt
+af938d131db5ed566d67179aabdd04d14ce1e93c45775fd3891c2b5c104d4d9f  ./requisitos_trixie.txt
+24adbe52ab42187ce9961dde1486efb1074827a33d356f994b4411397eb652d9  ./scripts/aterrizaje_pd_ff.py
+2a476e395baecc4fa44b490b0f306a4ce82a099db2c43b29b0beaa029883ca5e  ./scripts/vision_pad.py
