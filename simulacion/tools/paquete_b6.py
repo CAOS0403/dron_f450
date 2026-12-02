@@ -6,7 +6,10 @@ Entradas: logs/<raiz>/{A,B,C}/ (resumen.csv, intento_*.txt) de tools/campana_b6.
 Salidas : resultados_offline/campana_B6_corridas.csv, campana_B6_estadistica.json,
           campana_B6_vrel.png, campana_B6_prevista_vs_real.png (con --out se cambia la carpeta)
           y la tabla y las pruebas en markdown por la salida estandar.
-Uso: /usr/bin/python3 tools/paquete_b6.py [--raiz B6] [--out resultados_offline]
+Uso: /usr/bin/python3 tools/paquete_b6.py [--raiz B6] [--out resultados_offline] \
+         [--paquete "/mnt/c/Users/Alberto Palacios/Documents/dron_paper_B6"]
+     --paquete arma el paquete para el paper como dron_paper_B5: data/, figures/ (png y pdf), scripts/,
+     tabla_B6.tex, tabla_pareada.tex y RESULTADOS_B6.md (de resultados_offline/).
 
 Exito = aterrizo y e_xy <= 0.10 m, |v_rel| <= 0.6 m/s, t <= 90 s y pose >= 20 Hz (verdad de Gazebo,
 como en B5). Pruebas pareadas por semilla:
@@ -293,7 +296,8 @@ def fig_vrel(runs, ruta):
     ax.set_title("B6: touchdown relative speed by arm (paired seeds joined)", color=INK, fontsize=10,
                  loc="left")
     fig.tight_layout()
-    fig.savefig(ruta)
+    for r_ in (ruta if isinstance(ruta, (list, tuple)) else [ruta]):
+        fig.savefig(r_)
     plt.close(fig)
 
 
@@ -314,7 +318,8 @@ def fig_prediccion(pred, ruta):
     ax.set_ylabel("actual v_rel at touchdown [m/s]", color=INK, fontsize=9)
     ax.set_title("Arm A: predicted vs actual (line = identity)", color=INK, fontsize=10, loc="left")
     fig.tight_layout()
-    fig.savefig(ruta)
+    for r_ in (ruta if isinstance(ruta, (list, tuple)) else [ruta]):
+        fig.savefig(r_)
     plt.close(fig)
 
 
@@ -323,11 +328,114 @@ def f_(x, d=2):
     return "—" if x is None or (isinstance(x, float) and not math.isfinite(x)) else f"{x:.{d}f}"
 
 
+# --- paquete para el paper (misma estructura que dron_paper_B5 / B5v2) ---
+TEX_DESC = {"A": "A: full window", "B": "B: no drone-delay model", "C": "C: no velocity gate"}
+
+
+def paquete(out, raiz, runs, summ, comps, pred):
+    import shutil
+    import subprocess
+    for d in ("data", "figures", "scripts"):
+        os.makedirs(os.path.join(out, d), exist_ok=True)
+    claves = list(runs[0].keys())
+    with open(os.path.join(out, "data", "b6_runs.csv"), "w", newline="") as fo:
+        w = csv.DictWriter(fo, fieldnames=claves)
+        w.writeheader()
+        for r in sorted(runs, key=lambda r: (r["seed"] or 0, r["arm"])):
+            w.writerow(r)
+    cols = ["arm", "description", "n", "success", "success_rate", "wilson95_lo", "wilson95_hi", "landed",
+            "v_rel_median_ms", "v_rel_p90_ms", "v_rel_over_035", "v_rel_frac_over_035", "e_xy_median_cm",
+            "e_xy_p90_cm", "window_wait_median_s", "window_wait_p90_s", "t_land_median_s", "aborts_per_run",
+            "aborts_lateral", "aborts_xy_window", "aborts_in_commit", "aborts_height", "failures"]
+    with open(os.path.join(out, "data", "b6_summary.csv"), "w", newline="") as fo:
+        w = csv.writer(fo)
+        w.writerow(cols)
+        for b, nombre in BRAZOS:
+            s = summ[b]
+            w.writerow([b, nombre, s["n"], s["success"], f"{s['success'] / s['n']:.4f}", f"{s['wilson_lo']:.4f}",
+                        f"{s['wilson_hi']:.4f}", s["touched"], f"{s['v_med']:.4f}", f"{s['v_p90']:.4f}",
+                        s["v_n_gt_035"], f"{s['v_frac_gt_035']:.4f}", f"{s['exy_med_cm']:.4f}",
+                        f"{s['exy_p90_cm']:.4f}", f"{s['wait_med_s']:.4f}", f"{s['wait_p90_s']:.4f}",
+                        f"{s['t_med_s']:.4f}", f"{s['aborts_mean']:.4f}", s["aborts_lateral"],
+                        s["aborts_ventana_xy"], s["aborts_compromiso"], s["aborts_altura"],
+                        ";".join(f"{k} {v}" for k, v in s["failures"].items())])
+    pcols = ["comparison", "seeds", "pairs_v_rel", "v_rel_median_first", "v_rel_median_second", "hl_diff_ms",
+             "hl_ci95_lo", "hl_ci95_hi", "rank_biserial", "first_lower", "second_lower", "wilcoxon_p",
+             "wilcoxon_p_holm", "both_success", "only_first", "only_second", "neither", "diff_success",
+             "diff_success_ci95_lo", "diff_success_ci95_hi", "mcnemar_p", "mcnemar_p_holm"]
+    with open(os.path.join(out, "data", "pareado_b6.csv"), "w", newline="") as fo:
+        w = csv.writer(fo)
+        w.writerow(pcols)
+        for c in comps:
+            m = c["mcnemar_table"]
+            w.writerow([c["arms"], c["seeds"], c["pairs_v"], f"{c['median_x']:.4f}", f"{c['median_y']:.4f}",
+                        f"{c['hl_diff']:.4f}", f"{c['hl_ci'][0]:.4f}", f"{c['hl_ci'][1]:.4f}",
+                        f"{c['rank_biserial']:.4f}", c["n_x_lower"], c["n_y_lower"], f"{c['wilcoxon_p']:.4f}",
+                        f"{c['wilcoxon_p_holm']:.4f}", m["both"], m["only_x"], m["only_y"], m["neither"],
+                        f"{c['diff_success']:.4f}", f"{c['diff_success_ci'][0]:.4f}",
+                        f"{c['diff_success_ci'][1]:.4f}", f"{c['mcnemar_p']:.4f}", f"{c['mcnemar_p_holm']:.4f}"])
+    commit = subprocess.run(["git", "-C", RAIZ, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    try:
+        commit_campana = open(os.path.join(RAIZ, "logs", raiz, "commit.txt")).read().strip()
+    except OSError:
+        commit_campana = ""
+    json.dump(dict(campaign_commit=commit_campana, package_commit=commit, summary=summ, comparisons=comps,
+                   prediction={k: v for k, v in pred.items() if k != "pairs"}),
+              open(os.path.join(out, "data", "stats.json"), "w"), indent=1, default=str)
+    fig_vrel(runs, [os.path.join(out, "figures", "fig_b6_vrel." + e) for e in ("png", "pdf")])
+    fig_prediccion(pred, [os.path.join(out, "figures", "fig_b6_predicted_vs_actual." + e) for e in ("png", "pdf")])
+    # tablas
+    L = [r"% B6 campaign: contact-window ablation, Gazebo + SITL, F450 model (generated by tools/paquete_b6.py; "
+         r"do not edit by hand)", r"\begin{table}[t]", r"\centering", r"\small",
+         r"\caption{Contact-window ablation (campaign B6): random 0.2--0.5\,Hz platform with 10\,cm stroke and "
+         r"X-Y zigzag, flight-calibrated realism models, the same 20 realism seeds in every arm. Success: touchdown "
+         r"error $\le$ 10\,cm, $|v_\mathrm{rel}|\le$ 0.6\,m/s, $t\le$ 90\,s, pose $\ge$ 20\,Hz; 95\,\% Wilson "
+         r"intervals. Ground truth from Gazebo.}", r"\label{tab:b6}", r"\begin{tabular}{@{}lrcrrrrrr@{}}",
+         r"\toprule",
+         r"Arm & Success & 95\,\% CI & \multicolumn{2}{c}{$|v_\mathrm{rel}|$ [m/s]} & $>$0.35 & $e_{xy}$ med. & "
+         r"Wait med. & $t$ med. \\",
+         r" & $n/N$ & [\%] & med. & p90 & m/s & [cm] & [s] & [s] \\", r"\midrule"]
+    for b, _ in BRAZOS:
+        s = summ[b]
+        L.append(f"{TEX_DESC[b]} & {s['success']}/{s['n']} & {s['wilson_lo'] * 100:.0f}--{s['wilson_hi'] * 100:.0f} & "
+                 f"{s['v_med']:.2f} & {s['v_p90']:.2f} & {s['v_n_gt_035']}/{s['touched']} & {s['exy_med_cm']:.1f} & "
+                 f"{s['wait_med_s']:.1f} & {s['t_med_s']:.1f} \\\\")
+    L += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
+    open(os.path.join(out, "tabla_B6.tex"), "w").write("\n".join(L) + "\n")
+    L = [r"% B6 paired comparisons (generated by tools/paquete_b6.py)", r"\begin{table}[t]", r"\centering",
+         r"\small",
+         r"\caption{Paired comparisons of campaign B6 (same realism seed). $|v_\mathrm{rel}|$: two-sided Wilcoxon "
+         r"signed-rank test, Hodges--Lehmann estimate of the difference (full window minus ablation) with 95\,\% "
+         r"CI. Success: exact McNemar test and paired difference with Newcombe 95\,\% CI. $p_\mathrm{Holm}$: Holm "
+         r"correction over the four tests.}", r"\label{tab:b6pairs}", r"\begin{tabular}{@{}lrrcrrcr@{}}",
+         r"\toprule",
+         r"Comparison & Pairs & $\Delta|v_\mathrm{rel}|$ [m/s] & 95\,\% CI & $p$ & $p_\mathrm{Holm}$ & "
+         r"$\Delta$ success [pp] (95\,\% CI) & $p_\mathrm{McN}$ \\", r"\midrule"]
+    nom = {"A vs C": "A vs C (velocity gate)", "A vs B": "A vs B (delay model)"}
+    for c in comps:
+        L.append(f"{nom.get(c['arms'], c['arms'])} & {c['pairs_v']} & {c['hl_diff']:+.3f} & "
+                 f"{c['hl_ci'][0]:+.3f} to {c['hl_ci'][1]:+.3f} & {c['wilcoxon_p']:.3f} & {c['wilcoxon_p_holm']:.3f} & "
+                 f"{c['diff_success'] * 100:+.0f} ({c['diff_success_ci'][0] * 100:+.0f} to "
+                 f"{c['diff_success_ci'][1] * 100:+.0f}) & {c['mcnemar_p']:.2f} \\\\")
+    L += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
+    open(os.path.join(out, "tabla_pareada.tex"), "w").write("\n".join(L) + "\n")
+    for f in ("tools/paquete_b6.py", "tools/campana_b6.sh", "tools/campana_gazebo.py", "tools/calibrar_b6.sh",
+              "tools/calibrar_vertical_b6.py", "tools/analizar_vuelos_reales.py", "scripts/aterrizaje_sim_f450.py",
+              "scripts/aterrizaje_tiempo_real.py", "scripts/realismo_b5.py"):
+        shutil.copy2(os.path.join(RAIZ, f), os.path.join(out, "scripts", os.path.basename(f)))
+    for f in ("campana_B6_protocolo.md", "campana_B6_calibracion.md"):
+        shutil.copy2(os.path.join(RAIZ, "resultados_offline", f), os.path.join(out, "data", f))
+    leeme = os.path.join(RAIZ, "resultados_offline", "RESULTADOS_B6.md")
+    if os.path.exists(leeme):
+        shutil.copy2(leeme, os.path.join(out, "RESULTADOS_B6.md"))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--raiz", default="B6")
     ap.add_argument("--out", default=os.path.join(RAIZ, "resultados_offline"))
     ap.add_argument("--prefijo", default="campana_B6")
+    ap.add_argument("--paquete", default=None, help="carpeta del paquete para el paper (como dron_paper_B5)")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     runs = leer(a.raiz)
@@ -350,6 +458,8 @@ def main():
               open(os.path.join(a.out, f"{a.prefijo}_estadistica.json"), "w"), indent=1, default=str)
     fig_vrel(runs, os.path.join(a.out, f"{a.prefijo}_vrel.png"))
     fig_prediccion(pred, os.path.join(a.out, f"{a.prefijo}_prevista_vs_real.png"))
+    if a.paquete:
+        paquete(a.paquete, a.raiz, runs, summ, comps, pred)
 
     print("| Brazo | n | Éxito (IC 95 % Wilson) | Tocó | \\|v_rel\\| mediana / p90 [m/s] | > 0.35 m/s | "
           "e_xy mediana / p90 [cm] | Espera en h_commit mediana / p90 [s] | Abortos/intento | "
