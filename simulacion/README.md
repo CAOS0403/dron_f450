@@ -1049,3 +1049,7 @@ la masa.
 principal 52/60 (76–93 %; B4: 28/60), "como en vuelo" 17/20, original 0.126 Hz 7/10, brazo m1 19/20 (no se
 adopta). No hubo relevos ni tiempos agotados; las 14 fallas son toques a 10–14 cm (deriva lateral en el
 compromiso). Ninguna mejora de la Fase 3 se adoptó para el dron real (`resultados_offline/fase3_mejoras_b5.md`).
+
+**Campaña B5v2 (25 nov; `resultados_offline/campana_B5v2_resumen.md`, paquete `dron_paper_B5v2/`):** el brazo m1
+(`--rt-t-prev 0.5`) en todas las condiciones de B5, pareado por semilla: 81 frente a 76 de 90 (p = 0.36), y
+empate en la principal (52 frente a 52). A 0.3 Hz toca más rápido. No se adopta.
