@@ -209,14 +209,25 @@ def verificar_parametros(pil, archivo, log):
 
 
 # --------------------------------------------------------------------------- sesion
+# modelos y mundos de ESTE arbol primero (el ~/.bashrc apunta a ~/dron_f450_sim, el de B4)
+RECURSOS = ":".join([os.path.expanduser("~/ardupilot_gazebo/models"),
+                     os.path.expanduser("~/ardupilot_gazebo/worlds"),
+                     os.path.join(RAIZ, "models"), os.path.join(RAIZ, "worlds")])
+
+
 def lanzar_sesion(a, dir_out):
     tmux("kill-session", "-t", a.sesion)
     tmux("new-session", "-d", "-s", a.sesion, "-n", "gz", "-x", "200", "-y", "50")
     tmux("send-keys", "-t", f"{a.sesion}:gz",
-         f"cd {RAIZ} && gz sim -v3 -s -r --headless-rendering plataforma_f450.sdf "
+         f"cd {RAIZ} && export GZ_SIM_RESOURCE_PATH={RECURSOS} && "
+         f"gz sim -v3 -s -r --headless-rendering plataforma_f450.sdf "
          f"> {dir_out}/gz.log 2>&1", "Enter")
     time.sleep(12)
-    osc = f"{PY} -u scripts/oscilar_plataforma.py --freq {a.freq}"
+    osc = f"{PY} -u scripts/oscilar_plataforma.py --perfil {a.perfil} --freq {a.freq}"
+    if a.freq2 is not None:
+        osc += f" --freq2 {a.freq2}"
+    if a.semilla_plat is not None:
+        osc += f" --semilla {a.semilla_plat}"
     if a.amp is not None:
         osc += f" --amp {a.amp}"
     if a.xy:
@@ -291,7 +302,14 @@ def una_corrida(k, a, extra, pil, ver, dir_out, log):
     # el control arranca antes de la activacion (como en el dron: el script espera)
     salida = open(os.path.join(dir_out, f"intento_{k:02d}.txt"), "w")
     control = [x for x in CONTROL_F450 if not (a.sin_perturbacion and x == "--perturbacion-f450")]
-    cmd = [PY, "-u", os.path.join(RAIZ, "scripts", "aterrizaje_pd_ff.py"), *control, *extra,
+    if a.lanzador == "sim_f450":       # el control del F450 (capa rt + anillo) y el realismo B5
+        script = "aterrizaje_sim_f450.py"
+        control += ["--realismo", a.realismo]
+        if a.semilla_base is not None:  # corridas pareadas: el intento k usa la semilla base + k
+            control += ["--semilla", str(a.semilla_base + k)]
+    else:                              # B4: aterrizaje_pd_ff.py solo, pad anidado
+        script = "aterrizaje_pd_ff.py"
+    cmd = [PY, "-u", os.path.join(RAIZ, "scripts", script), *control, *extra,
            "--logdir", dir_out, "--etiqueta", a.nombre]
     proc = subprocess.Popen(cmd, stdout=salida, stderr=subprocess.STDOUT, cwd=RAIZ)
 
@@ -338,6 +356,15 @@ def main():
     ap.add_argument("--nombre", required=True)
     ap.add_argument("--freq", type=float, required=True, help="frecuencia de la PLATAFORMA (el control no la recibe)")
     ap.add_argument("--amp", type=float, default=None)
+    ap.add_argument("--perfil", default="seno", help="perfil de oscilar_plataforma.py (seno, azar, ...)")
+    ap.add_argument("--freq2", type=float, default=None, help="frecuencia mayor (azar, aleatorio, ...)")
+    ap.add_argument("--semilla-plat", type=int, default=None, help="semilla del perfil de la plataforma")
+    ap.add_argument("--lanzador", choices=("sim_f450", "pd_ff"), default="sim_f450",
+                    help="sim_f450 (B5): scripts/aterrizaje_sim_f450.py = control del F450 con anillo; "
+                         "pd_ff (B4): aterrizaje_pd_ff.py")
+    ap.add_argument("--realismo", choices=("b5", "b4"), default="b5")
+    ap.add_argument("--semilla-base", type=int, default=None,
+                    help="semilla de los modelos de realismo del intento k = base + k (pareadas)")
     ap.add_argument("--xy", choices=("zigzag",), default=None)
     ap.add_argument("--xy-retraso", type=float, default=0.0)
     ap.add_argument("--corridas", type=int, default=3)

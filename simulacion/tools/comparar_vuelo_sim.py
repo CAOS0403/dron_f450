@@ -103,6 +103,7 @@ def leer_consolas(rutas):
     por_log, lat, modo = {}, [], None
     for ruta in rutas:
         bloque = {}
+        anillo = False
         for linea in open(ruta, errors="replace"):
             m = RE["modo"].search(linea)
             if m:
@@ -113,10 +114,15 @@ def leer_consolas(rutas):
             m = RE["periodo"].search(linea)
             if m:
                 bloque.setdefault("periodos", []).append(float(m.group(1)))
+            if linea.startswith("DETECTOR:") and "anillo" in linea:
+                anillo = True
             m = RE["det"].search(linea)
             if m:
                 hz, i1, i2, n = float(m.group(1)), int(m.group(2)), int(m.group(3)), int(m.group(4))
-                bloque.update(det_hz=hz, det_frac=(i1 + i2) / n if n else math.nan, id1=i1, id2=i2)
+                # con el detector con anillo la consola solo cuenta ID1 e ID2 (no los cuadros con
+                # solo el anillo): la fraccion saldria baja en falso (36 % en los vuelos del 24 nov)
+                frac = math.nan if anillo or not n else (i1 + i2) / n
+                bloque.update(det_hz=hz, det_frac=frac, id1=i1, id2=i2)
             m = RE["edad"].search(linea)
             if m:
                 bloque.update(edad_med=float(m.group(1)) / 1000, edad_p95=float(m.group(2)) / 1000)
@@ -445,7 +451,7 @@ def informe(v, ref, cond, freq, carpetas):
     w("|---|---|---|---|---|---|")
     fila("Detecciones / imágenes", "det_frac", k=100, dec=1, unidad=" %",
          modelo=f"{MODELO['det_frac'] * 100:.0f} % (ráfagas de {MODELO['det_rafaga_cuadros']} cuadros)",
-         nota="consola: ID1 + ID2 / imágenes del intento")
+         nota="consola: ID1 + ID2 / imágenes del intento (sin dato con el detector con anillo)")
     fila("Detecciones por segundo [Hz]", "det_hz", dec=1, modelo="≥ 20 (criterio)")
     fila("Hueco máximo sin detección [s]", "hueco_max", modelo="—",
          nota="> 0.5 s fuera del compromiso = pad perdido")

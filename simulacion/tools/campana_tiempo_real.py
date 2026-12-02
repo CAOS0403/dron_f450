@@ -42,19 +42,35 @@ CONDICIONES = {
                         "--n-comp", "6", "--amp", "0.10", "--semilla", str(100 + k)],
     "irreg_fuerte": lambda k: ["--perfil", "aleatorio", "--freq", "0.10", "--freq2", "0.30",
                                "--n-comp", "6", "--amp", "0.125", "--semilla", str(300 + k)],
+    "seno01": lambda k: ["--freq", "0.1", "--amp", "0.125"],
+    "seno02": lambda k: ["--freq", "0.2", "--amp", "0.125"],
     "seno03": lambda k: ["--freq", "0.3", "--amp", "0.125"],
+    # B5 (25 nov): la plataforma de los vuelos 120-147 (Arduino azar, 0.2-0.5 Hz por ciclo) con 15 cm
+    # de carrera; Z sola y con el zigzag por defecto (la velocidad del carro real no esta medida)
+    "azar15": lambda k: ["--perfil", "azar", "--freq", "0.2", "--freq2", "0.5", "--amp", "0.075",
+                         "--semilla", str(100 + k)],
+    "azar15_zz": lambda k: ["--perfil", "azar", "--freq", "0.2", "--freq2", "0.5", "--amp", "0.075",
+                            "--semilla", str(100 + k), "--xy", "zigzag", "--xy-vel", "0.10"],
+    "seno01_zz": lambda k: ["--freq", "0.1", "--amp", "0.125", "--xy", "zigzag", "--xy-vel", "0.10"],
+    "seno02_zz": lambda k: ["--freq", "0.2", "--amp", "0.125", "--xy", "zigzag", "--xy-vel", "0.10"],
+    "seno03_zz": lambda k: ["--freq", "0.3", "--amp", "0.125", "--xy", "zigzag", "--xy-vel", "0.10"],
     "oleaje": lambda k: ["--perfil", "oleaje", "--preset", "moderado", "--semilla", str(100 + k)],
 }
 MODOS = {"fase": ["--sync-modo", "fase"], "tiempo_real": ["--sync-modo", "tiempo_real"]}
 
 
+MUNDO_B5 = ["--anillo", "--sensores-f450", "--retraso-f450", "--actitud-f450", "--perturbacion-f450",
+            "--vibracion", "0.6", "--realismo", "b5"]
+MUNDOS = {"b4": MUNDO, "b5": MUNDO_B5}
+
+
 def correr(trabajo):
-    cond, modo, k, extra, dirlog = trabajo
+    cond, modo, k, extra, dirlog, mundo = trabajo
     os.makedirs(dirlog, exist_ok=True)
     cmd = [sys.executable, os.path.join(RAIZ, "tools", "prueba_offline.py"),
-           *CONDICIONES[cond](k), *MUNDO, "--semilla-base", str(7919 * k), "--"] + \
+           *CONDICIONES[cond](k), *MUNDOS[mundo], "--semilla-base", str(7919 * k), "--"] + \
         SCRIPT + MODOS[modo] + (extra if modo == "tiempo_real" else []) + \
-        ["--etiqueta", f"{cond} | {modo}", "--logdir", dirlog]
+        ["--etiqueta", f"{cond} | {modo} | k{k}", "--logdir", dirlog]
     r = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
     ult = [x for x in r.stdout.splitlines() if x.strip()][-1:] or [r.stderr[-300:]]
     return cond, modo, k, ult[0]
@@ -148,6 +164,8 @@ def main():
     ap.add_argument("--modos", nargs="+", default=list(MODOS), choices=list(MODOS))
     ap.add_argument("--paralelo", type=int, default=max(1, (os.cpu_count() or 4) - 4))
     ap.add_argument("--resumir", metavar="NOMBRE")
+    ap.add_argument("--mundo", choices=list(MUNDOS), default="b4",
+                    help="b5: modelos recalibrados con los vuelos (prueba_offline --realismo b5)")
     a = ap.parse_args(propios)
     if a.resumir:
         resumir(a.resumir)
@@ -156,7 +174,7 @@ def main():
     os.makedirs(raiz, exist_ok=True)
     with open(os.path.join(raiz, "comando.txt"), "w") as f:
         f.write(" ".join(sys.argv) + "\n")
-    trabajos = [(c, m, k, extra, os.path.join(raiz, f"{c}__{m}"))
+    trabajos = [(c, m, k, extra, os.path.join(raiz, f"{c}__{m}"), a.mundo)
                 for k in range(a.n) for c in a.condiciones for m in a.modos]
     with cf.ProcessPoolExecutor(a.paralelo) as ex:
         for cond, modo, k, ult in ex.map(correr, trabajos):

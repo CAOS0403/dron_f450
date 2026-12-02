@@ -1014,3 +1014,38 @@ del objetivo de 0.4: en esas corridas la v_rel real fue ~0.15 m/s mayor que la p
 acercamiento del compromiso todavía permite 0.45 m/s). La senoide de 0.3 Hz ±12.5 cm no se incluyó: con la
 respuesta vertical del F450 (~0.8 s) el dron no la sigue en ninguno de los dos modos (se queda alineando).
 Tabla: `resultados_offline/tiempo_real_ab_anillo_n20.md`; logs: `logs_offline/tiempo_real/ab_anillo_n20/`.
+
+## 17. Campaña B5: la simulación vuelve al código que voló y a lo medido en vuelo (25 nov 2026)
+
+Rama `campana-b5` desde `github/main` (9e3913e), que tiene el código que voló el 24 nov. Detalle:
+`COMPARACION_REAL_SIM.md` (vuelo frente a simulación) y `resultados_offline/recalibracion_b5.md` (valores
+anteriores y nuevos, calibración y reproducción).
+
+**Lo que cambia en la simulación** (nada de `aterrizaje_pd_ff.py` ni de `aterrizaje_tiempo_real.py`, que siguen
+iguales a los de la Pi):
+- `scripts/aterrizaje_sim_f450.py`: lanzador de Gazebo equivalente a `real/aterrizaje_f450.py`, con la capa de
+  tiempo real (con `--tiempo-real`), el detector con anillo (`real/detector_anillo.py` y el layout medido) y el
+  centro del ID 2 del layout. Opciones propias: `--sin-anillo`, `--realismo b5|b4` y `--semilla N` (corridas pareadas).
+- `scripts/realismo_b5.py` (solo simulación): retención de telemetría medida en vuelo (0.10/s), perturbación
+  aleatoria de 0.12 m/s² con 0.2 s de correlación (sesgo 0.064 sin cambio), retardo vertical extra de 0.08 s y escala
+  por marcador (ID 2 −4.2 %, anillo −2.6 %; **estimado** de los saltos de h_cam en vuelo).
+- Gazebo: pad con anillo (`pad_anillo.png`, 0.32 m). `oscilar_plataforma.py --perfil azar`: un ciclo por
+  frecuencia al azar entre `--freq` y `--freq2`, como el Arduino de los vuelos 120–147; en B5 se usan
+  0.2–0.5 Hz y 15 cm de carrera (`--amp 0.075`).
+- `tools/campana_gazebo.py`: `--lanzador sim_f450` (por defecto) o `pd_ff` (B4), `--realismo`, `--semilla-base`
+  (el intento k usa base + k), `--perfil`, `--freq2` y `--semilla-plat`; usa los modelos de este árbol, no los
+  de `~/dron_f450_sim`.
+- Prueba offline: `--realismo b5` (lo mismo, más la respuesta vertical: kv_z 4.0, tau_z 0.08, retardo extra
+  0.10 s). `tools/campana_tiempo_real.py --mundo b5` con las condiciones `azar15`, `azar15_zz` y `seno0x_zz`.
+- Herramientas: `tools/analizar_vuelos_reales.py` (plataforma medida, contacto con la vz del pad, respuesta
+  vertical, saltos de marcador; sirve igual para vuelos y Gazebo). `comparar_vuelo_sim.py` ya no da una fracción
+  de detecciones falsa con el anillo.
+
+**Medición pendiente en el F450 real:** velocidad y trayectoria del carro del zigzag (por ejemplo, con video
+cenital), escala absoluta de cada marcador (pose con el dron a altura conocida), escalones de actitud en hover y
+la masa.
+
+**Campaña B5 (25 nov, 110 intentos; `resultados_offline/campana_B5_resumen.md`, paquete `dron_paper_B5/`):**
+principal 52/60 (76–93 %; B4: 28/60), "como en vuelo" 17/20, original 0.126 Hz 7/10, brazo m1 19/20 (no se
+adopta). No hubo relevos ni tiempos agotados; las 14 fallas son toques a 10–14 cm (deriva lateral en el
+compromiso). Ninguna mejora de la Fase 3 se adoptó para el dron real (`resultados_offline/fase3_mejoras_b5.md`).

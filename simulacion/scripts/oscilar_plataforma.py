@@ -18,6 +18,10 @@ Perfiles verticales (--perfil):
   aleatorio suma de --n-comp senos con frecuencias y fases al azar entre f y
             f2 (semilla --semilla), escalada a la amplitud A: movimiento
             irregular, sin periodo
+  azar      como el Arduino plataforma_oleaje_zigzag_azar.ino (23-24 nov 2026, el de los
+            vuelos 120-147): cada ciclo es un coseno completo z = -A cos(2 pi f_k t') que
+            empieza y termina en el extremo inferior, con f_k al azar entre f y f2 en pasos de
+            0.01 Hz (semilla --semilla); no hay saltos de posicion ni de velocidad
 
 En todos: z(t) = offset + r(t) * perfil(t), con r(t) una rampa de entrada (por
 defecto 3 s) para no arrancar con un escalon de velocidad.
@@ -58,7 +62,7 @@ import trayectoria_xy  # noqa: E402
 LIMITE = 0.15     # carrera util de la junta prismatica [m] (topes de la junta a +-0.25)
 LIMITE_XY = 0.95  # carrera util de mov_x y mov_y [m] (topes de las juntas a +-1.10)
 
-PERFILES = ("seno", "suma", "cambio", "barrido", "aleatorio")
+PERFILES = ("seno", "suma", "cambio", "barrido", "aleatorio", "azar")
 
 
 def crear_perfil(args):
@@ -108,6 +112,25 @@ def crear_perfil(args):
         pico = max(abs(crudo(0.05 * k)) for k in range(12000)) or 1.0
         return lambda t: A / pico * crudo(t)
 
+    if args.perfil == "azar":
+        import bisect
+        import random
+        rnd = random.Random(args.semilla)
+        lo, hi = sorted((f, f2))
+        pasos = int(round((hi - lo) / 0.01))
+        inicios, frecs, t = [], [], 0.0
+        while t < 4000.0:                    # mas que cualquier sesion
+            fk = lo + 0.01 * rnd.randint(0, pasos)
+            inicios.append(t)
+            frecs.append(fk)
+            t += 1.0 / fk
+
+        def z(t):
+            k = max(0, bisect.bisect_right(inicios, t) - 1)
+            return -A * math.cos(2.0 * math.pi * frecs[k] * (t - inicios[k]))
+        z.ciclos = list(zip(inicios, frecs))
+        return z
+
     raise ValueError(args.perfil)
 
 
@@ -131,6 +154,9 @@ def descripcion(args):
     if p == "barrido":
         return (f"barrido: A = {args.amp:.3f} m, f entre {args.freq:.2f} y {args.freq2:.2f} Hz "
                 f"(periodo {args.t_mod:.0f} s)")
+    if p == "azar":
+        return (f"azar: A = {args.amp:.3f} m (carrera {2 * args.amp:.2f} m), un ciclo por frecuencia al azar "
+                f"entre {args.freq:.2f} y {args.freq2:.2f} Hz (pasos de 0.01), semilla {args.semilla}")
     return (f"aleatorio: A = {args.amp:.3f} m, {args.n_comp} senos entre {args.freq:.2f} y "
             f"{args.freq2:.2f} Hz, semilla {args.semilla}")
 
@@ -150,7 +176,7 @@ def parser():
     ap.add_argument("--t-mod", type=float, default=40.0,
                     help="periodo de la variacion de frecuencia [s] (barrido)")
     ap.add_argument("--n-comp", type=int, default=4, help="senos que se suman (aleatorio)")
-    ap.add_argument("--semilla", type=int, default=1, help="semilla (aleatorio)")
+    ap.add_argument("--semilla", type=int, default=1, help="semilla (aleatorio, azar)")
     ap.add_argument("--offset", type=float, default=0.0,
                     help="desplazamiento medio respecto a 0.45 m [m]")
     ap.add_argument("--ramp", type=float, default=3.0,

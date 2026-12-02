@@ -45,6 +45,18 @@ Responde en español, con tono formal y técnico.
 - No cambiar valores por defecto que usa el dron real (`real/`, `config_dron.json`) sin decírselo a Alberto.
 - Al terminar una campaña: resumir resultados por condición, fallas y su causa probable.
 
+## Campaña B5 (25 nov 2026)
+- Terminada: principal 52/60, como en vuelo 17/20, original 7/10 (`resultados_offline/campana_B5_resumen.md`).
+  Pendiente: deriva lateral en el compromiso (todas las fallas) y toques > 0.35 m/s (16 de 90); m1 (`--rt-t-prev`)
+  queda como opción experimental, apagada por defecto.
+- El control de B5 es el que voló: `scripts/aterrizaje_sim_f450.py` (capa de tiempo real con `--tiempo-real` y
+  detector con anillo) con `--realismo b5` (`scripts/realismo_b5.py`, recalibrado con los vuelos del 23–24 nov;
+  ver `resultados_offline/recalibracion_b5.md`). `tools/campana_gazebo.py` lo usa por defecto.
+- Plataforma: además de las senoides de la sección 1, la condición "como en vuelo" es `--perfil azar --freq 0.2
+  --freq2 0.5 --amp 0.075` (15 cm de carrera, definida por Alberto el 25 nov). 0.5 Hz se admite solo en esa condición.
+- Para correr en Gazebo desde este árbol, los lanzadores fijan `GZ_SIM_RESOURCE_PATH` hacia `simulacion/models`
+  (el `~/.bashrc` apunta a `~/dron_f450_sim`, el árbol de B4).
+
 ## Reglas de realismo (16 nov 2026, definidas por Alberto)
 
 ### 1. Lo que NO se puede cambiar (medido en el F450 o definido por el equipo)
