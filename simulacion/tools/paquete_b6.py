@@ -281,7 +281,8 @@ def fig_vrel(runs, ruta):
         q1, m, q3 = np.percentile(v, [25, 50, 75])
         ax.plot([pos[b] - 0.22, pos[b] + 0.22], [m, m], color=INK, lw=2, zorder=4, solid_capstyle="round")
         ax.plot([pos[b] + 0.25] * 2, [q1, q3], color=INK2, lw=2, zorder=2, solid_capstyle="round")
-        ax.annotate(f"median {m:.2f}\n{int(np.sum(v > V_GATE))}/{len(v)} > {V_GATE}", (pos[b] + 0.3, m),
+        y_txt = m - 0.045 if abs(m - V_GATE) < 0.035 else m       # que no tape la linea de 0.35
+        ax.annotate(f"median {m:.2f}\n{int(np.sum(v > V_GATE))}/{len(v)} > {V_GATE}", (pos[b] + 0.3, y_txt),
                     fontsize=8, color=INK2, va="center")
     ax.axhline(V_GATE, color=INK2, lw=1, ls=(0, (4, 3)), zorder=2)
     ax.text(-0.45, V_GATE + 0.008, f"{V_GATE} m/s (window gate)", fontsize=8, color=INK2)
