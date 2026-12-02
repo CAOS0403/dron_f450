@@ -111,5 +111,10 @@ seeds 7013 and 7014, A vs C gives p = 0.018 (18 pairs) and A vs B gives p = 0.13
 - `data/b6_runs.csv` (one row per run), `data/b6_summary.csv`, `data/pareado_b6.csv`, `data/stats.json`,
   `data/campana_B6_protocolo.md`, `data/campana_B6_calibracion.md`.
 - `scripts/`: the campaign, calibration and analysis scripts and the control/realism layers used.
-- Raw logs (per-cycle CSVs with the pad Kalman state `rt_kf_*` and the Gazebo ground truth `gt_*`) stay on the
-  simulation machine under `simulacion/logs/B6/` and `logs/B6_calib/`; `logs/` is not versioned.
+- `data/logs_B6.tar.gz` (5.8 MB; SHA-256 `a1ff4017f28c1217fa5d427a39bef8afbe05e65120e4cf3d39075afee5d9e00f`): the raw
+  logs, which are not versioned in the repository (`logs/` is ignored). `B6/{A,B,C}` holds the 60 campaign runs:
+  per-cycle CSVs at 50 Hz with the pad Kalman state `rt_kf_*` and the Gazebo ground truth `gt_*`, plus
+  `resumen.csv`, the controller output of each attempt (`intento_*.txt`) and the Gazebo/SITL/oscillator logs. It
+  also holds `B6_calib/x{0.00,0.03,0.06}` (18 calibration runs) and `B6_humo/` (3 smoke runs, not counted).
+  Extract with `tar -xzf logs_B6.tar.gz`; to regenerate the package, put the folders under `simulacion/logs/` and
+  run `scripts/paquete_b6.py --paquete <folder>`.
