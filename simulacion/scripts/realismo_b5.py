@@ -93,8 +93,9 @@ def envolver_detector(fabrica, semilla=None):
     return nueva
 
 
-def instalar(apf, semilla=None, vertical=True, nivel="b5"):
+def instalar(apf, semilla=None, vertical=True, nivel="b5", retardo_extra=0.0):
     """Reconfigura las clases de solo simulacion de aterrizaje_pd_ff (modulo apf).
+    retardo_extra: s de retardo del empuje ADEMAS de RETARDO_VERTICAL (--retardo-vz-extra, B6; 0 = B5).
     semilla: entero; cada modelo usa semilla + k (corridas pareadas: misma semilla = mismos
     sorteos de ruido, retencion, perturbacion y perdida). nivel 'b4' = solo las semillas."""
     s = (lambda k: None if semilla is None else int(semilla) + k)
@@ -105,13 +106,14 @@ def instalar(apf, semilla=None, vertical=True, nivel="b5"):
     else:
         apf.RetrasoMAVLink = functools.partial(apf.RetrasoMAVLink, semilla=s(2))
         apf.PerturbacionActitud = functools.partial(apf.PerturbacionActitud, semilla=s(3))
-    if vertical and nivel == "b5" and RETARDO_VERTICAL > 0:
+    retardo = (RETARDO_VERTICAL if nivel == "b5" else 0.0) + max(float(retardo_extra), 0.0)
+    if vertical and retardo > 0:
         Veh = apf.Vehiculo
         enviar = Veh.enviar_actitud
 
         def enviar_actitud(self, roll, pitch, yaw, thrust):
             if not hasattr(self, "_empuje_b5"):
-                self._empuje_b5 = EmpujeRetrasado(RETARDO_VERTICAL)
+                self._empuje_b5 = EmpujeRetrasado(retardo)
             return enviar(self, roll, pitch, yaw, self._empuje_b5.filtrar(self.reloj(), thrust))
         Veh.enviar_actitud = enviar_actitud
     return dict(semilla_perdida=s(4), perdida=PERDIDA if nivel == "b5" else dict(frac=0.05, rafaga=2.2))

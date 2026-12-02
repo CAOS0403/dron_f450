@@ -58,6 +58,15 @@ Responde en español, con tono formal y técnico.
 - Para correr en Gazebo desde este árbol, los lanzadores fijan `GZ_SIM_RESOURCE_PATH` hacia `simulacion/models`
   (el `~/.bashrc` apunta a `~/dron_f450_sim`, el árbol de B4).
 
+## Campaña B6 (1 dic 2026, rama `campana-b6`)
+- Ablación pareada de la ventana de contacto (azar 0.2–0.5 Hz, **10 cm** = `--amp 0.05`, zigzag, realismo B5,
+  semillas 7001–7020): A completa 19/20, |v_rel| 0.25 m/s; B sin modelo del retardo 16/20, 0.30; C sin compuerta 17/20,
+  0.33. A < C en |v_rel| (p = 0.007); A frente a B no es significativo (p = 0.17). `resultados_offline/campana_B6_resumen.md`.
+- `--retardo-vz-extra` (aterrizaje_sim_f450.py) se suma a los 0.08 s de realismo B5; calibrado en 0 (T 0.30 s, como
+  en vuelo). K de Gazebo 1.09 frente a 1.25 en vuelo (no corregible con retardo).
+- `tools/campana_b6.sh` usa la sesión de tmux `b6sim`: `campana_gazebo.py` mata la sesión con el nombre que recibe,
+  así que nunca hay que darle el nombre de la sesión donde corre Claude.
+
 ## Reglas de realismo (16 nov 2026, definidas por Alberto)
 
 ### 1. Lo que NO se puede cambiar (medido en el F450 o definido por el equipo)

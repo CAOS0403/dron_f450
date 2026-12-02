@@ -305,7 +305,9 @@ def una_corrida(k, a, extra, pil, ver, dir_out, log):
     if a.lanzador == "sim_f450":       # el control del F450 (capa rt + anillo) y el realismo B5
         script = "aterrizaje_sim_f450.py"
         control += ["--realismo", a.realismo]
-        if a.semilla_base is not None:  # corridas pareadas: el intento k usa la semilla base + k
+        if a.semilla is not None:       # semilla fija de este intento (B6: repetir con la misma)
+            control += ["--semilla", str(a.semilla)]
+        elif a.semilla_base is not None:  # corridas pareadas: el intento k usa la semilla base + k
             control += ["--semilla", str(a.semilla_base + k)]
     else:                              # B4: aterrizaje_pd_ff.py solo, pad anidado
         script = "aterrizaje_pd_ff.py"
@@ -365,6 +367,8 @@ def main():
     ap.add_argument("--realismo", choices=("b5", "b4"), default="b5")
     ap.add_argument("--semilla-base", type=int, default=None,
                     help="semilla de los modelos de realismo del intento k = base + k (pareadas)")
+    ap.add_argument("--semilla", type=int, default=None,
+                    help="semilla de realismo FIJA para los intentos de esta llamada (sustituye base + k)")
     ap.add_argument("--xy", choices=("zigzag",), default=None)
     ap.add_argument("--xy-retraso", type=float, default=0.0)
     ap.add_argument("--corridas", type=int, default=3)
@@ -391,8 +395,8 @@ def main():
         pil = Piloto()
         esperar(lambda: pil["modo"] is not None, 20)
         verificar_parametros(pil, os.path.join(RAIZ, "sitl", "f450_sitl.parm"), log)
-        # el EKF necesita unos segundos tras arrancar
-        esperar(lambda: any("EKF3 IMU0 is using GPS" in x or "origin set" in x for x in pil.textos), 60)
+        # el EKF necesita unos segundos tras arrancar (con --sin-lanzar ya arranco: SITL no repite el aviso)
+        esperar(lambda: a.sin_lanzar or any("EKF3 IMU0 is using GPS" in x or "origin set" in x for x in pil.textos), 60)
         # al reanudar una campana interrumpida, los intentos siguen la numeracion (no se
         # sobrescribe la salida de los que ya terminaron)
         k0 = len([f for f in os.listdir(dir_out) if f.startswith("intento_")])
