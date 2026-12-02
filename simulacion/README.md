@@ -1053,3 +1053,30 @@ compromiso). Ninguna mejora de la Fase 3 se adoptó para el dron real (`resultad
 **Campaña B5v2 (25 nov; `resultados_offline/campana_B5v2_resumen.md`, paquete `dron_paper_B5v2/`):** el brazo m1
 (`--rt-t-prev 0.5`) en todas las condiciones de B5, pareado por semilla: 81 frente a 76 de 90 (p = 0.36), y
 empate en la principal (52 frente a 52). A 0.3 Hz toca más rápido. No se adopta.
+
+## 18. Campaña B6: ¿la ventana de contacto reduce |v_rel| al tocar? (1 dic 2026)
+
+Evidencia de respaldo para el paper (la contribución, la ventana de contacto, ya se demostró en vuelo). Rama
+`campana-b6`. Protocolo fijado antes de correr: `resultados_offline/campana_B6_protocolo.md`.
+
+**Cambios (sin cambiar el comportamiento por defecto):**
+- `scripts/aterrizaje_sim_f450.py --retardo-vz-extra S` (default 0): retardo del empuje en `enviar_actitud`
+  además de los 0.08 s de `--realismo b5` (`realismo_b5.instalar(..., retardo_extra=S)`). Calibración
+  (`resultados_offline/campana_B6_calibracion.md`, `tools/calibrar_b6.sh`, `tools/calibrar_vertical_b6.py`): con S = 0
+  Gazebo ya da T 0.30 s y τ 0.31 s (vuelo: 0.30 y 0.33), así que **S = 0**. K: Gazebo 1.09, vuelo 1.25; un retardo
+  no lo corrige y la escala del empuje es de la sección 1.
+- `scripts/aterrizaje_tiempo_real.py`: el CSV por ciclo agrega el estado crudo del Kalman Z del pad (`rt_kf_z`,
+  `rt_kf_v`, `rt_kf_a`). La verdad del pad ya estaba (`gt_plat_U`, `gt_plat_vU`).
+- `tools/campana_gazebo.py --semilla N`: semilla de realismo fija por intento (para repetir uno con la misma); con
+  `--sin-lanzar` ya no espera 60 s el aviso del EKF.
+- `tools/campana_b6.sh` (brazos A/B/C intercalados por semilla, sesión de tmux `b6sim`) y `tools/paquete_b6.py`
+  (tabla por brazo, Wilcoxon y McNemar pareados, figuras).
+- Plataforma "como en vuelo" de B6: `--perfil azar --freq 0.2 --freq2 0.5 --amp 0.05` = **10 cm** de carrera
+  (`--amp` es la semiamplitud; B5 usaba 15 cm). La verdad de Gazebo da 10.0 cm de pico a pico.
+
+**Resultado (60 intentos, sin repeticiones; `resultados_offline/campana_B6_resumen.md`):** A (ventana completa)
+19/20, |v_rel| mediana 0.25 m/s (3/20 > 0.35); B (sin modelo del retardo) 16/20, 0.30 m/s (9/20); C (sin compuerta
+de velocidad) 17/20, 0.33 m/s (6/20). A frente a C: Hodges–Lehmann −0.066 m/s (IC −0.092 a −0.022), Wilcoxon
+p = 0.007 (Holm 0.029). A frente a B: p = 0.17, no significativo. Éxito: sin diferencia significativa (McNemar
+p ≥ 0.25). Predicción en A: sesgo +0.011 m/s, RMS 0.078 m/s. Las dos fallas por |v_rel| > 0.6 son transitorios del
+contacto de Gazebo; las otras seis son deriva lateral, como en B5.
