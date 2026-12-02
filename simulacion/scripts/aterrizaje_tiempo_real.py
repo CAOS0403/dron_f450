@@ -290,8 +290,7 @@ class VentanaContacto:
         self.lim_ult = 0
         if not self.at.kf.init or not math.isfinite(self.h_rel):
             return vz
-        vmin = self.vz_pad_ff(float(self.at.kf.v[2])) - self.v_acerc_max(self.h_rel, self.v_rel_d)
-        vmin = self.vz_pad_lim(float(self.at.kf.v[2])) - self.v_acerc_max(self.h_rel)
+        vmin = self.vz_pad_lim(float(self.at.kf.v[2])) - self.v_acerc_max(self.h_rel, self.v_rel_d)
         if vz < vmin:
             self.lim_ult = 1
             self.n_lim += 1
@@ -425,8 +424,7 @@ class VentanaContacto:
             vc = at.k_ff_vel * self.vz_pad_ff(vpl) - a.v_commit + kpos * (ppl + h_ref - p)
             if not a.sin_limite:
                 vc = max(vc, vp - max((h - a.seg_h_min) / a.seg_t, a.seg_v_contacto))
-            vc = max(vc, self.vz_pad_ff(vp) - self.v_acerc_max(h, v - vp))
-            vc = max(vc, self.vz_pad_lim(vp) - self.v_acerc_max(h))
+            vc = max(vc, self.vz_pad_lim(vp) - self.v_acerc_max(h, v - vp))
             if a.rt_corte_empuje and h <= a.rt_h_corte:
                 vc = -v_baja
             pend.append((s + ret, max(-a.v_max_z, min(a.v_max_z, vc))))
