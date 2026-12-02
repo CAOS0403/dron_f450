@@ -63,6 +63,16 @@ Modo nuevo, --sync-modo tiempo_real (o --tiempo-real):
      telemetria fresca, es decir, con el dron quieto en el pad. Si el contacto se declaro con el
      dron aun en el aire, sigue bajando y no desarma hasta que se detiene. Si en 5 intentos no
      se desarma, queda como antes (DESARMA DESDE EL RADIO). Sin desarme: --rt-desarmar-t 0.
+ 10. Ajustes tras los vuelos 137-147 (25 nov):
+     - el limite de acercamiento (7) restaba la vz del pad del Kalman, que cerca del suelo daba
+       -0.15/-0.18 m/s con el pad real a <= 0.05 m/s: el limite efectivo quedaba en -0.40 m/s y
+       hubo toques a -0.38/-0.39. Ahora, solo en el limite, la vz del pad hacia abajo se acota a
+       --rt-v-pad-lim (0.05); hacia arriba no se acota (eso solo hace mas lento el acercamiento).
+       Como antes: --rt-v-pad-lim 0;
+     - el posado (8) no salio en 124837 porque el dron rebotaba en el pad (vz del EKF entre -0.01 y
+       +0.10) y cualquier |vz| >= --rt-posado-v reiniciaba la cuenta. Ahora la cuenta solo se
+       reinicia con |vz| >= --rt-posado-v-max (0.15) y al final se exige el PROMEDIO de |vz| en la
+       ventana < --rt-posado-v. Como antes: --rt-posado-v-max igual a --rt-posado-v.
 
 Uso:
   Gazebo:  /usr/bin/python3 scripts/aterrizaje_tiempo_real.py <opciones de aterrizaje_pd_ff.py>
@@ -206,8 +216,8 @@ class VentanaContacto:
     # --- contacto con el dron ya posado (8) ---
     def revisar_posado(self, t):
         """En el compromiso, el dron bajaba (vz del EKF < -V_ANTES en los 0.6 s previos), cerca del
-        pad (h_rel < --rt-posado-h) y su vz se queda en |vz| < --rt-posado-v durante --rt-posado-t
-        aunque se le sigue mandando bajar: esta posado. Entonces el pad esta a la altura de las
+        pad (h_rel < --rt-posado-h) y, durante --rt-posado-t mandandole bajar, su vz no pasa de
+        --rt-posado-v-max (rebotes en el pad) y su |vz| PROMEDIO queda < --rt-posado-v: esta posado. Entonces el pad esta a la altura de las
         patas: Z del Kalman = altura del dron, vz y a = 0 (en cada ciclo desde ahi). Asi el
         contacto de aterrizaje_pd_ff.py (h_est <= h_contacto) sale en el ciclo siguiente."""
         a = self.a
@@ -224,10 +234,13 @@ class VentanaContacto:
         k = kf.ax[2]
         if not self.posado:
             vz_cmd = self.cmds[-1][1] if self.cmds else 0.0
-            if abs(v_d) >= a.rt_posado_v or vz_cmd > -POSADO_CMD:
+            v_max = max(a.rt_posado_v_max, a.rt_posado_v)
+            if abs(v_d) >= v_max or vz_cmd > -POSADO_CMD:
                 self.t_quieto = None
                 return
             if self.t_quieto is None:
+                if abs(v_d) >= a.rt_posado_v:      # empieza a contar solo ya quieto
+                    return
                 h = p_d - float(k.x[0])
                 bajaba = any(v < -POSADO_V_ANTES for tt, v in self.vds if t - 0.6 <= tt < t)
                 if not (bajaba and h < a.rt_posado_h):
@@ -235,8 +248,13 @@ class VentanaContacto:
                 self.t_quieto = t
             if t - self.t_quieto < a.rt_posado_t:
                 return
+            ventana = [abs(v) for tt, v in self.vds if tt >= t - a.rt_posado_t]
+            v_media = sum(ventana) / len(ventana)
+            if v_media >= a.rt_posado_v:          # rebota demasiado: sigo esperando
+                return
             self.posado = True
-            print(f"  posado: vz del EKF {v_d:+.2f} m/s durante {t - self.t_quieto:.2f} s mandando "
+            print(f"  posado: |vz| media del EKF {v_media:.2f} m/s (ahora {v_d:+.2f}) durante "
+                  f"{t - self.t_quieto:.2f} s mandando "
                   f"{vz_cmd:+.2f} m/s; h_rel estimada {p_d - float(k.x[0]):+.3f} m -> pad a la "
                   f"altura del dron", flush=True)
         k.x = np.array([p_d + POSADO_MARGEN, 0.0, 0.0])
@@ -259,6 +277,13 @@ class VentanaContacto:
         vmax = self.a.rt_v_ff_max
         return min(max(vz, -vmax), vmax) if vmax > 0 else vz
 
+    def vz_pad_lim(self, vz):
+        """vz del pad [m/s, arriba +] que usa el limite de acercamiento: la del lazo, y hacia abajo
+        no mas de --rt-v-pad-lim (el filtro sobrestima la bajada del pad cerca del suelo) (10)."""
+        v = self.vz_pad_ff(vz)
+        vmax = self.a.rt_v_pad_lim
+        return max(v, -vmax) if vmax > 0 else v
+
     def limitar(self, vz):
         """vz comandada [m/s, arriba +] -> acotada para no acercarse al pad mas rapido que
         v_acerc_max(h_rel)."""
@@ -266,6 +291,7 @@ class VentanaContacto:
         if not self.at.kf.init or not math.isfinite(self.h_rel):
             return vz
         vmin = self.vz_pad_ff(float(self.at.kf.v[2])) - self.v_acerc_max(self.h_rel, self.v_rel_d)
+        vmin = self.vz_pad_lim(float(self.at.kf.v[2])) - self.v_acerc_max(self.h_rel)
         if vz < vmin:
             self.lim_ult = 1
             self.n_lim += 1
@@ -400,6 +426,7 @@ class VentanaContacto:
             if not a.sin_limite:
                 vc = max(vc, vp - max((h - a.seg_h_min) / a.seg_t, a.seg_v_contacto))
             vc = max(vc, self.vz_pad_ff(vp) - self.v_acerc_max(h, v - vp))
+            vc = max(vc, self.vz_pad_lim(vp) - self.v_acerc_max(h))
             if a.rt_corte_empuje and h <= a.rt_h_corte:
                 vc = -v_baja
             pend.append((s + ret, max(-a.v_max_z, min(a.v_max_z, vc))))
@@ -674,6 +701,9 @@ def parser_rt():
     g.add_argument("--rt-v-bajada-max", type=float, default=0.45,
                    help="limite del comando: |v_rel| de acercamiento maxima [m/s]; 0 = sin "
                         "limite (hasta el 23 nov)")
+    g.add_argument("--rt-v-pad-lim", type=float, default=0.05,
+                   help="limite del comando: vz del pad hacia abajo maxima que se descuenta [m/s] "
+                        "(el pad real va a <= 0.05); 0 = la del lazo (hasta el 24 nov)")
     g.add_argument("--rt-v-toque", type=float, default=0.25,
                    help="limite del comando cerca del contacto [m/s]")
     g.add_argument("--rt-t-prev", type=float, default=0.0,
@@ -718,7 +748,11 @@ def parser_rt():
                    help="contacto con el dron posado: s con la vz del EKF ~0 mandando bajar; "
                         "0 = sin esta deteccion (hasta el 24 nov)")
     g.add_argument("--rt-posado-v", type=float, default=0.08,
-                   help="|vz| del EKF [m/s] por debajo de la cual el dron se considera quieto")
+                   help="|vz| PROMEDIO del EKF [m/s] en --rt-posado-t por debajo de la cual el dron "
+                        "se considera quieto")
+    g.add_argument("--rt-posado-v-max", type=float, default=0.15,
+                   help="|vz| del EKF [m/s] que reinicia la cuenta del posado (tolera rebotes); "
+                        "igual a --rt-posado-v = como hasta el 24 nov")
     g.add_argument("--rt-posado-h", type=float, default=0.12,
                    help="h_rel estimada maxima [m] al quedarse quieto para contar como posado")
     g.add_argument("--rt-desarmar-t", type=float, default=0.5,
