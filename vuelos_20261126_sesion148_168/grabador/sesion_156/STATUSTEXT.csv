@@ -1,0 +1,13 @@
+n,t_mono,tb_ms,tb_fuente,enlace,seq,severity,text,id,chunk_seq
+13658,41.291232,766016.3,est,1,87,2,PreArm: Throttle below failsafe,0,0
+13660,41.291501,766016.5,est,1,88,2,PreArm: Radio failsafe on,0,0
+28390,72.520327,797247.7,est,1,221,2,PreArm: Throttle below failsafe,0,0
+28392,72.520402,797247.8,est,1,222,2,PreArm: Radio failsafe on,0,0
+43096,103.230426,827959.0,est,1,74,2,PreArm: Throttle below failsafe,0,0
+43098,103.231881,827960.4,est,1,75,2,PreArm: Radio failsafe on,0,0
+57364,133.228572,857958.8,est,1,1,2,PreArm: Throttle below failsafe,0,0
+57366,133.229478,857959.7,est,1,2,2,PreArm: Radio failsafe on,0,0
+71988,164.227914,888960.0,est,1,28,2,PreArm: Throttle below failsafe,0,0
+71990,164.232122,888964.3,est,1,29,2,PreArm: Radio failsafe on,0,0
+86246,194.228261,918962.1,est,1,201,2,PreArm: Throttle below failsafe,0,0
+86248,194.229071,918962.9,est,1,202,2,PreArm: Radio failsafe on,0,0

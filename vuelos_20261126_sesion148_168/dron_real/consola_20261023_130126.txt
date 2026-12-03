@@ -1,0 +1,19 @@
+DETECTOR: IDs 1, 2 y anillo 10-17 con /home/drones/dron_real/real/pad_layout_20261119.json
+Linea de comandos: /home/drones/dron_real/real/aterrizaje_real.py --config /home/drones/dron_real/real/config_f450.json --tiempo-real --etiqueta prueba alimentacion banco +anillo
+==================================================================
+MODO: OBSERVAR (no manda nada al Pixhawk)
+Camara 1280x800, fx 1125.7, cx 620.7, cy 441.7; pad ID1 18 cm, ID2 2 cm
+==================================================================
+Conectando a udpin:127.0.0.1:14551 ...
+Camara: timestamp del sensor en base 'mono'
+Autopiloto: sistema 1, componente 1
+Altura del dron desde: vz
+Telemetria: vz a 50 Hz, ATTITUDE a 50 Hz
+Relojes: camara/autopiloto = 1.000 (debe ser ~1, tolerancia 0.24)
+Salida actitud: empuje = tasa de ascenso (sube 2.50 m/s, baja 1.50 m/s a fondo), angulo max 8.0 grados. GUID_TIMEOUT 1.0, FS_GCS_ENABLE 0.0
+Buscando el pad ...
+  [ArduPilot] PreArm: Throttle below failsafe
+  [ArduPilot] PreArm: Radio failsafe on
+  Sin detecciones en 30 s simulados: el pad no esta en la imagen? (ver_camara.py lo muestra)
+  [ArduPilot] PreArm: Throttle below failsafe
+  [ArduPilot] PreArm: Radio failsafe on

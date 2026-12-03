@@ -1,0 +1,17 @@
+n,t_mono,tb_ms,tb_fuente,enlace,seq,severity,text,id,chunk_seq
+10133,34.622370,396210.3,est,1,39,2,PreArm: RC not found,0,0
+10135,34.622772,396210.7,est,1,40,2,PreArm: Hardware safety switch,0,0
+24489,64.702988,426292.3,est,1,56,2,PreArm: RC not found,0,0
+37940,94.577993,456168.7,est,1,219,2,PreArm: RC not found,0,0
+52719,125.576038,487168.8,est,1,146,2,PreArm: RC not found,0,0
+67087,155.576633,517171.1,est,1,174,2,PreArm: RC not found,0,0
+81631,185.583217,547179.1,est,1,122,2,PreArm: RC not found,0,0
+96108,215.584439,577182.0,est,1,3,2,PreArm: RC not found,0,0
+110675,245.579447,607178.6,est,1,230,2,PreArm: RC not found,0,0
+125228,275.585519,637186.3,est,1,190,2,PreArm: RC not found,0,0
+140237,306.580055,668183.1,est,1,95,2,PreArm: RC not found,0,0
+155247,337.576996,699181.5,est,1,253,2,PreArm: RC not found,0,0
+168969,367.635235,729241.4,est,1,180,2,PreArm: RC not found,0,0
+181486,393.470892,755078.6,est,1,149,7,RCInput: decoding PPM (IOMCU),0,0
+185750,402.413653,764021.5,est,1,59,4,"EKF3 IMU0 MAG0 ground mag anomaly, yaw re-aligned",0,0
+187655,406.318390,767926.5,est,1,170,6,EKF3 IMU0 MAG0 in-flight yaw alignment complete,0,0

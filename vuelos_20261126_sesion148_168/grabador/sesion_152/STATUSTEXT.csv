@@ -1,0 +1,3 @@
+n,t_mono,tb_ms,tb_fuente,enlace,seq,severity,text,id,chunk_seq
+42888,103.631010,1175330.8,est,1,218,4,"EKF3 IMU0 MAG0 ground mag anomaly, yaw re-aligned",0,0
+44486,106.937447,1178637.7,est,1,22,6,EKF3 IMU0 MAG0 in-flight yaw alignment complete,0,0

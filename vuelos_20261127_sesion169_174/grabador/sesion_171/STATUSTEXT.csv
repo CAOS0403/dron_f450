@@ -1,0 +1,17 @@
+n,t_mono,tb_ms,tb_fuente,enlace,seq,severity,text,id,chunk_seq
+30,29.234634,,,1,53,2,PreArm: RC not found,0,0
+32,29.235119,,,1,54,2,PreArm: Gyros not calibrated,0,0
+34,29.235500,,,1,55,2,PreArm: EKF attitude is bad,0,0
+36,29.236045,,,1,56,2,PreArm: AHRS: not using configured AHRS type,0,0
+156,30.078398,38109.1,est,1,174,6,ArduCopter V4.7.3 (d9c5097c),0,0
+158,30.078469,38109.2,est,1,175,6,ChibiOS: d103983f,0,0
+160,30.078525,38109.2,est,1,176,6,Pixhawk1 00330028 3133510D 38393337,0,0
+162,30.078571,38109.3,est,1,177,6,IOMCU: 0 0 411FC231,0,0
+164,30.078612,38109.3,est,1,178,6,RCOut: PWM:1-14,0,0
+166,30.078656,38109.4,est,1,179,6,IMU0: fast sampling enabled 8.0kHz/1.0kHz,0,0
+168,30.078704,38109.4,est,1,180,6,Frame: QUAD/X_REV,0,0
+213,30.242257,38273.0,est,1,224,6,EKF3 IMU0 initialised,0,0
+215,30.243171,38273.9,est,1,225,6,AHRS: EKF3 active,0,0
+730,31.587596,39618.4,est,1,227,6,EKF3 IMU0 tilt alignment complete,0,0
+769,31.683217,39714.0,est,1,9,6,EKF3 IMU0 MAG0 initial yaw alignment complete,0,0
+3793,38.076599,46108.1,est,1,216,7,RCInput: decoding PPM (IOMCU),0,0

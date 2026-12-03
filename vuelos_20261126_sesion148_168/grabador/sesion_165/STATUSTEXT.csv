@@ -1,0 +1,25 @@
+n,t_mono,tb_ms,tb_fuente,enlace,seq,severity,text,id,chunk_seq
+6367,26.736817,34765.4,est,1,142,4,Radio Failsafe - Disarming,0,0
+7033,28.090427,36119.0,est,1,39,2,PreArm: Throttle below failsafe,0,0
+7035,28.090901,36119.5,est,1,40,2,PreArm: Radio failsafe on,0,0
+21339,58.087723,66118.4,est,1,4,2,PreArm: Throttle below failsafe,0,0
+21341,58.088084,66118.8,est,1,5,2,PreArm: Radio failsafe on,0,0
+35572,88.088794,96120.5,est,1,153,2,PreArm: Throttle below failsafe,0,0
+35574,88.089230,96120.9,est,1,154,2,PreArm: Radio failsafe on,0,0
+48777,118.085893,126119.2,est,1,245,2,PreArm: Throttle below failsafe,0,0
+48779,118.086301,126119.6,est,1,246,2,PreArm: Radio failsafe on,0,0
+54032,128.858317,136892.6,est,1,121,4,Radio Failsafe Cleared,0,0
+61993,145.637260,153672.0,est,1,141,4,"EKF3 IMU0 MAG0 ground mag anomaly, yaw re-aligned",0,0
+167430,365.729639,373776.2,est,1,107,4,"EKF3 IMU0 MAG0 ground mag anomaly, yaw re-aligned",0,0
+276165,594.822170,602881.6,est,1,238,4,"EKF3 IMU0 MAG0 ground mag anomaly, yaw re-aligned",0,0
+508231,1081.813604,1089900.5,est,1,94,4,"EKF3 IMU0 MAG0 ground mag anomaly, yaw re-aligned",0,0
+510389,1086.213060,1094300.3,est,1,202,6,EKF3 IMU0 MAG0 in-flight yaw alignment complete,0,0
+578917,1231.511892,1239606.9,est,1,220,4,"EKF3 IMU0 MAG0 ground mag anomaly, yaw re-aligned",0,0
+581247,1236.427081,1244522.8,est,1,243,4,"EKF3 IMU0 MAG0 ground mag anomaly, yaw re-aligned",0,0
+589252,1252.941339,1261037.9,est,1,53,0,Potential Thrust Loss (1),0,0
+591906,1258.759973,1266856.3,est,1,154,4,Battery 1 is low 8.44V used 1167 mAh,0,0
+591908,1258.760487,1266856.9,est,1,155,4,Battery Failsafe - Disarming,0,0
+592550,1260.067023,1268163.5,est,1,27,2,PreArm: Battery 1 low voltage failsafe,0,0
+592552,1260.068186,1268164.6,est,1,28,2,PreArm: Battery failsafe,0,0
+607025,1290.068354,1298166.5,est,1,160,2,PreArm: Battery 1 low voltage failsafe,0,0
+607027,1290.069219,1298167.4,est,1,161,2,PreArm: Battery failsafe,0,0

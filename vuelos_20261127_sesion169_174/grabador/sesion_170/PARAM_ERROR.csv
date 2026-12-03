@@ -1,0 +1,4 @@
+n,t_mono,tb_ms,tb_fuente,enlace,seq,target_system,target_component,param_id,param_index,error
+165675,496.867872,504892.4,est,2,252,255,0,INS_USE3,-1,1
+167128,499.867591,507892.3,est,2,168,255,0,INS_USE3,-1,1
+168281,502.268090,510292.8,est,2,41,255,0,ARMING_CHECK,-1,1

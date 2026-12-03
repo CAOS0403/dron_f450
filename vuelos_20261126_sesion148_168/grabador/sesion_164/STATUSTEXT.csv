@@ -1,0 +1,14 @@
+n,t_mono,tb_ms,tb_fuente,enlace,seq,severity,text,id,chunk_seq
+4085,22.816341,30933.1,est,1,92,2,PreArm: RC not found,0,0
+4087,22.816642,30933.4,est,1,93,2,PreArm: Hardware safety switch,0,0
+17827,51.727221,59845.1,est,1,5,2,PreArm: RC not found,0,0
+17829,51.727870,59845.8,est,1,6,2,PreArm: EKF attitude is bad,0,0
+17831,51.728586,59846.5,est,1,7,2,PreArm: AHRS: EKF3 still initialising,0,0
+20140,56.724923,64843.4,est,1,10,2,PreArm: RC not found,0,0
+23527,63.727535,71846.3,est,1,67,2,PreArm: RC not found,0,0
+23529,63.728181,71847.0,est,1,68,2,PreArm: EKF attitude is bad,0,0
+23531,63.728813,71847.6,est,1,69,2,PreArm: AHRS: EKF3 still initialising,0,0
+38263,94.722714,102843.2,est,1,205,2,PreArm: RC not found,0,0
+53464,128.759998,136881.5,est,1,111,7,RCInput: decoding PPM (IOMCU),0,0
+66127,154.974939,163098.2,est,1,222,4,"EKF3 IMU0 MAG0 ground mag anomaly, yaw re-aligned",0,0
+145237,319.863024,327995.5,est,1,208,4,"EKF3 IMU0 MAG0 ground mag anomaly, yaw re-aligned",0,0
