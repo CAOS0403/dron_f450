@@ -1,0 +1,16 @@
+n,t_mono,tb_ms,tb_fuente,enlace,seq,severity,text,id,chunk_seq
+4595,22.437561,30416.4,est,1,51,2,PreArm: Hardware safety switch,0,0
+19369,53.434222,61415.1,est,1,228,2,PreArm: Hardware safety switch,0,0
+34226,84.434282,92416.1,est,1,233,2,PreArm: Hardware safety switch,0,0
+40269,96.821234,104803.7,est,1,129,4,"EKF3 IMU0 MAG0 ground mag anomaly, yaw re-aligned",0,0
+91630,203.467133,211455.6,est,1,18,4,"EKF3 IMU0 MAG0 ground mag anomaly, yaw re-aligned",0,0
+161204,350.269713,358265.9,est,1,224,4,"EKF3 IMU0 MAG0 ground mag anomaly, yaw re-aligned",0,0
+169992,368.625272,376622.7,est,1,47,2,Arm: Throttle too high,0,0
+170589,369.956066,377953.9,est,1,130,2,Arm: Throttle too high,0,0
+190628,411.368088,419367.9,est,1,192,4,"EKF3 IMU0 MAG0 ground mag anomaly, yaw re-aligned",0,0
+350091,747.093376,755112.1,est,1,4,4,Radio Failsafe - Disarming,0,0
+350194,747.277887,755296.6,est,1,106,4,Radio Failsafe Cleared,0,0
+362421,772.652074,780672.2,est,1,43,4,"EKF3 IMU0 MAG0 ground mag anomaly, yaw re-aligned",0,0
+453999,965.939906,973970.6,est,1,142,4,"EKF3 IMU0 MAG0 ground mag anomaly, yaw re-aligned",0,0
+518343,1099.345295,1107383.4,est,1,244,4,"EKF3 IMU0 MAG0 ground mag anomaly, yaw re-aligned",0,0
+524413,1111.940624,1119979.8,est,1,165,4,"EKF3 IMU0 MAG0 ground mag anomaly, yaw re-aligned",0,0

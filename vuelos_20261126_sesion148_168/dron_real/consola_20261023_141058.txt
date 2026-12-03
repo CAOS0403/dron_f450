@@ -1,0 +1,285 @@
+DETECTOR: IDs 1, 2 y anillo 10-17 con /home/drones/dron_real/real/pad_layout_20261119.json
+Linea de comandos: /home/drones/dron_real/real/aterrizaje_real.py --config /home/drones/dron_real/real/config_f450.json --volar --tiempo-real --etiqueta rt ajuste25 vpadlim posado +anillo
+==================================================================
+MODO: VOLAR (manda comandos en GUIDED_NOGPS)
+Camara 1280x800, fx 1125.7, cx 620.7, cy 441.7; pad ID1 18 cm, ID2 2 cm
+Antes de seguir: helices revisadas, jaula cerrada, piloto con el radio y el switch
+de modo a la mano. El script no arma. Solo cambia de modo para devolver el control
+(ALT_HOLD) si pierde el pad: palanca de aceleracion AL CENTRO al activar.
+==================================================================
+Conectando a udpin:127.0.0.1:14551 ...
+Camara: timestamp del sensor en base 'mono'
+Autopiloto: sistema 1, componente 1
+Altura del dron desde: vz
+Telemetria: vz a 44 Hz, ATTITUDE a 44 Hz
+Relojes: camara/autopiloto = 1.000 (debe ser ~1, tolerancia 0.24)
+Salida actitud: empuje = tasa de ascenso (sube 2.50 m/s, baja 1.50 m/s a fondo), angulo max 8.0 grados. GUID_TIMEOUT 1.0, FS_GCS_ENABLE 0.0
+  AVISO: FS_GCS_ENABLE = 0: si se cae el enlace con la Pi no hay failsafe.
+Al perder el pad (o no verlo al empezar): quieto y control al piloto en ALT_HOLD. Ciclo: el piloto vuela, pone GUIDED_NOGPS con el pad centrado para aterrizar; si se pierde el pad, el control vuelve a ALT_HOLD.
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+  El script no arma ni cambia de modo: el piloto vuela el dron hasta tener el pad en la imagen
+  y pone GUIDED_NOGPS con el radio (en SITL: mode guided / arm throttle / takeoff 2 / position 1.5 0 0 / rc 3 1500 / mode GUIDED_NOGPS)
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+  [ArduPilot] EKF3 IMU0 MAG0 ground mag anomaly, yaw re-aligned
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+  [ArduPilot] Arm: Throttle too high
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+  [ArduPilot] Arm: Throttle too high
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+  [ArduPilot] EKF3 IMU0 MAG0 ground mag anomaly, yaw re-aligned
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad a +0.02 m adelante, -0.46 m a la derecha, 1.49 m abajo; en la imagen al 51 % del centro al borde -> CENTRADO, listo para activar  (SITL: position 0.02 -0.46 0)
+Secuencia activada. pad a +0.01 m adelante, -0.43 m a la derecha, 1.49 m abajo; en la imagen al 49 % del centro al borde -> CENTRADO, listo para activar  (SITL: position 0.01 -0.43 0)
+Buscando el pad ...
+Pad detectado (ID 1). Estimador inicializado.
+Altura del EKF: diferencia con el barometro +0.19 m/s, vibracion Z 11 m/s^2
+Control: PD+FF +sync tiempo_real salida=actitud. estimador ca (aceleracion constante, frecuencia desconocida), X-Y relativo al pad con la aceleracion del dron como entrada, limite de acercamiento activo, 50 Hz de lazo. Log: /home/drones/dron_real/logs_real/aterrizaje_20261023_141240.csv
+[  1.00 s] alinear    ID1 h_est  1.11 h_ref  1.03 e_xy 35.3 cm  plat z -0.457 vz +0.03  med 36.0 Hz  a [+0.8 +0.5 +0.5]
+[  2.00 s] alinear    ID1 h_est  0.78 h_ref  0.80 e_xy 25.3 cm  plat z -0.406 vz -0.08  med 44.0 Hz  a [+1.2 -0.9 -0.1]
+[  3.00 s] alinear    ID1 h_est  0.80 h_ref  0.80 e_xy 15.7 cm  plat z -0.442 vz -0.03  med 50.0 Hz  a [+0.2 -0.6 +0.0]
+[  4.00 s] alinear    ID1 h_est  0.79 h_ref  0.80 e_xy  1.2 cm  plat z -0.454 vz +0.05  med 57.0 Hz  a [+0.0 -0.1 +0.2]
+[  4.12 s] -> descenso (e_xy 1.8 cm)
+[  5.02 s] descenso   ID1 h_est  0.67 h_ref  0.57 e_xy  1.6 cm  plat z -0.471 vz -0.00  med 57.9 Hz  a [+0.3 +0.2 +0.2]
+[  6.04 s] descenso   ID2 h_est  0.31 h_ref  0.42 e_xy 10.2 cm  plat z -0.489 vz -0.04  med 48.0 Hz  a [+0.2 -0.9 +0.6]
+[  6.48 s] ABORTO (e_xy 13.0 cm > 13 cm) -> alinear
+[  7.04 s] alinear    ID10 h_est  0.50 h_ref  0.59 e_xy 13.6 cm  plat z -0.609 vz -0.13  med 33.0 Hz  a [-0.2 -0.4 +0.2]
+[  8.04 s] alinear    ID1 h_est  0.91 h_ref  0.80 e_xy 12.8 cm  plat z -0.706 vz -0.08  med 40.0 Hz  a [-0.6 -0.3 -1.0]
+[  9.06 s] alinear    ID1 h_est  0.84 h_ref  0.80 e_xy 12.9 cm  plat z -0.671 vz -0.07  med 55.9 Hz  a [-0.5 +0.6 -0.1]
+[  9.98 s] -> descenso (e_xy 4.9 cm)
+[ 10.06 s] descenso   ID1 h_est  0.74 h_ref  0.78 e_xy  4.8 cm  plat z -0.737 vz -0.05  med 59.0 Hz  a [+0.6 +0.4 -0.4]
+[ 11.08 s] descenso   ID1 h_est  0.58 h_ref  0.52 e_xy 11.6 cm  plat z -0.742 vz +0.01  med 55.0 Hz  a [+0.7 -1.1 +0.1]
+[ 11.56 s] ABORTO (e_xy 15.4 cm > 15 cm) -> alinear
+[ 12.10 s] alinear    ID2 h_est  0.46 h_ref  0.68 e_xy 18.3 cm  plat z -0.809 vz -0.06  med 45.1 Hz  a [+0.0 -0.1 +0.7]
+[ 13.10 s] alinear    ID1 h_est  0.92 h_ref  0.80 e_xy 12.4 cm  plat z -0.821 vz -0.08  med 51.0 Hz  a [-0.1 +0.2 -1.3]
+[ 14.12 s] alinear    ID1 h_est  0.82 h_ref  0.80 e_xy 15.8 cm  plat z -0.888 vz -0.10  med 56.8 Hz  a [-0.5 +1.4 +0.7]
+[ 15.14 s] alinear    ID1 h_est  0.69 h_ref  0.80 e_xy 20.3 cm  plat z -0.827 vz +0.06  med 57.0 Hz  a [+0.6 +0.2 -0.3]
+[ 16.16 s] alinear    ID1 h_est  0.86 h_ref  0.80 e_xy 15.0 cm  plat z -0.876 vz -0.08  med 54.9 Hz  a [-0.1 -0.5 -0.1]
+[ 17.18 s] alinear    ID1 h_est  0.73 h_ref  0.80 e_xy 10.1 cm  plat z -0.853 vz -0.00  med 53.0 Hz  a [-0.2 +0.2 +0.1]
+[ 18.10 s] -> descenso (e_xy 3.8 cm)
+[ 18.18 s] descenso   ID1 h_est  0.78 h_ref  0.78 e_xy  4.1 cm  plat z -0.853 vz -0.00  med 59.0 Hz  a [+0.3 +0.4 -0.8]
+[ 19.19 s] descenso   ID1 h_est  0.58 h_ref  0.53 e_xy  9.4 cm  plat z -0.821 vz +0.05  med 55.7 Hz  a [+0.6 -0.1 +0.2]
+[ 20.20 s] descenso   ID2 h_est  0.34 h_ref  0.46 e_xy 11.9 cm  plat z -0.791 vz +0.02  med 45.4 Hz  a [+0.1 -0.2 +0.2]
+[ 21.20 s] descenso   ID1 h_est  0.40 h_ref  0.40 e_xy 10.3 cm  plat z -0.779 vz +0.03  med 54.0 Hz  a [+0.1 -0.0 +0.3]
+[ 22.22 s] descenso   ID1 h_est  0.36 h_ref  0.40 e_xy  8.2 cm  plat z -0.764 vz +0.00  med 52.0 Hz  a [+0.1 +0.1 -0.0]
+[ 22.76 s] ABORTO (sin ventana X-Y en 2.0 s: e_xy 7.0 cm, v_rel_xy 0.08 m/s) -> alinear
+[ 23.22 s] alinear    ID1 h_est  0.47 h_ref  0.54 e_xy  5.9 cm  plat z -0.778 vz -0.02  med 50.9 Hz  a [-0.0 -0.0 +0.3]
+[ 23.28 s] -> descenso (e_xy 6.0 cm)
+[ 23.82 s] ABORTO (error de altura +25 cm) -> alinear
+[ 24.24 s] alinear    ID1 h_est  0.68 h_ref  0.55 e_xy  9.5 cm  plat z -0.802 vz +0.01  med 53.1 Hz  a [-0.1 +0.1 +1.0]
+[ 25.26 s] alinear    ID1 h_est  0.80 h_ref  0.80 e_xy 11.8 cm  plat z -0.829 vz -0.07  med 53.9 Hz  a [-0.0 +0.1 -1.2]
+[ 26.28 s] alinear    ID1 h_est  0.91 h_ref  0.80 e_xy 11.1 cm  plat z -0.849 vz -0.00  med 52.9 Hz  a [-0.1 +0.0 +0.2]
+[ 27.30 s] alinear    ID1 h_est  0.79 h_ref  0.80 e_xy  9.2 cm  plat z -0.844 vz -0.00  med 53.0 Hz  a [-0.1 -0.1 +0.0]
+[ 27.90 s] El dron salio de GUIDED_NOGPS o se desarmo: intento cancelado (el piloto tiene el control).
+
+================ RESUMEN ================
+Resultado:            cancelado
+Tiempo de aterrizaje:   27.9 s simulados   (criterio <= 90 s)
+Abortos:              4
+Limite de acercamiento activo: 0 ciclos (0.0 s)
+Limite de inclinacion por campo de vision: 113 ciclos (2.3 s)
+Detecciones del pad:   51.2 Hz (s simulado)  ID1 1433, ID2 83, imagenes 6833
+Detecciones sin telemetria de su instante (extrapoladas): 8
+Edad de las imagenes al procesarlas: mediana 15 ms, p95 24 ms
+RMS error de altura en el descenso:   7.1 cm
+RMS e_xy en descenso y compromiso:   8.8 cm estimado   (estimador X-Y rel, reinicios 0, esperas por X-Y 0.0 s)
+Log: /home/drones/dron_real/logs_real/aterrizaje_20261023_141240.csv
+
+---- Intento terminado (cancelado). Esperando el siguiente: el piloto vuelve a poner GUIDED_NOGPS (Ctrl+C para salir) ----
+
+Esperando dron ARMADO y en GUIDED_NOGPS. pad a +0.07 m adelante, +0.02 m a la derecha, 0.97 m abajo; en la imagen al 33 % del centro al borde -> CENTRADO, listo para activar  (SITL: position 0.07 0.02 0)
+  El script no arma ni cambia de modo: el piloto vuela el dron hasta tener el pad en la imagen
+  y pone GUIDED_NOGPS con el radio (en SITL: mode guided / arm throttle / takeoff 2 / position 1.5 0 0 / rc 3 1500 / mode GUIDED_NOGPS)
+Esperando dron ARMADO y en GUIDED_NOGPS. pad a -0.00 m adelante, +0.04 m a la derecha, 0.93 m abajo; en la imagen al 27 % del centro al borde -> CENTRADO, listo para activar  (SITL: position -0.00 0.04 0)
+Esperando dron ARMADO y en GUIDED_NOGPS. pad a -0.15 m adelante, -0.64 m a la derecha, 0.87 m abajo; en la imagen al 111 % del centro al borde -> CERCA DEL BORDE de la imagen: centra el dron antes de activar  (SITL: position -0.15 -0.64 0)
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+  [ArduPilot] Radio Failsafe - Disarming
+  [ArduPilot] Radio Failsafe Cleared
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+
+Interrumpido por el usuario.

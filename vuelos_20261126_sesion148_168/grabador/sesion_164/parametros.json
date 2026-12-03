@@ -1,0 +1,62 @@
+[
+ {
+  "motivo": "conexion",
+  "t_mono": 13.694682083,
+  "tb_ms_est": null,
+  "valores": {
+   "MOT_THST_HOVER": 0.5128384828567505,
+   "MOT_HOVER_LEARN": 2.0,
+   "ATC_INPUT_TC": 0.10000000149011612,
+   "ATC_ANG_RLL_P": 4.5,
+   "ATC_ANG_PIT_P": 4.5,
+   "ATC_RAT_RLL_P": 0.13500000536441803,
+   "ATC_RAT_RLL_I": 0.13500000536441803,
+   "ATC_RAT_RLL_D": 0.003599999938160181,
+   "ATC_RAT_PIT_P": 0.13500000536441803,
+   "ATC_RAT_PIT_I": 0.13500000536441803,
+   "ATC_RAT_PIT_D": 0.003599999938160181,
+   "PSC_D_VEL_P": 5.0,
+   "PSC_D_ACC_P": 0.05000000074505806,
+   "PSC_D_ACC_I": 0.10000000149011612,
+   "WP_SPD_UP": 2.5,
+   "WP_SPD_DN": 1.5,
+   "GUID_OPTIONS": 0.0,
+   "LOG_BITMASK": 180222.0,
+   "EK3_SRC1_POSZ": 1.0,
+   "EK3_SRC1_VELZ": 3.0,
+   "EK3_ALT_M_NSE": 2.0
+  }
+ },
+ {
+  "motivo": "desarme+5s",
+  "t_mono": 150.73214565,
+  "tb_ms_est": 158855.318703,
+  "valores": {
+   "MOT_THST_HOVER": 0.5128384828567505
+  }
+ },
+ {
+  "motivo": "desarme+5s",
+  "t_mono": 206.697060135,
+  "tb_ms_est": 214823.69687,
+  "valores": {
+   "MOT_THST_HOVER": 0.5131385326385498
+  }
+ },
+ {
+  "motivo": "desarme+5s",
+  "t_mono": 363.689339893,
+  "tb_ms_est": 371824.93198100006,
+  "valores": {
+   "MOT_THST_HOVER": 0.5201045870780945
+  }
+ },
+ {
+  "motivo": "desarme+5s",
+  "t_mono": 557.759010815,
+  "tb_ms_est": 565905.044907,
+  "valores": {
+   "MOT_THST_HOVER": 0.5229788422584534
+  }
+ }
+]

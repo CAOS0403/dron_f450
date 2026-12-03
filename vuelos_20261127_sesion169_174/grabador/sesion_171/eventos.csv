@@ -1,0 +1,49 @@
+n,t_mono,tb_ms_est,evento,detalle
+1,12.424141,,inicio,sesion_171 pid 1578 throttled 0x50000
+2,12.456960,,alimentacion,registro iniciado (pid 1597)
+3,17.505622,,esperando,sin HEARTBEAT del autopiloto en udpin:127.0.0.1:14553
+4,28.907069,,conectado,"udpin:127.0.0.1:14553 (udp), sistema 1 comp 1, enlace 1"
+5,28.907520,,estado_inicial,"desarmado, modo STABILIZE"
+8,28.931365,,tasas,cpu 0.1% re-peticiones 0 | COMMAND_ACK=0.1 HEARTBEAT=0.1
+29,29.234638,,statustext,[2] PreArm: RC not found
+31,29.235123,,statustext,[2] PreArm: Gyros not calibrated
+33,29.235503,,statustext,[2] PreArm: EKF attitude is bad
+35,29.236048,,statustext,[2] PreArm: AHRS: not using configured AHRS type
+144,30.077515,38108,parametros,"conexion: 21 leidos; MOT_THST_HOVER=0.54767, LOG_BITMASK=180222"
+155,30.078401,38109,statustext,[6] ArduCopter V4.7.3 (d9c5097c)
+157,30.078471,38109,statustext,[6] ChibiOS: d103983f
+159,30.078527,38109,statustext,[6] Pixhawk1 00330028 3133510D 38393337
+161,30.078573,38109,statustext,[6] IOMCU: 0 0 411FC231
+163,30.078613,38109,statustext,[6] RCOut: PWM:1-14
+165,30.078658,38109,statustext,[6] IMU0: fast sampling enabled 8.0kHz/1.0kHz
+167,30.078706,38109,statustext,[6] Frame: QUAD/X_REV
+212,30.242265,38272,statustext,[6] EKF3 IMU0 initialised
+214,30.243177,38273,statustext,[6] AHRS: EKF3 active
+729,31.587602,39618,statustext,[6] EKF3 IMU0 tilt alignment complete
+768,31.683224,39713,statustext,[6] EKF3 IMU0 MAG0 initial yaw alignment complete
+3792,38.076614,46108,statustext,[7] RCInput: decoding PPM (IOMCU)
+3891,38.132145,46163,modo,STABILIZE -> ALT_HOLD
+4183,38.910342,46941,tasas,cpu 5.0% re-peticiones 20 | AHRS=3.5 AHRS2=3.4 ATTITUDE=41.4 ATTITUDE_TARGET=42.5 BATTERY_STATUS=3.5 COMMAND_ACK=8.4 EKF_STATUS_REPORT=3.5 FILE_TRANSFER_PROTOCOL=5.6 GLOBAL_POSITION_INT=41.4 GPS_RAW_INT=3.5 HEARTBEAT=1.1 MEMINFO=3.5 MISSION_CURRENT=3.5 NAV_CONTROLLER_OUTPUT=41.4 PARAM_VALUE=2.2 POWER_STATUS=3.5 RAW_IMU=3.5 RC_CHANNELS=41.4 SCALED_IMU=42.5 SCALED_PRESSURE=16.2 SERVO_OUTPUT_RAW=41.4 STATUSTEXT=1.6 SYSTEM_TIME=3.5 SYS_STATUS=4.3 TERRAIN_REPORT=3.5 TIMESYNC=0.1 VFR_HUD=41.4 VIBRATION=4.3
+4418,42.424300,50455,enlace_perdido,3 s sin mensajes (udp)
+4419,47.465433,55496,esperando,sin HEARTBEAT del autopiloto en udpin:127.0.0.1:14553
+4420,72.648048,80679,esperando,sin HEARTBEAT del autopiloto en udpin:127.0.0.1:14553
+4421,102.862445,110893,esperando,sin HEARTBEAT del autopiloto en udpin:127.0.0.1:14553
+4422,133.080066,141111,esperando,sin HEARTBEAT del autopiloto en udpin:127.0.0.1:14553
+4423,163.313397,171344,esperando,sin HEARTBEAT del autopiloto en udpin:127.0.0.1:14553
+4424,193.534666,201565,esperando,sin HEARTBEAT del autopiloto en udpin:127.0.0.1:14553
+4425,223.762648,231793,esperando,sin HEARTBEAT del autopiloto en udpin:127.0.0.1:14553
+4426,253.973362,262004,esperando,sin HEARTBEAT del autopiloto en udpin:127.0.0.1:14553
+4427,284.199419,292230,esperando,sin HEARTBEAT del autopiloto en udpin:127.0.0.1:14553
+4428,314.415352,322446,esperando,sin HEARTBEAT del autopiloto en udpin:127.0.0.1:14553
+4429,344.620128,352651,esperando,sin HEARTBEAT del autopiloto en udpin:127.0.0.1:14553
+4430,374.823153,382854,esperando,sin HEARTBEAT del autopiloto en udpin:127.0.0.1:14553
+4431,405.026713,413058,esperando,sin HEARTBEAT del autopiloto en udpin:127.0.0.1:14553
+4432,435.230449,443261,esperando,sin HEARTBEAT del autopiloto en udpin:127.0.0.1:14553
+4433,465.446405,473477,esperando,sin HEARTBEAT del autopiloto en udpin:127.0.0.1:14553
+4434,495.664851,503696,esperando,sin HEARTBEAT del autopiloto en udpin:127.0.0.1:14553
+4435,525.873434,533904,esperando,sin HEARTBEAT del autopiloto en udpin:127.0.0.1:14553
+4436,556.095037,564126,esperando,sin HEARTBEAT del autopiloto en udpin:127.0.0.1:14553
+4437,559.877602,567908,enlace_recuperado,"udpin:127.0.0.1:14553 (udp), sistema 1 comp 1, enlace 2"
+4438,559.877968,567909,modo,ALT_HOLD -> STABILIZE
+4441,559.895502,567926,tasas,cpu 0.0% re-peticiones 44 | AHRS=0.0 AHRS2=0.0 ATTITUDE=0.0 ATTITUDE_TARGET=0.0 BATTERY_STATUS=0.0 COMMAND_ACK=0.0 EKF_STATUS_REPORT=0.0 GLOBAL_POSITION_INT=0.0 GPS_RAW_INT=0.0 HEARTBEAT=0.0 MEMINFO=0.0 MISSION_CURRENT=0.0 NAV_CONTROLLER_OUTPUT=0.0 PARAM_VALUE=0.0 POWER_STATUS=0.0 RAW_IMU=0.0 RC_CHANNELS=0.0 SCALED_IMU=0.0 SCALED_PRESSURE=0.0 SERVO_OUTPUT_RAW=0.0 SYSTEM_TIME=0.0 SYS_STATUS=0.0 TERRAIN_REPORT=0.0 VFR_HUD=0.0 VIBRATION=0.0
+4537,560.387879,568447,parametros,"reconexion: 21 leidos; MOT_THST_HOVER=0.54767, LOG_BITMASK=180222"

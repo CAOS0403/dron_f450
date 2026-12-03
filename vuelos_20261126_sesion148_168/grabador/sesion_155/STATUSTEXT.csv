@@ -1,0 +1,16 @@
+n,t_mono,tb_ms,tb_fuente,enlace,seq,severity,text,id,chunk_seq
+48827,116.200664,335154.8,est,1,222,4,Radio Failsafe - Disarming,0,0
+49699,117.994002,336948.1,est,1,69,2,PreArm: Throttle below failsafe,0,0
+49701,117.995251,336949.3,est,1,70,2,PreArm: Radio failsafe on,0,0
+64512,148.997563,367953.5,est,1,29,2,PreArm: Throttle below failsafe,0,0
+64514,148.998905,367954.8,est,1,30,2,PreArm: Radio failsafe on,0,0
+78712,178.995507,397953.4,est,1,145,2,PreArm: Throttle below failsafe,0,0
+78714,178.995951,397953.8,est,1,146,2,PreArm: Radio failsafe on,0,0
+93545,209.995572,428955.3,est,1,125,2,PreArm: Throttle below failsafe,0,0
+93547,209.995646,428955.3,est,1,126,2,PreArm: Radio failsafe on,0,0
+108363,241.055102,460016.2,est,1,90,2,PreArm: Throttle below failsafe,0,0
+108365,241.058666,460019.8,est,1,91,2,PreArm: Radio failsafe on,0,0
+122694,271.122278,490084.8,est,1,80,2,PreArm: Throttle below failsafe,0,0
+122696,271.122895,490085.4,est,1,81,2,PreArm: Radio failsafe on,0,0
+136648,301.990468,520955.0,est,1,6,2,PreArm: Throttle below failsafe,0,0
+136650,301.991408,520955.9,est,1,7,2,PreArm: Radio failsafe on,0,0

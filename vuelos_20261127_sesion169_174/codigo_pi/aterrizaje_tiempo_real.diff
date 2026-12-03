@@ -1,0 +1,356 @@
+--- main:dron_real_prueba/pi/scripts/aterrizaje_tiempo_real.py
++++ pi:scripts/aterrizaje_tiempo_real.py.v27nov_punto11
+@@ -73,6 +73,32 @@
+        +0.10) y cualquier |vz| >= --rt-posado-v reiniciaba la cuenta. Ahora la cuenta solo se
+        reinicia con |vz| >= --rt-posado-v-max (0.15) y al final se exige el PROMEDIO de |vz| en la
+        ventana < --rt-posado-v. Como antes: --rt-posado-v-max igual a --rt-posado-v.
++ 11. Ajustes tras los vuelos 160-167 (26 nov; vuelcos tras el contacto y muchos abortos):
++     a. Desarme rapido. El paquete sigue 1.5 s tras el contacto y luego imprime el resumen; el (9)
++        empezaba a contar despues, y el desarme llegaba a 2.0-4.1 s con los motores a ~1650 PWM.
++        Con el dron sobre la plataforma eso lo volco (142234, 133335) o lo tiro (135527, 135142).
++        Ahora la cuenta de quietud corre en enviar_actitud desde que el lazo principal termino
++        con el compromiso (sin filas nuevas en el CSV) y --rt-desarmar-t baja a 0.3 s.
++        Como antes: --rt-desarmar-t 0.5 --rt-desarmar-ya 0.
++     b. Posado con la camara congelada. El posado (8) exigia h_rel < --rt-posado-h, pero sin
++        detecciones el filtro deriva y h_rel sube (133335 y 134058: 2.5 y 4.3 s en el pad sin
++        contacto). Ahora basta h_rel < --rt-posado-h O --rt-posado-cam-t s sin detecciones.
++        Como antes: --rt-posado-cam-t 0.
++     c. Nivelado en los ultimos cm. En el compromiso, con h_rel < --rt-nivelar-h o sin detecciones
++        en --rt-nivelar-cam-t s, la inclinacion comandada se acota a --rt-incl-final grados (en
++        142234 el pad estimado salto 22 cm con los marcadores del anillo y se mandaron 7-8 grados
++        justo antes del toque). Como antes: --rt-incl-final 0.
++     d. Alinear -> descenso solo con |vz del EKF| < --rt-alinear-vz (9 de los 10 abortos por error
++        de altura: pasaba a descenso aun subiendo a +0.3 m/s, se pasaba 25 cm y abortaba).
++        Se hace dejando --align-tol en 0 mientras el dron se mueve. Como antes: --rt-alinear-vz 0.
++     e. Realinear mas bajo y sin pasarse. Si aborta con h_rel < --rt-realinear-bajo, alinea a
++        --rt-h-realinear en vez de --h-hover (vuelve a --h-hover al salir de alinear o si deja
++        de ver el pad). Al subir en alinear, la vz comandada hacia arriba se acota a
++        --rt-alinear-k * (altura objetivo - altura prevista en --rt-alinear-t-pred s).
++        Como antes: --rt-h-realinear 0 --rt-alinear-k 0.
++     f. --comp-abort-xy 0.07 -> --rt-comp-abort-xy 0.09: con 0.07, 1 cm de deriva sobre la
++        compuerta de entrada (0.06) abortaba el compromiso (19 abortos). Como antes: 0.07.
++     Columnas nuevas del CSV: rt_nivel (inclinacion acotada) y rt_subida (subida acotada).
+ 
+ Uso:
+   Gazebo:  /usr/bin/python3 scripts/aterrizaje_tiempo_real.py <opciones de aterrizaje_pd_ff.py>
+@@ -101,6 +127,8 @@
+ POSADO_CMD = 0.05                       # (8) vz comandada <= -esto: se le manda bajar [m/s]
+ POSADO_V_ANTES = 0.12                   # (8) antes de quedarse quieto bajaba a mas de esto [m/s]
+ POSADO_MARGEN = 0.002                   # (8) pad 2 mm sobre las patas: h_est <= 0 = contacto
++FIN_LAZO_S = 0.15                       # (11a) s sin filas del CSV: el lazo principal termino
++DESARMES_MAX = 5                        # (11a) intentos de desarme forzado
+ _BASE = apf.Aterrizaje                  # clase original (antes de instalar)
+ _ARGUMENTOS = apf.argumentos
+ _AGREGAR_RESUMEN = apf.agregar_resumen
+@@ -108,7 +136,7 @@
+ CAMPOS_RT = ["modo_aterrizaje", "rt_n_comp", "rt_motivo", "rt_t_ventana", "rt_v_rel_prev",
+              "rt_t_contacto_prev", "rt_a_pad", "rt_vz_pad", "rt_v_rel_medida", "rt_modelo_z"]
+ COLS_LOG = ["rt_ok", "rt_cod", "rt_v_rel_prev", "rt_t_contacto_prev", "rt_v_lim", "rt_corte",
+-            "rt_plat_aU_kf", "rt_comp", "rt_lim_vz"]
++            "rt_plat_aU_kf", "rt_comp", "rt_lim_vz", "rt_nivel", "rt_subida"]
+ 
+ 
+ # ==========================================================================
+@@ -197,9 +225,22 @@
+         self.at = at
+         self.a = a
+         self.cmds = collections.deque(maxlen=200)     # (t_sim, vz comandada) [m/s, arriba +]
++        self.align_tol0 = a.align_tol                 # (11d/e) valores originales
++        self.h_hover0 = a.h_hover
+         self.reiniciar()
+ 
+     def reiniciar(self):
++        a = self.a
++        a.align_tol, a.h_hover = self.align_tol0, self.h_hover0
++        self.fase = ""                     # (11) fase de la ultima fila del CSV
++        self.t_fila = None                 # (11a) time.monotonic() de la ultima fila
++        self.v_d = math.nan                # vz del dron del EKF [m/s, arriba +]
++        self.realinear = False             # (11e) alineando a --rt-h-realinear
++        self.nivel_ult = 0
++        self.subida_ult = 0
++        self.t_quieto_fin = None           # (11a) quietud tras el fin del lazo
++        self.n_desarmes = 0
++        self.t_desarme = 0.0
+         self.t0 = None
+         self.en_comp = False
+         self.h_rel = math.nan
+@@ -242,7 +283,9 @@
+                     return
+                 h = p_d - float(k.x[0])
+                 bajaba = any(v < -POSADO_V_ANTES for tt, v in self.vds if t - 0.6 <= tt < t)
+-                if not (bajaba and h < a.rt_posado_h):
++                # (11b) sin detecciones el filtro deriva y h sube: tambien vale la camara congelada
++                ciega = a.rt_posado_cam_t > 0 and self.sin_cam(t) >= a.rt_posado_cam_t
++                if not (bajaba and (h < a.rt_posado_h or ciega)):
+                     return
+                 self.t_quieto = t
+             if t - self.t_quieto < a.rt_posado_t:
+@@ -254,10 +297,113 @@
+             self.posado = True
+             print(f"  posado: |vz| media del EKF {v_media:.2f} m/s (ahora {v_d:+.2f}) durante "
+                   f"{t - self.t_quieto:.2f} s mandando "
+-                  f"{vz_cmd:+.2f} m/s; h_rel estimada {p_d - float(k.x[0]):+.3f} m -> pad a la "
+-                  f"altura del dron", flush=True)
++                  f"{vz_cmd:+.2f} m/s; h_rel estimada {p_d - float(k.x[0]):+.3f} m, camara sin "
++                  f"detecciones hace {self.sin_cam(t):.2f} s -> pad a la altura del dron", flush=True)
+         k.x = np.array([p_d + POSADO_MARGEN, 0.0, 0.0])
+ 
++    def sin_cam(self, t):
++        """s desde la ultima deteccion del pad (inf si no hubo)."""
++        tm = getattr(self.at, "t_ult_med", None)
++        return math.inf if tm is None or t is None else max(t - tm, 0.0)
++
++    # --- (11) fase del paquete, leida de cada fila del CSV ---
++    def ver_fila(self, fila):
++        """Llamada por el CSV en cada fila del lazo (fin de cada ciclo)."""
++        a = self.a
++        fase = str(fila[1]) if len(fila) > 1 else ""
++        previa, self.fase, self.t_fila = self.fase, fase, time.monotonic()
++        if fase == "alinear" and previa in ("descenso", "compromiso"):
++            # (11e) aborto: si fue abajo, realinear a --rt-h-realinear y no a --h-hover
++            h = self.h_rel
++            if a.rt_h_realinear > 0 and math.isfinite(h) and h < a.rt_realinear_bajo and \
++                    a.rt_h_realinear < self.h_hover0:
++                a.h_hover = max(a.rt_h_realinear, a.h_commit + 0.10)
++                self.realinear = True
++                print(f"  (11e) aborto a h_rel {h * 100:.0f} cm: realineo a {a.h_hover:.2f} m "
++                      f"(no a {self.h_hover0:.2f})", flush=True)
++        if fase != "alinear" and self.realinear:
++            a.h_hover, self.realinear = self.h_hover0, False
++        if fase != "alinear":
++            a.align_tol = self.align_tol0
++
++    def ajustar_alinear(self, t):
++        """(11d) En alinear, no pasar a descenso con el dron moviendose en vertical: --align-tol
++        queda en 0 (ningun e_xy la cumple) mientras |vz| >= --rt-alinear-vz. (11e) Si deja de ver
++        el pad, vuelve a --h-hover (mas arriba la camara ve mas)."""
++        a = self.a
++        if self.fase != "alinear":
++            return
++        if self.realinear and self.sin_cam(t) > a.t_nivelar:
++            a.h_hover, self.realinear = self.h_hover0, False
++        if a.rt_alinear_vz > 0 and math.isfinite(self.v_d):
++            a.align_tol = self.align_tol0 if abs(self.v_d) < a.rt_alinear_vz else 0.0
++        else:
++            a.align_tol = self.align_tol0
++
++    def acotar_subida(self, vz, t):
++        """(11e) En alinear, vz comandada hacia arriba <= k * (h_hover - h_rel prevista). No con
++        el pad perdido: ahi el paquete sube a proposito por encima de --h-hover para buscarlo, y
++        h_rel (sin mediciones) no es confiable."""
++        a = self.a
++        self.subida_ult = 0
++        if self.fase != "alinear" or a.rt_alinear_k <= 0 or vz <= 0 or \
++                self.sin_cam(t) > a.t_nivelar or \
++                not (math.isfinite(self.h_rel) and math.isfinite(self.v_d)):
++            return vz
++        h_prev = self.h_rel + self.v_d * a.rt_alinear_t_pred
++        vmax = max(a.rt_alinear_k * (a.h_hover - h_prev), 0.0)
++        if vz > vmax:
++            self.subida_ult = 1
++            return vmax
++        return vz
++
++    def nivelar(self, t, roll, pitch):
++        """(11c) En el compromiso, cerca del pad o a ciegas: inclinacion <= --rt-incl-final."""
++        a = self.a
++        self.nivel_ult = 0
++        if a.rt_incl_final <= 0 or not self.en_comp or self.fase != "compromiso":
++            return roll, pitch
++        cerca = math.isfinite(self.h_rel) and self.h_rel < a.rt_nivelar_h
++        if not (cerca or self.sin_cam(t) >= a.rt_nivelar_cam_t):
++            return roll, pitch
++        lim = math.radians(a.rt_incl_final)
++        n = math.hypot(roll, pitch)
++        if n > lim:
++            self.nivel_ult = 1
++            return roll * lim / n, pitch * lim / n
++        return roll, pitch
++
++    def desarme_rapido(self, t, vz_cmd):
++        """(11a) Terminado el lazo principal en el compromiso (contacto declarado, el paquete
++        sigue 1.5 s mandando nivelado y bajando), desarma cuando la vz del EKF lleva
++        --rt-desarmar-t s en |vz| < --rt-desarmar-v con telemetria fresca."""
++        at, a = self.at, self.a
++        veh = at.veh
++        if not (a.rt_desarmar_ya and a.rt_desarmar_t > 0 and self.en_comp and
++                self.fase == "compromiso" and self.t_fila is not None):
++            return
++        ahora = time.monotonic()
++        if ahora - self.t_fila < FIN_LAZO_S or vz_cmd > -POSADO_CMD or not veh.armado or \
++                getattr(a, "solo_observar", False):
++            self.t_quieto_fin = None
++            return
++        est = veh.estado(t) if t is not None else None
++        edad = veh.edad_telemetria(t) if t is not None else math.inf
++        vz = -float(est[1][2]) if est is not None else math.nan
++        if math.isfinite(vz) and abs(vz) < a.rt_desarmar_v and edad < 0.3:
++            self.t_quieto_fin = ahora if self.t_quieto_fin is None else self.t_quieto_fin
++        else:
++            self.t_quieto_fin = None
++            return
++        if ahora - self.t_quieto_fin >= a.rt_desarmar_t and self.n_desarmes < DESARMES_MAX and \
++                ahora - self.t_desarme > 0.3:
++            if self.n_desarmes == 0:
++                print(f"  (11a) quieto {ahora - self.t_quieto_fin:.2f} s (vz {vz:+.2f} m/s), "
++                      f"{ahora - self.t_fila:.2f} s despues del fin del lazo: DESARMO", flush=True)
++            veh.desarmar_forzado()
++            self.n_desarmes += 1
++            self.t_desarme = ahora
++
+     # --- limite de acercamiento aplicado al comando (7) ---
+     def v_acerc_max(self, h):
+         """|v_rel| de acercamiento permitida a la altura relativa h [m/s] (inf = sin limite)."""
+@@ -295,6 +441,7 @@
+     def observar(self, t, z):
+         self.revisar_posado(t)
+         self._evaluar(t)
++        self.ajustar_alinear(t)
+         if self.en_comp and math.isfinite(self.h_rel) and self.h_rel > self.a.h_commit + 0.15:
+             self.en_comp = False           # el compromiso aborto y el dron volvio a subir
+         self.corte = bool(self.a.rt_corte_empuje and self.en_comp and
+@@ -339,6 +486,7 @@
+         pos, vel, _ = est
+         p_d = -pos[2] - at.alt_patas
+         v_d = -vel[2]
++        self.v_d = float(v_d)
+         pp, vp = at.kf.p, at.kf.v
+         h_rel = p_d - pp[2]
+         self.h_rel = h_rel
+@@ -455,6 +603,8 @@
+                 a.v_commit = a.rt_v_commit
+             if a.rt_kpos_z > 0:              # Kpos = wn_z / (2 zeta_z) en la cascada
+                 a.wn_z = 2.0 * a.zeta_z * a.rt_kpos_z
++            if a.rt_comp_abort_xy > 0:      # (11f)
++                a.comp_abort_xy = a.rt_comp_abort_xy
+             self.vent = VentanaContacto(self, a)
+             self.rt_inicios = []
+         super().__init__(a, entradas, veh)
+@@ -504,18 +654,24 @@
+             if con_hb:
+                 latido()
+             if at.tr:
++                vent = at.vent
+                 vs, vb = at.v_sube or 2.5, at.v_baja or 1.5
+-                if at.vent.corte:
++                t = at.ent.t_sim()
++                if vent.corte:
+                     thrust = 0.0
+                 else:
+                     vz = (thrust - 0.5) * 2.0 * (vs if thrust >= 0.5 else vb)
+-                    vz_l = at.vent.limitar(vz)
++                    vz_l = vent.limitar(vent.acotar_subida(vz, t))   # (7) y (11e)
+                     if vz_l != vz:
+                         thrust = min(max(0.5 + 0.5 * vz_l / (vs if vz_l >= 0 else vb), 0.0), 1.0)
+                 vz = (thrust - 0.5) * 2.0 * (vs if thrust >= 0.5 else vb)
+-                t = at.ent.t_sim()
++                roll, pitch = vent.nivelar(t, roll, pitch)          # (11c)
+                 if t is not None:
+-                    at.vent.cmds.append((t, vz))
++                    vent.cmds.append((t, vz))
++                try:
++                    vent.desarme_rapido(t, vz)                      # (11a)
++                except Exception as e:     # noqa: BLE001  nunca detiene el envio del comando
++                    print(f"  (11a) error en el desarme rapido: {e}", flush=True)
+             return orig(roll, pitch, yaw, thrust)
+ 
+         veh.enviar_actitud = enviar_actitud
+@@ -575,7 +731,8 @@
+         def extra():
+             u = vent.ult
+             return [u["ok"], u["cod"], f"{u['v_rel']:.3f}", f"{u['t_c']:.2f}", f"{u['v_lim']:.2f}",
+-                    int(vent.corte), f"{u['a_pad']:.4f}", int(vent.en_comp), vent.lim_ult]
++                    int(vent.corte), f"{u['a_pad']:.4f}", int(vent.en_comp), vent.lim_ult,
++                    vent.nivel_ult, vent.subida_ult]
+ 
+         def completar(fila):
+             ins = self.rt_inicios
+@@ -589,7 +746,7 @@
+                         rt_v_rel_medida=fila.get("v_rel_est", ""),
+                         rt_modelo_z=self.kf.ax[2].model)
+ 
+-        with _csv_con_columnas(COLS_LOG, extra), _resumen_con(completar):
++        with _csv_con_columnas(COLS_LOG, extra, vent.ver_fila), _resumen_con(completar):
+             return super()._lazo()
+ 
+ 
+@@ -604,8 +761,8 @@
+ class _CsvShim:
+     """Modulo csv para aterrizaje_pd_ff durante el lazo: writer() agrega columnas al final."""
+ 
+-    def __init__(self, cols, extra):
+-        self.cols, self.extra = cols, extra
++    def __init__(self, cols, extra, fila_cb=None):
++        self.cols, self.extra, self.fila_cb = cols, extra, fila_cb
+ 
+     def __getattr__(self, nombre):
+         return getattr(_csv, nombre)
+@@ -621,6 +778,11 @@
+                 if _W.primera:
+                     _W.primera = False
+                     return w.writerow(list(fila) + shim.cols)
++                if shim.fila_cb is not None:
++                    try:
++                        shim.fila_cb(fila)     # (11) fase del paquete en este ciclo
++                    except Exception as e:     # noqa: BLE001  nunca detiene el control
++                        print(f"  (11) error leyendo la fila del CSV: {e}", flush=True)
+                 try:
+                     ext = shim.extra()
+                 except Exception:          # el registro nunca detiene el control
+@@ -634,9 +796,9 @@
+ 
+ 
+ @contextlib.contextmanager
+-def _csv_con_columnas(cols, extra):
++def _csv_con_columnas(cols, extra, fila_cb=None):
+     previo = apf.csv
+-    apf.csv = _CsvShim(cols, extra)
++    apf.csv = _CsvShim(cols, extra, fila_cb)
+     try:
+         yield
+     finally:
+@@ -741,11 +903,42 @@
+                         "igual a --rt-posado-v = como hasta el 24 nov")
+     g.add_argument("--rt-posado-h", type=float, default=0.12,
+                    help="h_rel estimada maxima [m] al quedarse quieto para contar como posado")
+-    g.add_argument("--rt-desarmar-t", type=float, default=0.5,
++    g.add_argument("--rt-desarmar-t", type=float, default=0.3,
+                    help="desarme automatico tras el contacto: s con |vz del EKF| < "
+-                        "--rt-desarmar-v; 0 = no desarma, lo hace el piloto (hasta el 24 nov)")
++                        "--rt-desarmar-v; 0 = no desarma, lo hace el piloto (hasta el 24 nov); "
++                        "0.5 hasta el 26 nov")
+     g.add_argument("--rt-desarmar-v", type=float, default=0.10,
+                    help="|vz| del EKF [m/s] por debajo de la cual el dron esta quieto en el pad")
++    g.add_argument("--rt-desarmar-ya", type=int, choices=[0, 1], default=1,
++                   help="(11a) 1 = la cuenta de quietud del desarme empieza al terminar el lazo "
++                        "(contacto), no despues del resumen; 0 = como hasta el 26 nov")
++    g.add_argument("--rt-posado-cam-t", type=float, default=0.3,
++                   help="(11b) el posado tambien vale con h_rel alta si la camara lleva esto [s] "
++                        "sin detecciones; 0 = solo h_rel (hasta el 26 nov)")
++    g.add_argument("--rt-incl-final", type=float, default=2.0,
++                   help="(11c) inclinacion maxima [grados] en el compromiso cerca del pad o a "
++                        "ciegas; 0 = sin acotar (hasta el 26 nov)")
++    g.add_argument("--rt-nivelar-h", type=float, default=0.15,
++                   help="(11c) h_rel [m] por debajo de la cual se acota la inclinacion")
++    g.add_argument("--rt-nivelar-cam-t", type=float, default=0.2,
++                   help="(11c) s sin detecciones a partir de los cuales se acota la inclinacion")
++    g.add_argument("--rt-alinear-vz", type=float, default=0.15,
++                   help="(11d) alinear pasa a descenso solo con |vz del EKF| < esto [m/s]; "
++                        "0 = sin esta condicion (hasta el 26 nov)")
++    g.add_argument("--rt-h-realinear", type=float, default=0.55,
++                   help="(11e) altura de alinear tras un aborto bajo [m] (>= h_commit + 0.10); "
++                        "0 = siempre --h-hover (hasta el 26 nov)")
++    g.add_argument("--rt-realinear-bajo", type=float, default=0.50,
++                   help="(11e) el aborto es 'bajo' si h_rel < esto [m]")
++    g.add_argument("--rt-alinear-k", type=float, default=1.5,
++                   help="(11e) en alinear, vz hacia arriba <= k * (objetivo - altura prevista) "
++                        "[1/s]; 0 = sin acotar (hasta el 26 nov)")
++    g.add_argument("--rt-alinear-t-pred", type=float, default=0.5,
++                   help="(11e) adelanto de la altura prevista para acotar la subida [s] "
++                        "(retardo + constante de tiempo del F450: ~0.64 s)")
++    g.add_argument("--rt-comp-abort-xy", type=float, default=0.09,
++                   help="(11f) reemplaza --comp-abort-xy en este modo [m]; 0 = usa "
++                        "--comp-abort-xy (0.07, hasta el 26 nov)")
+     return ap
+ 
+ 

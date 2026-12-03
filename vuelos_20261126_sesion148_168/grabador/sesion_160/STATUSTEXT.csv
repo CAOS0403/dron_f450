@@ -1,0 +1,17 @@
+n,t_mono,tb_ms,tb_fuente,enlace,seq,severity,text,id,chunk_seq
+66,16.878874,24989.7,est,1,223,6,ArduPilot Ready,0,0
+68,16.879010,24989.8,est,1,224,6,AHRS: DCM active,0,0
+73,16.879819,24990.6,est,1,228,6,RCOut: PWM:1-14,0,0
+1028,18.967397,27079.4,est,1,158,6,EKF3 IMU0 initialised,0,0
+1037,18.967867,27079.8,est,1,166,6,AHRS: EKF3 active,0,0
+1685,20.208146,28320.2,est,1,45,6,EKF3 IMU0 tilt alignment complete,0,0
+1730,20.295758,28407.8,est,1,89,6,EKF3 IMU0 MAG0 initial yaw alignment complete,0,0
+2963,22.852913,30965.1,est,1,41,2,PreArm: RC not found,0,0
+17636,53.848869,61963.1,est,1,117,2,PreArm: RC not found,0,0
+32432,84.848257,92963.1,est,1,61,2,PreArm: RC not found,0,0
+39164,98.753696,106869.3,est,1,135,7,RCInput: decoding PPM (IOMCU),0,0
+55922,133.696120,141813.8,est,1,247,4,"EKF3 IMU0 MAG0 ground mag anomaly, yaw re-aligned",0,0
+125342,281.132548,289259.0,est,1,162,2,Arm: Guided No GPS mode not armable,0,0
+135496,302.390271,310517.1,est,1,39,4,"EKF3 IMU0 MAG0 ground mag anomaly, yaw re-aligned",0,0
+176511,387.584404,395716.8,est,1,94,4,"EKF3 IMU0 MAG0 ground mag anomaly, yaw re-aligned",0,0
+285597,612.786351,620931.0,est,1,98,4,"EKF3 IMU0 MAG0 ground mag anomaly, yaw re-aligned",0,0

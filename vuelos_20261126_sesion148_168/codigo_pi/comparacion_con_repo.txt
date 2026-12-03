@@ -1,0 +1,8 @@
+Código de aterrizaje en la Pi (~/dron_real) comparado con main (d1b8e92, dron_real_prueba/pi/). Hash: sha256 sin CR, 12 caracteres.
+scripts/aterrizaje_tiempo_real.py main=e8d20003f75c pi=e8d20003f75c IGUAL
+real/detector_anillo.py main=f45d458c0301 pi=f45d458c0301 IGUAL
+real/aterrizaje_f450.py main=2059e65e34f8 pi=2059e65e34f8 IGUAL
+El resto de real/ y scripts/ (aterrizaje_real.py, config_f450.json, registro_seguro.py, vision_pad.py, aterrizaje_pd_ff.py, ...) también es IGUAL a main.
+
+Los vuelos del 26 nov (sesiones 148-168) corrieron este aterrizaje_tiempo_real.py: sus CSV tienen las columnas rt_ de esta versión
+(sin rt_nivel ni rt_subida). Es el mismo archivo que scripts/aterrizaje_tiempo_real.py.v26nov en la Pi. aterrizaje_tiempo_real.diff está vacío.

@@ -1,0 +1,18 @@
+n,t_mono,tb_ms_est,evento,detalle
+1,12.396596,,inicio,sesion_172 pid 1606 throttled 0x0
+2,12.431772,,alimentacion,registro iniciado (pid 1612)
+3,17.472047,,esperando,sin HEARTBEAT del autopiloto en udpin:127.0.0.1:14553
+4,42.656628,,esperando,sin HEARTBEAT del autopiloto en udpin:127.0.0.1:14553
+5,72.854733,,esperando,sin HEARTBEAT del autopiloto en udpin:127.0.0.1:14553
+6,103.077531,,esperando,sin HEARTBEAT del autopiloto en udpin:127.0.0.1:14553
+7,133.291904,,esperando,sin HEARTBEAT del autopiloto en udpin:127.0.0.1:14553
+8,163.513353,,esperando,sin HEARTBEAT del autopiloto en udpin:127.0.0.1:14553
+9,193.734000,,esperando,sin HEARTBEAT del autopiloto en udpin:127.0.0.1:14553
+10,223.963871,,esperando,sin HEARTBEAT del autopiloto en udpin:127.0.0.1:14553
+11,254.189425,,esperando,sin HEARTBEAT del autopiloto en udpin:127.0.0.1:14553
+12,284.412058,,esperando,sin HEARTBEAT del autopiloto en udpin:127.0.0.1:14553
+13,314.645287,,esperando,sin HEARTBEAT del autopiloto en udpin:127.0.0.1:14553
+14,344.871377,,esperando,sin HEARTBEAT del autopiloto en udpin:127.0.0.1:14553
+15,375.091446,,esperando,sin HEARTBEAT del autopiloto en udpin:127.0.0.1:14553
+16,398.767083,,alimentacion,registro detenido: fin
+17,398.767117,,fin,filas 16

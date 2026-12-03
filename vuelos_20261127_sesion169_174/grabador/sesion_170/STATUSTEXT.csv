@@ -1,0 +1,74 @@
+n,t_mono,tb_ms,tb_fuente,enlace,seq,severity,text,id,chunk_seq
+52484,123.815991,131819.5,est,1,41,4,"EKF3 IMU0 MAG0 ground mag anomaly, yaw re-aligned",0,0
+86161,325.164773,333179.6,est,2,105,2,"PreArm: Check mag field:  126, max 875, min 185",0,0
+91746,337.540876,345556.3,est,2,56,6,ArduCopter V4.7.3 (d9c5097c),0,0
+91748,337.541907,345557.3,est,2,57,6,ChibiOS: d103983f,0,0
+91750,337.542425,345557.8,est,2,58,6,Pixhawk1 00330028 3133510D 38393337,0,0
+91752,337.542856,345558.3,est,2,59,6,IOMCU: 0 0 411FC231,0,0
+91754,337.543154,345558.6,est,2,60,6,RCOut: PWM:1-14,0,0
+91756,337.543809,345559.2,est,2,61,6,IMU0: fast sampling enabled 8.0kHz/1.0kHz,0,0
+91758,337.544851,345560.3,est,2,62,6,Frame: QUAD/X_REV,0,0
+91884,337.802702,345818.0,est,2,187,6,ArduCopter V4.7.3 (d9c5097c),0,0
+91886,337.803275,345818.6,est,2,188,6,ChibiOS: d103983f,0,0
+91888,337.803594,345818.9,est,2,189,6,Pixhawk1 00330028 3133510D 38393337,0,0
+91890,337.804355,345819.7,est,2,190,6,IOMCU: 0 0 411FC231,0,0
+91892,337.804771,345820.1,est,2,191,6,RCOut: PWM:1-14,0,0
+91894,337.805206,345820.5,est,2,192,6,IMU0: fast sampling enabled 8.0kHz/1.0kHz,0,0
+91896,337.805626,345821.0,est,2,193,6,Frame: QUAD/X_REV,0,0
+91971,337.970508,345985.8,est,2,11,6,ArduCopter V4.7.3 (d9c5097c),0,0
+91973,337.970950,345986.3,est,2,12,6,ChibiOS: d103983f,0,0
+91975,337.971354,345986.7,est,2,13,6,Pixhawk1 00330028 3133510D 38393337,0,0
+91977,337.972045,345987.4,est,2,14,6,IOMCU: 0 0 411FC231,0,0
+91979,337.972430,345987.8,est,2,15,6,RCOut: PWM:1-14,0,0
+91981,337.973079,345988.4,est,2,16,6,IMU0: fast sampling enabled 8.0kHz/1.0kHz,0,0
+91983,337.974195,345989.5,est,2,17,6,Frame: QUAD/X_REV,0,0
+179706,526.725406,534751.6,est,2,199,4,Radio Failsafe - Disarming,0,0
+180388,528.164015,536190.4,est,2,111,2,PreArm: Throttle below failsafe,0,0
+180390,528.164404,536190.8,est,2,112,2,PreArm: Radio failsafe on,0,0
+194928,559.162544,567190.3,est,2,59,2,PreArm: Throttle below failsafe,0,0
+194930,559.162899,567190.7,est,2,60,2,PreArm: Radio failsafe on,0,0
+209171,590.160922,598190.4,est,2,220,2,PreArm: Throttle below failsafe,0,0
+209173,590.161320,598190.8,est,2,221,2,PreArm: Radio failsafe on,0,0
+223582,621.157769,629188.9,est,2,34,2,PreArm: Throttle below failsafe,0,0
+223584,621.158411,629189.6,est,2,35,2,PreArm: Radio failsafe on,0,0
+237456,651.157513,659190.6,est,2,79,2,PreArm: Throttle below failsafe,0,0
+237458,651.157870,659190.9,est,2,80,2,PreArm: Radio failsafe on,0,0
+251427,681.155977,689190.8,est,2,221,2,PreArm: Throttle below failsafe,0,0
+251429,681.156506,689191.3,est,2,222,2,PreArm: Radio failsafe on,0,0
+264899,712.156286,720193.1,est,2,90,2,PreArm: Throttle below failsafe,0,0
+264901,712.156653,720193.4,est,2,91,2,PreArm: Radio failsafe on,0,0
+279253,743.230500,751268.3,est,2,106,2,PreArm: Throttle below failsafe,0,0
+279255,743.230570,751268.4,est,2,107,2,PreArm: Radio failsafe on,0,0
+293919,774.256283,782295.9,est,2,175,2,PreArm: Throttle below failsafe,0,0
+293921,774.256364,782296.0,est,2,176,2,PreArm: Radio failsafe on,0,0
+307963,804.148896,812190.3,est,2,134,2,PreArm: Throttle below failsafe,0,0
+307965,804.150457,812191.9,est,2,135,2,PreArm: Radio failsafe on,0,0
+322288,834.152807,842195.9,est,2,118,2,PreArm: Throttle below failsafe,0,0
+322290,834.156611,842199.7,est,2,119,2,PreArm: Radio failsafe on,0,0
+337259,865.148794,873193.8,est,2,20,2,PreArm: Throttle below failsafe,0,0
+337261,865.152332,873197.3,est,2,21,2,PreArm: Radio failsafe on,0,0
+351404,895.151600,903198.1,est,2,205,2,PreArm: Throttle below failsafe,0,0
+351406,895.152511,903199.0,est,2,206,2,PreArm: Radio failsafe on,0,0
+356203,904.976785,913024.1,est,2,137,4,Radio Failsafe Cleared,0,0
+364878,922.891505,930939.1,est,2,104,6,EKF3 IMU0 MAG0 in-flight yaw alignment complete,0,0
+527926,1265.067331,1273134.6,est,2,113,4,"EKF3 IMU0 MAG0 ground mag anomaly, yaw re-aligned",0,0
+529085,1268.374045,1276441.5,est,2,202,6,EKF3 IMU0 MAG0 in-flight yaw alignment complete,0,0
+675175,1629.963718,1638051.1,est,2,11,4,Radio Failsafe - Disarming,0,0
+675739,1631.121596,1639208.9,est,2,61,2,PreArm: Throttle below failsafe,0,0
+675741,1631.122208,1639209.5,est,2,62,2,PreArm: Radio failsafe on,0,0
+690121,1661.120467,1669209.7,est,2,102,2,PreArm: Throttle below failsafe,0,0
+690123,1661.121472,1669210.7,est,2,103,2,PreArm: Radio failsafe on,0,0
+705037,1694.724076,1702814.6,est,2,165,2,PreArm: Throttle below failsafe,0,0
+705039,1694.724567,1702815.0,est,2,166,2,PreArm: Radio failsafe on,0,0
+718250,1722.121299,1730213.7,est,2,242,2,PreArm: Throttle below failsafe,0,0
+718252,1722.121854,1730214.2,est,2,243,2,PreArm: Radio failsafe on,0,0
+733120,1753.120597,1761214.6,est,2,70,2,PreArm: Throttle below failsafe,0,0
+733122,1753.122356,1761216.4,est,2,71,2,PreArm: Radio failsafe on,0,0
+748024,1784.119172,1792215.1,est,2,121,2,PreArm: Throttle below failsafe,0,0
+748026,1784.119272,1792215.2,est,2,122,2,PreArm: Radio failsafe on,0,0
+762452,1814.151621,1822249.2,est,2,208,2,PreArm: Throttle below failsafe,0,0
+762454,1814.154136,1822251.7,est,2,209,2,PreArm: Radio failsafe on,0,0
+777373,1845.214428,1853313.9,est,2,20,2,PreArm: Throttle below failsafe,0,0
+777375,1845.214501,1853314.0,est,2,21,2,PreArm: Radio failsafe on,0,0
+791800,1875.112100,1883213.5,est,2,106,2,PreArm: Throttle below failsafe,0,0
+791802,1875.113116,1883214.5,est,2,107,2,PreArm: Radio failsafe on,0,0
