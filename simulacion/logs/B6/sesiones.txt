@@ -1,0 +1,4 @@
+[17:16:41] lanzo Gazebo + SITL
+[17:33:03] lanzo Gazebo + SITL
+[17:49:09] lanzo Gazebo + SITL
+[18:03:47] lanzo Gazebo + SITL

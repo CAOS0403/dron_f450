@@ -1,6 +1,7 @@
 __pycache__/
 *.pyc
-logs/
+logs/*
+!logs/B6/
 logs_offline/
 
 # Salidas de pruebas y vuelos (masivas; los resumenes van en resultados_offline/)

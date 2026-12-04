@@ -1,0 +1,12 @@
+
+=== 2026-12-01 17:16:41 tools/campana_gazebo.py --nombre B6/sesion --corridas 0 --dejar --sesion b6sim --perfil azar --freq 0.2 --freq2 0.5 --amp 0.05 --semilla-plat 31 --xy zigzag
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488418
+
+=== 2026-12-01 17:33:03 tools/campana_gazebo.py --nombre B6/sesion --corridas 0 --dejar --sesion b6sim --perfil azar --freq 0.2 --freq2 0.5 --amp 0.05 --semilla-plat 31 --xy zigzag
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488419
+
+=== 2026-12-01 17:49:09 tools/campana_gazebo.py --nombre B6/sesion --corridas 0 --dejar --sesion b6sim --perfil azar --freq 0.2 --freq2 0.5 --amp 0.05 --semilla-plat 31 --xy zigzag
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.48842
+
+=== 2026-12-01 18:03:47 tools/campana_gazebo.py --nombre B6/sesion --corridas 0 --dejar --sesion b6sim --perfil azar --freq 0.2 --freq2 0.5 --amp 0.05 --semilla-plat 31 --xy zigzag
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488436

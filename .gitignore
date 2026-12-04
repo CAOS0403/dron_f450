@@ -2,6 +2,7 @@
 __pycache__/
 *.pyc
 logs/
+!simulacion/logs/
 logs_offline/
 
 # Salidas de pruebas y vuelos (masivas; los resumenes van en resultados_offline/)
