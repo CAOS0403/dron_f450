@@ -17,8 +17,7 @@ están en `simulacion/logs/B6/`. El resumen por corrida es `simulacion/resultado
 Requieren Python 3.8 o posterior. Leen los datos de este repositorio y no escriben nada, salvo `vicon_figuras.py` y
 `make_figures.py`, que guardan figuras, y `flight_sets.py` con `--csv`.
 
-- Los scripts en español (`b6_mecanismo.py`, `camara_y_vpad.py`, `post_contacto.py`, `mensajes_autopiloto.py`,
-  `vicon_figuras.py`) encuentran solos la raíz del repositorio y se corren desde cualquier carpeta:
+- Los scripts en español (`b6_mecanismo.py`, `camara_y_vpad.py`, `mensajes_autopiloto.py`, `vicon_figuras.py`) encuentran solos la raíz del repositorio y se corren desde cualquier carpeta:
   `python3 paper/scripts/b6_mecanismo.py`. Solo `vicon_figuras.py` necesita `numpy` y `matplotlib`.
 - Los scripts en inglés reciben la raíz del repositorio como argumento y necesitan `numpy`; `make_figures.py`
   además `matplotlib` y `opencv-contrib-python` (`cv2.aruco`). Desde la raíz del repositorio:
@@ -28,13 +27,12 @@ Requieren Python 3.8 o posterior. Leen los datos de este repositorio y no escrib
 |---|---|---|---|
 | `b6_mecanismo.py` | 9.2, "How the gate lowered the speed" | Velocidad del dron y de la plataforma al tocar, correlación entre la velocidad prevista y la real, abortos y tiempo de aterrizaje por brazo de la ablación B6 (`simulacion/resultados_offline/campana_B6_corridas.csv`) | `python3 paper/scripts/b6_mecanismo.py` |
 | `camara_y_vpad.py` | 5.3 y 8.2 | Tiempo y altura de la última medición nueva de la cámara antes del contacto; velocidad de la plataforma al tocar con la reconstrucción estricta | `python3 paper/scripts/camara_y_vpad.py` |
-| `post_contacto.py` | 10, "Staying on the platform" | Inclinación después del contacto, salida de motores y tiempo hasta el desarme, por set de parámetros | `python3 paper/scripts/post_contacto.py` |
 | `mensajes_autopiloto.py` | 8.2 y 9.3 | Versión de ArduCopter y avisos de pérdida de empuje, failsafe de batería y de radio por sesión del grabador | `python3 paper/scripts/mensajes_autopiloto.py` |
 | `vicon_figuras.py` | 4.1 y 9.5; Figuras 2 y 10 | Error horizontal al contacto de M1–M5 y las figuras `fig_platform_motion.pdf` y `fig_vicon_m3.png` | `python3 paper/scripts/vicon_figuras.py` |
 | `comun_vuelos.py` | — | Rutas, carpetas de cada set de parámetros y lectura de logs | (módulo, no se corre) |
 | `flight_sets.py` | 8.2, "Flight Protocol and Valid Attempts", y 9.3, "Valid attempts" y tabla de vuelos | Intentos en la plataforma por set de parámetros con las reglas de exclusión (a)–(e) del paper; enlaza cada intento con su sesión del grabador para el voltaje de batería al activar y los mensajes del autopiloto | `python3 -I paper/scripts/flight_sets.py . [--csv salida.csv]` |
 | `pred_vs_real.py` | 9.3; Figura 9 | Velocidad de contacto prevista por la ventana de contacto (último commit) contra la medida (vU del EKF y, donde se pudo reconstruir la plataforma, vU − vz_pad), con sesgo y RMS por set | `python3 -I paper/scripts/pred_vs_real.py .` |
-| `post_contact.py` | 10, "Staying on the platform" | Tiempo del contacto al desarme y PWM de los motores en ese intervalo, para los aterrizajes del set 3 (sesiones 148–168) | `python3 -I paper/scripts/post_contact.py .` |
+| `post_contact.py` | 10, "Staying on the platform" | Por aterrizaje de los sets 1–3 (sesiones 120–168): tiempo del contacto al desarme, mediana del PWM de los motores en ese intervalo e inclinación máxima después del contacto, con el éxito y el error horizontal al tocar | `python3 -I paper/scripts/post_contact.py .` |
 | `make_figures.py` | 4.2, 9.2 y 9.3; Figuras 3, 8 y 9 | Genera `fig_pad_layout.pdf`, `fig_ablation.pdf` y `fig_flight_prediction.pdf` e imprime los números de esos datos (sesgo y RMS de la predicción en el brazo A, estadísticas de la plataforma en los vuelos con Vicon) | `python3 -I paper/scripts/make_figures.py . paper/figuras` |
 | `effective_damping.py` | 5.2, "Control Law and Gain Selection" | Amortiguamiento efectivo del par dominante y margen de fase de los lazos externos (altura y horizontal) con las plantas identificadas y el retardo como aproximante de Padé de orden 4 | `python3 paper/scripts/effective_damping.py` |
 
