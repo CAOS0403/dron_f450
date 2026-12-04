@@ -1,0 +1,49 @@
+DETECTOR: IDs 1, 2 y anillo 10-17 con /home/alberto_palacios/dron_f450/simulacion/real/pad_layout_20261119.json
+Realismo B5 (vuelos 23-24 nov): retencion de telemetria 0.1/s (picos medidos), perturbacion sesgo 0.064 / 0.12 m/s^2 / 0.2 s, retardo vertical extra 0.08 s, perdida 0.05 en rafagas de 2.2 cuadros. Semilla 7011.
+Modelo F450: camara con la calibracion real (distorsion) y arriba de la imagen hacia la cola. Mundo: plataforma_f450.sdf; SITL con sitl/f450_sitl.parm.
+Conectando a tcp:127.0.0.1:5762 ...
+Autopiloto: sistema 1, componente 1
+Perturbacion horizontal del F450 activada (sesgo 0.064 m/s^2, aleatoria 0.10 m/s^2).
+Altura del dron desde: vz
+Telemetria: vz a 50 Hz, ATTITUDE a 50 Hz
+Relojes: camara/autopiloto = 1.030 (debe ser ~1, tolerancia 0.24)
+Salida actitud: empuje = tasa de ascenso (sube 2.50 m/s, baja 1.50 m/s a fondo), angulo max 8.0 grados. GUID_TIMEOUT 3.0, FS_GCS_ENABLE 0.0
+  AVISO: FS_GCS_ENABLE = 0: si se cae el enlace con la Pi no hay failsafe.
+Al perder el pad (o no verlo al empezar): quieto y control al piloto en ALT_HOLD. Ciclo: el piloto vuela, pone GUIDED_NOGPS con el pad centrado para aterrizar; si se pierde el pad, el control vuelve a ALT_HOLD.
+Esperando dron ARMADO y en GUIDED_NOGPS. pad: no se ve
+  El script no arma ni cambia de modo: el piloto vuela el dron hasta tener el pad en la imagen
+  y pone GUIDED_NOGPS con el radio (en SITL: mode guided / arm throttle / takeoff 2 / position 1.5 0 0 / rc 3 1500 / mode GUIDED_NOGPS)
+Esperando dron ARMADO y en GUIDED_NOGPS. pad a -0.02 m adelante, -0.01 m a la derecha, 1.12 m abajo; en la imagen al 18 % del centro al borde -> CENTRADO, listo para activar  (SITL: position -0.02 -0.01 0)
+Secuencia activada. pad a -0.02 m adelante, -0.01 m a la derecha, 1.17 m abajo; en la imagen al 6 % del centro al borde -> CENTRADO, listo para activar  (SITL: position -0.02 -0.01 0)
+Buscando el pad ...
+Pad detectado (ID 1). Estimador inicializado.
+Altura del EKF: diferencia con el barometro +0.00 m/s, vibracion Z 0 m/s^2
+Control: PD+FF +sync tiempo_real salida=actitud. estimador ca (aceleracion constante, frecuencia desconocida), X-Y relativo al pad con la aceleracion del dron como entrada, limite de acercamiento activo, 50 Hz de lazo. Log: /home/alberto_palacios/dron_f450/simulacion/logs/B6/C/aterrizaje_20261201_175228.csv
+[  1.00 s] alinear    ID13 h_est  0.83 h_ref  0.80 e_xy 30.1 cm  plat z +0.163 vz +0.04  med 59.9 Hz  a [+0.4 +0.1 +0.4]
+[  2.00 s] alinear    ID1 h_est  0.79 h_ref  0.80 e_xy 13.6 cm  plat z +0.090 vz -0.21  med 57.0 Hz  a [-0.3 +0.1 -0.3]
+[  2.82 s] -> descenso (e_xy 4.7 cm)
+[  3.00 s] descenso   ID1 h_est  0.79 h_ref  0.76 e_xy  5.1 cm  plat z +0.054 vz +0.02  med 50.0 Hz  a [+0.1 +0.1 -0.5]
+[  4.00 s] descenso   ID1 h_est  0.55 h_ref  0.50 e_xy  2.9 cm  plat z +0.149 vz +0.10  med 56.0 Hz  a [+0.0 +0.0 +0.0]
+[  4.42 s] -> compromiso (h_est 44.5 cm, vz plataforma -0.00 m/s, ventana: v_rel prevista -0.22 m/s (lim 5.00) en 2.04 s, vz_pad -0.00 m/s, a_pad -0.16 m/s^2, espera 0.0 s, espera 0.0 s)
+[  5.00 s] compromiso ID1 h_est  0.32 h_ref  0.25 e_xy  5.8 cm  plat z +0.126 vz -0.11  med 60.0 Hz  a [-0.1 +0.0 -0.2]
+[  6.00 s] compromiso ID2 h_est  0.01 h_ref  0.00 e_xy  7.0 cm  plat z +0.068 vz +0.00  med 55.0 Hz  a [+0.2 +0.1 +0.3]
+[  6.04 s] CONTACTO (estimado): e_xy 7.1 cm, v_rel -0.36 m/s, h_est -0.2 cm
+
+================ RESUMEN ================
+Resultado:            aterrizo
+Tiempo de aterrizaje:    6.0 s simulados   (criterio <= 90 s)
+Abortos:              0
+Limite de acercamiento activo: 0 ciclos (0.0 s)
+Limite de inclinacion por campo de vision: 15 ciclos (0.3 s)
+Detecciones del pad:   55.9 Hz (s simulado)  ID1 368, ID2 59, imagenes 590
+Detecciones descartadas a proposito (--perdida-det): 36
+Detecciones sin telemetria de su instante (extrapoladas): 27
+Edad de las imagenes al procesarlas: mediana 14 ms, p95 20 ms
+RMS error de altura en el descenso:   5.3 cm
+RMS e_xy en descenso y compromiso:   5.0 cm estimado,   5.0 cm real   (estimador X-Y rel, reinicios 0, esperas por X-Y 0.0 s)
+Espera de sincronia:    0.0 s (ventana: v_rel prevista -0.22 m/s (lim 5.00) en 2.04 s, vz_pad -0.00 m/s, a_pad -0.16 m/s^2, espera 0.0 s)
+Estimado al contacto: e_xy   7.1 cm, v_rel -0.36 m/s
+Verdad (Gazebo):      e_xy   7.4 cm [OK <= 10 cm, NO <= 5 cm], v_rel -0.38 m/s [OK <= 0.6], vz plataforma +0.02 m/s
+                      v_rel lateral 0.04 m/s, plataforma a 0.10 m/s en X-Y
+Log: /home/alberto_palacios/dron_f450/simulacion/logs/B6/C/aterrizaje_20261201_175228.csv
+terminate called without an active exception

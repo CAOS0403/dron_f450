@@ -1,0 +1,80 @@
+
+=== 2026-12-01 17:17:51 tools/campana_gazebo.py --nombre B6/A --corridas 1 --semilla 7001 --sin-lanzar --dejar --sesion b6sim --perfil azar --freq 0.2 --freq2 0.5 --amp 0.05 --semilla-plat 31 --xy zigzag -- --sync-modo tiempo_real --retardo-vz-extra 0
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488418
+[17:18:49] B6/A intento 1 (1/1): aterrizo e_xy 0.0882 v_rel -0.223 t 12.92 (centrado a 6 cm)
+
+=== 2026-12-01 17:20:41 tools/campana_gazebo.py --nombre B6/A --corridas 1 --semilla 7002 --sin-lanzar --dejar --sesion b6sim --perfil azar --freq 0.2 --freq2 0.5 --amp 0.05 --semilla-plat 31 --xy zigzag -- --sync-modo tiempo_real --retardo-vz-extra 0
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488416
+[17:21:44] B6/A intento 2 (1/1): aterrizo e_xy 0.023 v_rel -0.395 t 14.0 (centrado a 1 cm)
+
+=== 2026-12-01 17:23:59 tools/campana_gazebo.py --nombre B6/A --corridas 1 --semilla 7003 --sin-lanzar --dejar --sesion b6sim --perfil azar --freq 0.2 --freq2 0.5 --amp 0.05 --semilla-plat 31 --xy zigzag -- --sync-modo tiempo_real --retardo-vz-extra 0
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488412
+[17:24:50] B6/A intento 3 (1/1): aterrizo e_xy 0.0451 v_rel -0.185 t 6.8 (centrado a 2 cm)
+
+=== 2026-12-01 17:26:44 tools/campana_gazebo.py --nombre B6/A --corridas 1 --semilla 7004 --sin-lanzar --dejar --sesion b6sim --perfil azar --freq 0.2 --freq2 0.5 --amp 0.05 --semilla-plat 31 --xy zigzag -- --sync-modo tiempo_real --retardo-vz-extra 0
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488419
+[17:27:50] B6/A intento 4 (1/1): aterrizo e_xy 0.0471 v_rel -0.19 t 16.76 (centrado a 3 cm)
+
+=== 2026-12-01 17:29:49 tools/campana_gazebo.py --nombre B6/A --corridas 1 --semilla 7005 --sin-lanzar --dejar --sesion b6sim --perfil azar --freq 0.2 --freq2 0.5 --amp 0.05 --semilla-plat 31 --xy zigzag -- --sync-modo tiempo_real --retardo-vz-extra 0
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488419
+[17:30:51] B6/A intento 5 (1/1): aterrizo e_xy 0.069 v_rel -0.215 t 10.24 (centrado a 2 cm)
+
+=== 2026-12-01 17:34:14 tools/campana_gazebo.py --nombre B6/A --corridas 1 --semilla 7006 --sin-lanzar --dejar --sesion b6sim --perfil azar --freq 0.2 --freq2 0.5 --amp 0.05 --semilla-plat 31 --xy zigzag -- --sync-modo tiempo_real --retardo-vz-extra 0
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488419
+[17:35:05] B6/A intento 6 (1/1): aterrizo e_xy 0.0264 v_rel -0.268 t 6.96 (centrado a 6 cm)
+
+=== 2026-12-01 17:36:51 tools/campana_gazebo.py --nombre B6/A --corridas 1 --semilla 7007 --sin-lanzar --dejar --sesion b6sim --perfil azar --freq 0.2 --freq2 0.5 --amp 0.05 --semilla-plat 31 --xy zigzag -- --sync-modo tiempo_real --retardo-vz-extra 0
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488419
+[17:38:01] B6/A intento 7 (1/1): aterrizo e_xy 0.0763 v_rel -0.212 t 19.19 (centrado a 2 cm)
+
+=== 2026-12-01 17:40:10 tools/campana_gazebo.py --nombre B6/A --corridas 1 --semilla 7008 --sin-lanzar --dejar --sesion b6sim --perfil azar --freq 0.2 --freq2 0.5 --amp 0.05 --semilla-plat 31 --xy zigzag -- --sync-modo tiempo_real --retardo-vz-extra 0
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488423
+[17:41:24] B6/A intento 8 (1/1): aterrizo e_xy 0.0301 v_rel -0.24 t 23.88 (centrado a 3 cm)
+
+=== 2026-12-01 17:43:17 tools/campana_gazebo.py --nombre B6/A --corridas 1 --semilla 7009 --sin-lanzar --dejar --sesion b6sim --perfil azar --freq 0.2 --freq2 0.5 --amp 0.05 --semilla-plat 31 --xy zigzag -- --sync-modo tiempo_real --retardo-vz-extra 0
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488423
+[17:44:12] B6/A intento 9 (1/1): aterrizo e_xy 0.0235 v_rel -0.291 t 6.22 (centrado a 2 cm)
+
+=== 2026-12-01 17:45:57 tools/campana_gazebo.py --nombre B6/A --corridas 1 --semilla 7010 --sin-lanzar --dejar --sesion b6sim --perfil azar --freq 0.2 --freq2 0.5 --amp 0.05 --semilla-plat 31 --xy zigzag -- --sync-modo tiempo_real --retardo-vz-extra 0
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.48842
+[17:46:53] B6/A intento 10 (1/1): aterrizo e_xy 0.0852 v_rel -0.197 t 7.12 (centrado a 2 cm)
+
+=== 2026-12-01 17:50:12 tools/campana_gazebo.py --nombre B6/A --corridas 1 --semilla 7011 --sin-lanzar --dejar --sesion b6sim --perfil azar --freq 0.2 --freq2 0.5 --amp 0.05 --semilla-plat 31 --xy zigzag -- --sync-modo tiempo_real --retardo-vz-extra 0
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.48842
+[17:51:01] B6/A intento 11 (1/1): aterrizo e_xy 0.0465 v_rel -0.305 t 14.06 (centrado a 2 cm)
+
+=== 2026-12-01 17:52:37 tools/campana_gazebo.py --nombre B6/A --corridas 1 --semilla 7012 --sin-lanzar --dejar --sesion b6sim --perfil azar --freq 0.2 --freq2 0.5 --amp 0.05 --semilla-plat 31 --xy zigzag -- --sync-modo tiempo_real --retardo-vz-extra 0
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488422
+[17:53:24] B6/A intento 12 (1/1): aterrizo e_xy 0.0232 v_rel -0.223 t 6.62 (centrado a 2 cm)
+
+=== 2026-12-01 17:55:04 tools/campana_gazebo.py --nombre B6/A --corridas 1 --semilla 7013 --sin-lanzar --dejar --sesion b6sim --perfil azar --freq 0.2 --freq2 0.5 --amp 0.05 --semilla-plat 31 --xy zigzag -- --sync-modo tiempo_real --retardo-vz-extra 0
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488421
+[17:56:05] B6/A intento 13 (1/1): aterrizo e_xy 0.0861 v_rel -0.405 t 17.56 (centrado a 1 cm)
+
+=== 2026-12-01 17:57:58 tools/campana_gazebo.py --nombre B6/A --corridas 1 --semilla 7014 --sin-lanzar --dejar --sesion b6sim --perfil azar --freq 0.2 --freq2 0.5 --amp 0.05 --semilla-plat 31 --xy zigzag -- --sync-modo tiempo_real --retardo-vz-extra 0
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488433
+[17:58:44] B6/A intento 14 (1/1): aterrizo e_xy 0.1394 v_rel -0.313 t 8.08 (centrado a 2 cm)
+
+=== 2026-12-01 18:00:34 tools/campana_gazebo.py --nombre B6/A --corridas 1 --semilla 7015 --sin-lanzar --dejar --sesion b6sim --perfil azar --freq 0.2 --freq2 0.5 --amp 0.05 --semilla-plat 31 --xy zigzag -- --sync-modo tiempo_real --retardo-vz-extra 0
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488434
+[18:01:24] B6/A intento 15 (1/1): aterrizo e_xy 0.0895 v_rel -0.354 t 7.98 (centrado a 1 cm)
+
+=== 2026-12-01 18:04:48 tools/campana_gazebo.py --nombre B6/A --corridas 1 --semilla 7016 --sin-lanzar --dejar --sesion b6sim --perfil azar --freq 0.2 --freq2 0.5 --amp 0.05 --semilla-plat 31 --xy zigzag -- --sync-modo tiempo_real --retardo-vz-extra 0
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488436
+[18:05:39] B6/A intento 16 (1/1): aterrizo e_xy 0.0406 v_rel -0.304 t 14.9 (centrado a 3 cm)
+
+=== 2026-12-01 18:07:38 tools/campana_gazebo.py --nombre B6/A --corridas 1 --semilla 7017 --sin-lanzar --dejar --sesion b6sim --perfil azar --freq 0.2 --freq2 0.5 --amp 0.05 --semilla-plat 31 --xy zigzag -- --sync-modo tiempo_real --retardo-vz-extra 0
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488454
+[18:08:36] B6/A intento 17 (1/1): aterrizo e_xy 0.0809 v_rel -0.266 t 18.02 (centrado a 1 cm)
+
+=== 2026-12-01 18:10:35 tools/campana_gazebo.py --nombre B6/A --corridas 1 --semilla 7018 --sin-lanzar --dejar --sesion b6sim --perfil azar --freq 0.2 --freq2 0.5 --amp 0.05 --semilla-plat 31 --xy zigzag -- --sync-modo tiempo_real --retardo-vz-extra 0
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488455
+[18:11:21] B6/A intento 18 (1/1): aterrizo e_xy 0.0166 v_rel -0.173 t 7.34 (centrado a 0 cm)
+
+=== 2026-12-01 18:12:52 tools/campana_gazebo.py --nombre B6/A --corridas 1 --semilla 7019 --sin-lanzar --dejar --sesion b6sim --perfil azar --freq 0.2 --freq2 0.5 --amp 0.05 --semilla-plat 31 --xy zigzag -- --sync-modo tiempo_real --retardo-vz-extra 0
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488455
+[18:13:37] B6/A intento 19 (1/1): aterrizo e_xy 0.0829 v_rel -0.236 t 7.14 (centrado a 2 cm)
+
+=== 2026-12-01 18:15:11 tools/campana_gazebo.py --nombre B6/A --corridas 1 --semilla 7020 --sin-lanzar --dejar --sesion b6sim --perfil azar --freq 0.2 --freq2 0.5 --amp 0.05 --semilla-plat 31 --xy zigzag -- --sync-modo tiempo_real --retardo-vz-extra 0
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488453
+[18:16:05] B6/A intento 20 (1/1): aterrizo e_xy 0.0809 v_rel -0.289 t 15.88 (centrado a 2 cm)

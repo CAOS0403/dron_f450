@@ -1,0 +1,623 @@
+%=================================================================
+\documentclass[drones,article,submit,moreauthors]{Definitions/mdpi}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{placeins}
+\renewcommand{\today}{}
+%=================================================================
+% MDPI internal commands - do not modify
+\firstpage{1}
+\makeatletter
+\setcounter{page}{\@firstpage}
+\makeatother
+\pubvolume{1}
+\issuenum{1}
+\articlenumber{0}
+\pubyear{2026}
+\copyrightyear{2026}
+\datereceived{ }
+\daterevised{ }
+\dateaccepted{ }
+\datepublished{ }
+%=================================================================
+\Title{Predictive Touchdown Gating for Camera-Based Landing of a Low-Cost Multirotor on an Irregularly Oscillating Platform}
+
+\Author{Alberto David Palacios Treviño $^{1}$, Carlos Alfredo Ortiz Salazar $^{1}$, Francisco Alan Mayoral Valenzuela $^{1}$ and Riccardo Cespi $^{1,}$*}
+
+\AuthorNames{Alberto David Palacios Treviño, Carlos Alfredo Ortiz Salazar, Francisco Alan Mayoral Valenzuela and Riccardo Cespi}
+
+\address{%
+$^{1}$ \quad Department of Mechatronics, Tecnológico de Monterrey, Monterrey, Mexico}
+
+\corres{Correspondence: rcespi@tec.mx}
+
+\abstract{On a low-cost F450 quadrotor landing on a heaving platform, the climb rate follows a command with a dead time of 0.30~s and a time constant of 0.30~s, a large part of the 1--2~s final descent. We propose a contact window that, at every control cycle on a Raspberry Pi~5, simulates the rest of the descent (the platform with a Singer model and no frequency knowledge, the identified vehicle delay and lag, the saturated control law, and the commands already sent) and commits only if the predicted relative touchdown speed is below a limit. In a paired simulation ablation (20 seeds per arm), removing the speed gate raised the median touchdown speed from 0.25 to 0.33~m/s (Hodges--Lehmann difference $-$0.066~m/s, 95\% CI $-$0.092 to $-$0.022; $p = 0.007$), mainly through a faster vehicle descent at contact, although the prediction did not rank individual touchdowns. On a platform heaving at random frequencies of 0.2--0.5~Hz, the vehicle landed successfully in 38 of 48 valid flight attempts (79\%), and the mean predicted touchdown speed was within 0.01~m/s of the measured descent speed (RMS error 0.12~m/s, $n = 25$).}
+
+\keyword{autonomous landing; multirotor; oscillating platform; touchdown timing; contact window; Singer model; ArUco markers; software-in-the-loop simulation; low-cost embedded systems}
+
+%=================================================================
+\begin{document}
+%=================================================================
+
+\section{Introduction}
+
+Small multirotors are increasingly launched from and recovered onto moving vehicles: cars, ground robots, and boats whose decks heave, roll, and pitch with the waves~\cite{Borowczyk2017, XuanMung2022, Gupta2023, Lua2026}. Landing is the most demanding part of such missions, because the vehicle must regulate its position, velocity, and attitude relative to a surface that it does not control and that keeps moving while the vehicle descends~\cite{Lua2026}. When the motion is vertical, the touchdown itself becomes the critical event: the relative speed at contact combines the descent of the vehicle with the motion of the deck, and a contact during an upward stroke can be hard even when the vehicle descends slowly.
+
+Two features make the vertical case difficult for a low-cost vehicle. The first is the lag of its vertical response. A vehicle that receives climb-rate targets from a companion computer responds through the altitude controller of the autopilot, its motors, and its propellers; on the vehicle of this work, the measured climb rate follows the command with a dead time of 0.30~s and a first-order lag of about 0.30~s (Section~\ref{sec:plant}). The final descent from the commit height of 0.40~m at 0.25~m/s lasts about 1.6~s, so the vertical lag is a significant fraction of the time to contact, and a decision taken from the current state alone is already late when it acts. The second feature is that the platform frequency is not known and may not exist. Methods that exploit the periodic character of wave-like motion identify its modes and land in a predicted quiescent period~\cite{Abujoub2020, Gupta2023}, but an irregular motion whose frequency changes every cycle offers no stable period to identify within the few seconds of a landing.
+
+This paper addresses the resulting question: \emph{when should a lagging vehicle commit to touchdown on a platform whose motion it can only estimate over a short horizon?} The answer proposed here is a \emph{contact window}. At every control cycle, the companion computer simulates the remaining descent forward in time: the platform with a Singer model~\cite{Singer1970}, whose acceleration decays towards zero and needs no frequency; the vehicle with its identified dead time and lag; the same control law with its saturations; and the commands that have already been sent but have not yet acted. From this simulation it predicts the relative speed at contact. The vehicle commits to the final descent only if that prediction, together with simple conditions on the horizontal alignment and on the platform state, is below a limit; otherwise it holds the commit height and evaluates again in the next cycle. The predicted relative speed is a physical quantity that can be logged and compared with the measured one, so the gate can be validated directly. In the rest of the paper, \emph{contact window} denotes the whole commit decision and \emph{speed gate} its condition on the predicted relative speed.
+
+The system is built from common components: an F450 frame, a Pixhawk 2.4.8 autopilot running ArduCopter, a Raspberry Pi~5, and a global-shutter camera that observes a nested ArUco pad. The vehicle has no position source indoors and is commanded in attitude and climb rate (ArduCopter GUIDED\_NOGPS mode); all perception, estimation, and decision making run on board. The test platform is a scissor lift on a wheeled base that heaves at a random frequency, drawn every cycle between 0.2 and 0.5~Hz, while it translates horizontally.
+
+The contributions of this paper are the following:
+\begin{enumerate}[leftmargin=*,label=(\roman*)]
+\item A contact window for touchdown timing that predicts the relative touchdown speed by forward simulation of the platform, the delayed vehicle response, and the saturated control law, without knowledge of the platform frequency and without a vehicle position estimate, running on a Raspberry Pi~5. In a paired simulation ablation, the speed gate lowered the median relative touchdown speed from 0.33 to 0.25~m/s, mainly through a slower descent of the vehicle at contact; the delay model shifted the distribution in the same direction without a significant paired difference. On a physical platform that heaves irregularly while it translates, the vehicle landed successfully in 38 of 48 valid attempts with three parameter sets, and the predicted touchdown speed was compared with the measured one in 25 landings.
+\item A simulation-to-flight methodology in which the simulator is calibrated metric by metric against flight logs, with the same analysis code applied to both, and the differences that remain after calibration are stated.
+\item Open data and code: the flight and simulation logs, the controller, and the analysis scripts that produce every number reported here.
+\end{enumerate}
+
+Section~\ref{sec:sota} reviews related work. Section~\ref{sec:problem} states the problem and the acceptance criteria, Section~\ref{sec:system} describes the platform, the vehicle, and the identified plant, and Section~\ref{sec:controller} presents the landing controller and the contact window. Section~\ref{sec:sim} describes the simulation environment and its calibration, Section~\ref{sec:integration} the integration of the vision hardware on the vehicle, Section~\ref{sec:setup} the experimental setup and the rules for valid attempts, Section~\ref{sec:results} reports the results, Section~\ref{sec:discussion} discusses them, and Section~\ref{sec:conclusions} concludes.
+
+%=================================================================
+\section{State of the Art}\label{sec:sota}
+
+The works below were selected because they inform one of the design decisions of this project: the platform motion, the sensing and computing hardware, or the way the touchdown is timed. They are grouped by platform motion and by how touchdown is decided, and Table~\ref{tab:sota} summarizes them.
+
+\subsection{Horizontally Moving Platforms}
+
+Borowczyk et al.~\cite{Borowczyk2017} landed a DJI Matrice~100 on a car at up to 50~km/h, fusing an AprilTag observed by two cameras with GPS and inertial data sent from a smartphone on the car; no landing error or success rate is given. Baca et al.~\cite{Baca2019} predicted the motion of a car with a nonlinear model and model predictive control and landed three times on a car moving at 15~km/h during a competition. Paris et al.~\cite{Paris2020} combined an extended Kalman filter, receding-horizon planning, and sliding-mode control to land on a towed platform in turbulent wind, with motion capture for the vehicle state. Qi et al.~\cite{Qi2019} landed a low-cost Pixhawk quadrotor with a two-size ArUco pad on a ground robot at 0.5~m/s, also with motion capture for the vehicle. On static targets, Liu et al.~\cite{Liu2019} fused eight ArUco markers on an F450 with a Pixhawk and reached 23.2~mm hover accuracy against motion capture, and Wubben et al.~\cite{Wubben2019}, with a Raspberry Pi and a Pixhawk, reported a mean landing error of 11~cm. In all these works the touchdown follows from the horizontal alignment; the vertical motion of the target is absent or negligible.
+
+\subsection{Heaving and Tilting Decks}
+
+Xuan-Mung et al.~\cite{XuanMung2022} landed a quadrotor with a Pixhawk and an Odroid on an apron with a 300~mm vertical stroke, using an infrared beacon and GPS; the evidence is a single landing. Gupta et al.~\cite{Gupta2023} landed on an unmanned surface vehicle in open water: a fast Fourier transform identifies the roll and pitch modes and a model predictive controller penalizes the predicted tilt, so that the vehicle waits until the deck is predicted to be nearly level. Lee et al.~\cite{Lee2023} performed more than one hundred landings on a six-degree-of-freedom ship-motion simulator without GPS, with processing on a ground laptop. Holmes and Langelaan~\cite{Holmes2016} estimated the relative deck state from a monocular camera and an inertial measurement unit with an unscented Kalman filter, independently of GPS, and landed eight times on a moving Stewart platform with tau-based trajectories. Acosta L\'ua et al.~\cite{Lua2026} regulated the altitude over a ground vehicle with multi-frequency vertical oscillation using an adaptive internal model, in simulation only.
+
+Two recent works are the closest to ours. Stephenson and Greeff~\cite{Stephenson2026} model the touchdown on a heaving platform as a rigid-body impact with restitution, embedded in a model predictive controller, and reduce the average rebound by 86.2\% with respect to a tracking controller on a testbed with 1--3~cm of heave at 0.5--0.8~Hz, flown by a Crazyflie under motion capture; in their simulations, the restitution-aware prediction also lowers the relative velocity before impact. Shankar et al.~\cite{Shankar2026} land a 3.2~kg ArduCopter quadrotor on a parallel-manipulator emulator that replays scaled ship heave records with 0.70~m peak to peak and a mean period of 7.5~s. A recurrent policy trained with reinforcement learning infers the heave phase from its observation history and decides when to descend; a control barrier function, defined as a stopping margin on the deck-relative vertical state, shapes the reward during training and overrides the policy in flight, climbing when the margin is violated; and the thrust is cut near the deck, because the disarm logic of the autopilot cannot detect a vehicle resting on a moving deck; vision uses a fractal ArUco marker and a multiplicative extended Kalman filter on a Jetson Orin Nano. All 51 landings reached the deck, with mean relative contact speeds of 0.53~m/s under motion capture and 0.63~m/s under vision~\cite{Shankar2026}.
+
+\subsection{Touchdown Timing}
+
+The idea of waiting for a favorable moment is old. A NASA contractor report by Phatak and Karmali~\cite{Phatak1983} classified ship motion into alternating quiet periods (lulls) and rough ones (swells) in real time and used the classification as a go/no-go signal that opens and closes the landing window. Abujoub et al.~\cite{Abujoub2020} forecast ship motion by decomposing it into sine waves identified with a fast Fourier transform and adapted with a Kalman filter, and defined a landing period indicator from an energy index of the roll, pitch, and heave velocities; in simulation with a light detection and ranging sensor, the combination of their methods raised the landing success from 70 to 93--94 of 105 cases. Li et al.~\cite{Li2026} forecast deck roll and pitch with a recurrent network and feed the forecast to a policy trained with proximal policy optimization that commands the vertical speed; the validation is in simulation with replayed sea data. Stephenson et al.~\cite{Stephenson2024} let a distributed model predictive controller choose both the time and the place of landing on a surface vessel, with a tilt cost learned as a Gaussian process, and validated it indoors with a tilting platform carried by a ground vehicle. In these methods the decision rests on the predicted state of the deck, on an optimization over the joint motion, or on a learned policy with a margin on the relative vertical state~\cite{Shankar2026}. The contact window proposed here also predicts the deck, but over a horizon of about two seconds and without a periodic model, and it bases the decision on the predicted relative speed at contact, which includes the delayed response of the vehicle to its own commands. The forward simulation itself is close to predictor-based compensation of an input delay; what this work adds is its use as an explicit go/no-go criterion that is cheap enough for the companion computer of a low-cost vehicle and whose prediction is logged and checked against the measured touchdown.
+
+\begin{table}[!htbp]
+\caption{Summary of the reviewed works. Values are those reported in the cited texts.\label{tab:sota}}
+\begin{adjustwidth}{-\extralength}{0cm}
+\footnotesize
+\begin{tabularx}{\fulllength}{p{1.0cm}p{2.9cm}p{3.6cm}Lp{3.2cm}}
+\toprule
+\textbf{Ref.} & \textbf{Platform motion} & \textbf{Sensing and computing} & \textbf{How touchdown is timed} & \textbf{Validation}\\
+\midrule
+\cite{Borowczyk2017} & Car, up to 50~km/h & AprilTag, GPS and IMU from the car & Descent after horizontal convergence & Outdoor landings; no error or rate\\
+\cite{Baca2019} & Car, 15~km/h & Monocular camera, onboard computer & Trajectory planned with predicted car motion & Three competition landings\\
+\cite{Paris2020} & Towed platform, 1~m/s & AprilTag bundle, Snapdragon; motion capture & Receding-horizon plan to the platform & Single runs\\
+\cite{Qi2019} & Ground robot, 0.5~m/s & Two-size ArUco, TX1, Pixhawk; motion capture & Descent after horizontal convergence & One run per scenario\\
+\cite{XuanMung2022} & Vertical apron, 300~mm stroke & IR beacon, GPS, lidar, Odroid, Pixhawk & Landing planner; vertical disturbance rejected & One landing\\
+\cite{Gupta2023} & Boat, roll and pitch & AprilTag, Intel NUC, Pixhawk & MPC waits for a predicted level deck (FFT modes) & Simulation and field tests\\
+\cite{Lee2023} & Six-DoF ship simulator & Horizon bar, vision on a ground laptop & Descent at random instants of deck motion & $>$100 landings\\
+\cite{Holmes2016} & Stewart platform & Camera and IMU, UKF, no GPS & Tau-guided trajectory, then touchdown phase & 8 moving-deck landings\\
+\cite{Lua2026} & Horizontal and multi-frequency vertical & Relative measurements assumed & Adaptive internal-model altitude regulation & Simulation only\\
+\cite{Stephenson2026} & Heave, 1--3~cm, 0.5--0.8~Hz & Crazyflie, motion capture & MPC with restitution impact model & 5 trials per condition\\
+\cite{Shankar2026} & Ship heave records, 0.70~m p--p & Fractal ArUco, MEKF, Jetson Orin Nano & Recurrent RL policy; CBF override and climb & 51 landings\\
+\cite{Phatak1983} & Ship motion (simulated) & Ship motion measurements & Go/no-go from lull/swell classification & Simulation\\
+\cite{Abujoub2020} & Ship motion (simulated) & Lidar on the vehicle & Sine-wave forecast and landing period indicator & 105 simulated cases\\
+\cite{Li2026} & Deck roll and pitch (replayed) & Simulated state & PPO policy with LSTM tilt forecast & Simulation only\\
+This work & Random heave, 0.2--0.5~Hz, with translation & Nested ArUco, Raspberry Pi~5, Pixhawk 2.4.8, no position estimate & Forward simulation of the delayed descent; commit if predicted $|v_\mathrm{rel}|$ is below a limit & 48 valid flight attempts; 60-run ablation\\
+\bottomrule
+\end{tabularx}
+\end{adjustwidth}
+\end{table}
+
+%=================================================================
+\section{Problem Statement and Requirements}\label{sec:problem}
+
+A multirotor without any position source must land on a pad mounted on a platform that moves in three ways at once: a vertical oscillation whose frequency is drawn at random for every cycle between 0.20 and 0.50~Hz, a vertical stroke of roughly 10--15~cm (measured in Section~\ref{sec:platform}), and a horizontal back-and-forth translation with turns. This is the test condition of this work. The vehicle knows neither the frequency nor the trajectory of the platform; it observes the pad only through its own camera, and it receives no data from the platform.
+
+The geometry of the problem follows from the timing of the final descent. The vehicle commits at a height of 0.40~m above the pad and descends at 0.25~m/s, so contact occurs about 1.6~s after the commit decision. At the highest frequency the platform reverses its direction every 1~s, and its measured vertical speed reaches 0.18~m/s (95th percentile). Between the decision and the contact the platform therefore completes up to a full stroke, and the vehicle responds to its own commands with a delay of about 0.3~s plus a lag of about 0.3~s. A commit decision based on the current relative speed ignores both the future motion of the platform and the part of the descent that has already been commanded but has not yet happened. Since the frequency changes every cycle, a phase-based synchronization, which needs at least two periods to identify the motion, has no stable target.
+
+Table~\ref{tab:criteria} lists the performance targets used to evaluate the landings in this condition. The relative touchdown speed has two limits: 0.6~m/s is the acceptance limit, and 0.35~m/s is the design target of the contact window; neither was derived from a load limit of the landing gear, which was not characterized. The success rate is reported with its 95\% Wilson score interval.
+
+\begin{table}[!htbp]
+\caption{Acceptance criteria for landings on the oscillating platform.\label{tab:criteria}}
+\begin{tabularx}{\textwidth}{LL}
+\toprule
+\textbf{Quantity} & \textbf{Target}\\
+\midrule
+Camera rate; pose rate used by the controller & $\geq$ 30~frames/s; $\geq$ 20~Hz\\
+Latency from image capture to command & $\leq$ 100~ms\\
+Hand-back to the pilot when the pad is lost & Level vehicle in ALT\_HOLD\\
+Touchdown error (horizontal, pad center) & $\leq$ 10~cm\\
+Relative vertical touchdown speed $|v_\mathrm{rel}|$ & $\leq$ 0.6~m/s (design target of the window: 0.35~m/s)\\
+Landing time from activation to contact & $\leq$ 90~s\\
+Success rate & $\geq$ 90\%, with its 95\% Wilson interval\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%=================================================================
+\section{System}\label{sec:system}
+
+\subsection{Oscillating Platform}\label{sec:platform}
+
+The platform carries the landing pad on the top plate of a scissor lift mounted on a wheeled base (Figure~\ref{fig:platform-cad}). A single Arduino UNO drives both motions and does not communicate with the vehicle, so the platform acts as an unknown external disturbance. In the lift, a NEMA~17 stepper motor, driven by an A4988 driver with eight microsteps, moves a carriage along a linear guide through a GT2 belt and a 60-tooth pulley; the carriage moves the sliding ends of the scissor arms and thereby the height of the top plate. The carriage follows a sinusoidal motion between the two ends of its stroke. At every return to the starting end of the stroke, where the carriage is at rest, the firmware draws a new frequency uniformly between 0.20 and 0.50~Hz in steps of 0.01~Hz, so the motion has no fixed period and changes without jumps in position or speed. Because the scissor transmission is not linear, the top plate does not follow a sinusoid even when the carriage does.
+
+The base is driven by six TT DC gear motors through two L298N H-bridges, one per side, and is skid-steered: it moves straight when both sides turn in the same direction and turns in place when they turn in opposite directions. The base runs in open loop along an out-and-back zigzag of five straight legs separated by four turns in place, and then returns along the same path. Its speed and the repeatability of its path were not measured; the vehicle measures the position of the pad directly and does not use the commanded trajectory.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[height=3.4cm]{cad_iso.png}\hfill
+\includegraphics[height=3.4cm]{cad_side.png}\hfill
+\includegraphics[height=3.4cm]{cad_front.png}
+\caption{CAD model of the scissor lift: isometric (left), side (center), and front (right) views. The stepper motor moves, through a toothed belt, the carriage that drives the sliding ends of the scissor arms.\label{fig:platform-cad}}
+\end{figure}
+
+The motion of the pad was measured in two independent ways (Figure~\ref{fig:platform-motion}). On board, the height of the pad is the integrated vertical velocity of the vehicle minus the tilt-compensated camera height; over 56 of the 66 logged attempts of the three parameter sets (Section~\ref{sec:res-flights}), those with a usable record of the pad height, the detrended height in the 0.15--1~Hz band had a standard deviation of 3.5~cm (10th--90th percentile 1.9--4.9~cm), which corresponds to a stroke of 9.9~cm for a sinusoid, an equivalent frequency from zero crossings of 0.31~Hz (0.20--0.42~Hz), and a 95th percentile of the vertical speed of 0.18~m/s (0.11--0.22~m/s). Independently, five flights were recorded with a Vicon motion-capture system at 100~Hz, with markers on the vehicle and on the platform; they belong to a session excluded from the landing results (Section~\ref{sec:res-mocap}), but the platform motion does not depend on the code that the vehicle ran. In those flights, half the range between the 5th and 95th percentiles of the platform height was 5.6--7.9~cm per flight, that is, a stroke of 11--16~cm between those percentiles, and the 95th percentile of the vertical speed was 0.10--0.14~m/s per flight over all tracked samples, and 0.15~m/s over the five flights when only the samples in which the platform moved are kept (Figure~\ref{fig:platform-motion}b). The platform marker was tracked in only 46--82\% of the samples, so these figures come from shorter records. The two measurements differ in method and in the stretch of motion they cover; together they place the stroke at roughly 10--15~cm and the vertical speed below 0.2~m/s. The motion is irregular, with no dominant frequency, and the height spends time near the ends of the stroke.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{fig_platform_motion.pdf}
+\caption{Motion of the platform measured with motion capture. (\textbf{a}) Height of the platform marker during 40~s of one flight, relative to its median; gaps are samples in which the marker was not tracked. (\textbf{b}) Distribution of the vertical speed of the platform over the five flights, for samples in which the platform moved.\label{fig:platform-motion}}
+\end{figure}
+
+\subsection{Vehicle, Camera, and Landing Pad}\label{sec:vehicle}
+
+The vehicle is an F450 quadrotor in X configuration with a Pixhawk 2.4.8 autopilot (compatible with Pixhawk~1) running ArduCopter~4.7.3 and a Raspberry Pi~5 companion computer, powered by 3S lithium-polymer batteries. It carries no GPS and no optical-flow sensor, and the autopilot has no position estimate; the camera is the only source of horizontal information.
+
+The camera is an OV9281 monochrome global-shutter sensor that looks straight down and delivers 1280$\times$800 pixels at 60~frames/s, with a fixed exposure of 4~ms and a gain of 2 to limit motion blur. Its intrinsic calibration, computed from 40 images of a 9$\times$6 chessboard, has a reprojection error of 0.121~px and a focal length of 1126~px; the lens has strong barrel distortion. The top of the image points towards the tail of the vehicle, an orientation that was confirmed from flight data by regressing the change of the tilt-compensated error against the change of attitude. With the vehicle resting on the pad, the lens is 0.057~m above it.
+
+The pad is a nested target of ArUco markers from the DICT\_4X4\_50 dictionary~\cite{Kalaitzakis2021}. A marker of 180~mm (ID~1) is visible from far away, a marker of 19.4~mm (ID~2), printed inside one cell of ID~1, remains visible during most of the final descent (Section~\ref{sec:phases}), and a ring of eight 30~mm markers (IDs 10--17) covers the intermediate heights; the layout of the ring was calibrated with the camera itself (Figure~\ref{fig:pad}). Whenever two or more markers of the layout are visible, the detector computes a single pose from the corners of all of them with the infinitesimal plane-based pose estimation (IPPE) solver, and rejects it if the reprojection error exceeds 3~px or the pad appears tilted by more than about 37$^\circ$. The two mirror solutions of a planar target are resolved with the measured attitude of the vehicle. When only ID~2 is visible, its pose is scaled by the ratio to the reference pose learned while both were visible, bounded to $\pm$12\%, so that the height does not jump when the large marker leaves the image. In the flights on the platform, 75\% of the new poses came from ID~1, 16\% from ID~2, and 9\% from the ring, and the 90th percentile of the height jump at a change of marker was 4.5~cm.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.5\textwidth]{fig_pad_layout.pdf}
+\caption{Landing pad as flown, drawn from the marker corners calibrated with the camera. ID~2 lies inside one cell of ID~1, and the ring of eight 30~mm markers (IDs 10--17, numbered below each marker) surrounds ID~1. Coordinates are relative to the center of ID~1, which is the landing point.\label{fig:pad}}
+\end{figure}
+
+The Raspberry Pi and the Pixhawk communicate through a serial link (TELEM2, 921\,600~baud), and MAVProxy distributes the MAVLink stream to the controller, to a recorder, and to the ground station. In the GUIDED\_NOGPS mode the controller sends SET\_ATTITUDE\_TARGET messages with roll, pitch, a fixed yaw, and a thrust field $\mu$ that ArduCopter interprets as a climb-rate target,
+\begin{equation}
+\dot z_\mathrm{cmd} = 2\,v_\mathrm{up}(\mu - 0.5)\ \text{for}\ \mu \geq 0.5, \qquad \dot z_\mathrm{cmd} = 2\,v_\mathrm{dn}(\mu - 0.5)\ \text{for}\ \mu < 0.5,
+\label{eq:thrust}
+\end{equation}
+with $v_\mathrm{up} = 2.5$~m/s and $v_\mathrm{dn} = 1.5$~m/s (parameters WP\_SPD\_UP and WP\_SPD\_DN). The autopilot closes the attitude and climb-rate loops. If the commands stop for 1~s (GUID\_TIMEOUT), it levels the vehicle and holds the altitude. The height of the vehicle used by the controller is the integral of the vertical velocity estimated by the autopilot, because the barometric altitude drifted by 0.65~m peak to peak in 60~s with the vehicle still.
+
+The pilot arms the vehicle, takes off manually, places it above the pad, and activates the program by switching the radio to GUIDED\_NOGPS; switching back returns the control at any time. The program never arms the vehicle or takes off; the only mode it can request is ALT\_HOLD, to return the control to the pilot, and it disarms the vehicle only after detecting that it rests on the pad.
+
+Table~\ref{tab:latency} lists the delays measured on the vehicle. The camera-to-command latency was not measured end to end; the age of the image when it is processed and the processing time add up to about 30~ms, well below the 100~ms target. The delay that matters for control comes after the command: the autopilot and the airframe.
+
+\begin{table}[!htbp]
+\caption{Delays and rates measured on the F450. Ranges are 10th--90th percentiles over attempts or groups of flights.\label{tab:latency}}
+\begin{tabularx}{\textwidth}{Lp{5.0cm}}
+\toprule
+\textbf{Quantity} & \textbf{Value}\\
+\midrule
+Camera latency (sensor timestamp to image in Python), median / 95th percentile & 8 / 14~ms\\
+Age of the image when it is processed, 95th percentile & 20--24~ms\\
+ArUco detection with 7--10 markers; fused pose & 5--6~ms; 1.6~ms\\
+New pad poses used by the controller & 37~Hz (26--43~Hz)\\
+Age of the altitude telemetry, 95th percentile & 16~ms\\
+Attitude response to the command: dead time; time constant & 0.11--0.15~s; 0.13--0.22~s\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Identified Plant}\label{sec:plant}
+
+The responses of the vehicle were identified from the flight logs with the controller in command, using the same recipe that is later applied to the simulator (Section~\ref{sec:sim}): in windows of 4~s, a pure delay $T$ followed by a first-order lag with time constant $\tau$ and gain $K$ is fitted between the commanded and the measured quantity, windows with $R^2 < 0.5$ are discarded, and the median is taken per attempt and then across attempts. For the vertical response, from the climb-rate command to the vertical velocity estimated by the autopilot,
+\begin{equation}
+\frac{\dot z(s)}{\dot z_\mathrm{cmd}(s)} = \frac{K\,e^{-Ts}}{\tau s + 1}, \qquad T = 0.30~\mathrm{s},\ \tau = 0.30~\mathrm{s},\ K = 1.23,
+\label{eq:plant}
+\end{equation}
+with 10th--90th percentiles of 0.24--0.36~s, 0.24--0.41~s, and 1.09--1.45 over the 56 attempts of Section~\ref{sec:platform}. As flight reference, the calibration of the simulator (Section~\ref{sec:sim}) used the 31 attempts of the first two sets with a valid fit, which gave $T = 0.30$~s, $\tau = 0.33$~s, and $K = 1.25$; these are the flight values of Tables~\ref{tab:calibration} and~\ref{tab:simflight}. The vehicle therefore responds to a climb-rate command only after about 0.3~s, reaches 63\% of the change after about 0.6~s, and slightly over-responds in steady state. The attitude response, from the command of the script to the measured attitude, had $T = 0.11$--0.15~s, $\tau = 0.13$--0.22~s, and $K = 1.22$--1.53 across groups of flights. The horizontal disturbance compensated by the controller while the pad was in view had a bias of 0.054--0.063~m/s$^2$ per axis and a random part with a standard deviation of 0.088--0.097~m/s$^2$ and a correlation time of 0.18--0.21~s in the flights with the first parameter set; in the later flights the standard deviation rose to 0.21~m/s$^2$, when the turns in place of the base entered the measurement as platform acceleration.
+
+%=================================================================
+\section{Landing Controller}\label{sec:controller}
+
+The controller is a Python program on the Raspberry Pi that runs once per camera frame with a new pose. It consists of two estimators, a proportional--integral--derivative law with feedforward, a sequence of landing phases, and the contact window that decides when the final descent begins (Figure~\ref{fig:window-block}). The same program runs unchanged on the vehicle and in the simulator (Section~\ref{sec:sim}).
+
+\begin{figure}[!htbp]
+\begin{adjustwidth}{-\extralength}{0cm}
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[>=Stealth, font=\footnotesize,
+  blk/.style={draw, rounded corners=2pt, align=center, minimum height=9mm, minimum width=24mm, inner sep=3pt},
+  win/.style={draw, rounded corners=2pt, align=center, minimum height=9mm, minimum width=22mm, inner sep=2pt, fill=gray!10}]
+\node[blk] (cam) at (0.9,0) {Camera\\ArUco pose};
+\node[blk] (est) at (4.0,0) {Relative horizontal KF\\Singer pad height};
+\node[blk] (law) at (7.3,0) {Control law\\Eqs.~(\ref{eq:pdh}), (\ref{eq:vlaw})};
+\node[blk] (pix) at (12.3,0) {Pixhawk and\\airframe};
+\node[blk] (ph)  at (12.0,-1.9) {Landing phases};
+\node[win] (p1) at (0.9,-3.9) {Platform\\Singer prediction};
+\node[win] (p2) at (3.7,-3.9) {Control law\\and limits};
+\node[win] (p3) at (6.5,-3.9) {Dead time $T_d$\\commands sent};
+\node[win] (p4) at (9.3,-3.9) {Lag $\tau_d$\\integrate $z$};
+\node[win] (p5) at (12.0,-3.9) {Contact:\\$\hat v_\mathrm{rel}$, Eq.~(\ref{eq:commit})};
+\node[draw, dashed, rounded corners=3pt, fit=(p1)(p2)(p3)(p4)(p5), inner sep=5pt] (box) {};
+\draw[->] (cam) -- (est);
+\draw[->] (est) -- (law);
+\draw[->] (law) -- node[below, font=\scriptsize]{GUIDED\_NOGPS} (pix);
+\draw[->] (pix.north) -- ++(0,0.45) -| node[pos=0.25, above, font=\scriptsize]{telemetry: attitude, vertical velocity} (est.north);
+\draw[->] (est.south) -- node[right, font=\scriptsize]{states} (est.south |- box.north);
+\draw[->] ([xshift=-6mm]law.south) -- node[left, font=\scriptsize]{commands} ([xshift=-6mm]law.south |- box.north);
+\draw[->] (p5) -- node[left, font=\scriptsize]{commit / hold} (ph);
+\draw[->] (ph.west) -| node[pos=0.25, above, font=\scriptsize]{$h_\mathrm{ref}$} ([xshift=6mm]law.south);
+\draw[->] (p1) -- (p2); \draw[->] (p2) -- (p3); \draw[->] (p3) -- (p4); \draw[->] (p4) -- (p5);
+\end{tikzpicture}}
+\end{adjustwidth}
+\caption{Controller structure. The contact window (shaded blocks) runs the same control law against a model of the platform and of the delayed vehicle response, starting from the current estimates and the commands already sent, and opens the commit only if the predicted relative touchdown speed is below the limit.\label{fig:window-block}}
+\end{figure}
+
+\subsection{Estimators}\label{sec:estimators}
+
+\textbf{Horizontal.} Because the vehicle has no position estimate, the horizontal estimator works on the position of the pad relative to the vehicle, expressed in a level frame by rotating the camera measurement with the roll and pitch measured at the instant of the image. Its states are the relative position, the relative velocity, and an acceleration term of the platform. The acceleration of the vehicle, computed from its attitude, enters as a known input, so the acceleration term also absorbs drag, attitude bias, and other slow disturbances; it is bounded to 0.5~m/s$^2$. The standard deviation of the measurement noise grows with height as $\sigma = 2(0.003 + 0.010\,h)$~m. Each image is paired with the telemetry of the instant of its capture, and the state is predicted forward to the current time before the command is computed.
+
+\textbf{Vertical.} The height of the pad is the height of the vehicle, obtained by integrating the vertical velocity of the autopilot estimate, minus the tilt-compensated height of the camera above the pad. A slow drift of the integrated height cancels in the relative height used by the controller. The pad height is tracked with a Singer model~\cite{Singer1970}, in which the acceleration is a first-order Gauss--Markov process,
+\begin{equation}
+\dddot z_p = -\alpha\,\ddot z_p + w, \qquad \alpha = 1/\tau_s,\quad E[w(t)w(t')] = 2\alpha\sigma_a^2\,\delta(t - t'),
+\label{eq:singer}
+\end{equation}
+with correlation time $\tau_s = 1.5$~s and stationary acceleration standard deviation $\sigma_a = 0.4$~m/s$^2$. The sensitivity of the contact window to these two values was not evaluated. Unlike a constant-acceleration model, the predicted acceleration decays to zero with time constant $\tau_s$, so the prediction stays bounded and does not extrapolate a momentary acceleration; unlike a harmonic model, it assumes no period. The closed-form prediction from the state $(z_0, v_0, a_0)$ over a horizon $s$ is
+\begin{equation}
+\hat z_p(s) = z_0 + v_0 s + a_0\,\frac{\alpha s - 1 + e^{-\alpha s}}{\alpha^2}, \qquad
+\hat v_p(s) = v_0 + a_0\,\frac{1 - e^{-\alpha s}}{\alpha}.
+\label{eq:singer-pred}
+\end{equation}
+
+\subsection{Control Law and Gain Selection}\label{sec:law}
+
+\textbf{Horizontal.} The horizontal command is a proportional--integral--derivative law on the relative error $\mathbf{e}$ with feedforward of the estimated platform acceleration,
+\begin{equation}
+\mathbf{a}_\mathrm{cmd} = K_p\,\mathbf{e} + K_d\,\dot{\mathbf{e}} + K_i\!\int\!\mathbf{e}\,dt + \hat{\mathbf{a}}_p, \qquad K_p = \omega_n^2,\ K_d = 2\zeta\omega_n,
+\label{eq:pdh}
+\end{equation}
+converted to roll and pitch targets with the exact relations $\theta = -\arctan(a_f/g)$ and $\phi = \arctan(a_r\cos\theta/g)$, limited to 8$^\circ$ and further limited so that the pad stays inside the image. The gains were chosen with a phase-margin rule of at least 30$^\circ$ on a design model of the attitude response with a dead time of 0.17~s (including vision), a time constant of 0.20~s, and a tilt gain of 1.2, consistent with the identified attitude response (Section~\ref{sec:plant}). The selected values are $\omega_n = 1.0$~rad/s and $\zeta = 0.9$ ($K_p = 1.0$~s$^{-2}$, $K_d = 1.8$~s$^{-1}$), with $K_i = 0.3$~s$^{-3}$ limited to 0.3~m/s$^2$ and active only within 0.3~m of the pad center. They give a phase margin of 32.5$^\circ$, against 28.9$^\circ$ for $\omega_n = 1.1$~rad/s, and an effective damping ratio of the dominant closed-loop pair of 0.68.
+
+\textbf{Vertical.} The vertical command is a climb-rate target computed from the predicted platform state, a height reference $h_\mathrm{ref}$ above the pad, and a lead $L = 0.25$~s that compensates part of the delay of the chain:
+\begin{equation}
+u = k_v\,\mathrm{sat}_{v_f}\!\big(\hat v_p(L)\big) + \dot h_\mathrm{ref} + K_z\big(\hat z_p(L) + h_\mathrm{ref} - z\big),
+\label{eq:vlaw}
+\end{equation}
+where $z$ is the height of the vehicle, $k_v$ the feedforward gain of the platform velocity, $\mathrm{sat}_{v_f}$ a symmetric saturation, and $K_z$ the proportional gain of the height loop, parameterized as $K_z = \omega_z/(2\zeta_z)$. Two limits act on $u$: an approach limit that keeps the relative closing speed below $\mathrm{clip}(h/0.8~\mathrm{s},\, 0.25,\, 0.45)$~m/s, where $h$ is the estimated height above the pad, and a general limit $(h - 0.05~\mathrm{m})/0.7~\mathrm{s}$, at least 0.45~m/s during the commit. The result is clipped to $\pm 1$~m/s and sent through Equation~(\ref{eq:thrust}).
+
+The first parameter set flown had $k_v = 1$, no saturation of the platform velocity, no approach limit, and $K_z = 1.22$~s$^{-1}$ ($\omega_z = 2.2$~rad/s, $\zeta_z = 0.9$). The nominal $\zeta_z$ is a design value for an ideal velocity loop. With the identified plant of Equation~(\ref{eq:plant}), the dominant closed-loop pair of the height loop has an effective damping ratio of 0.36 and a phase margin of 41.6$^\circ$, and in flight the height loop oscillated with a period of 2--2.5~s, which caused most of the aborts for height error. The second parameter set reduces the proportional gain to $K_z = 0.8$~s$^{-1}$, which raises the effective damping ratio to 0.58 and the phase margin to 56.1$^\circ$, halves the platform-velocity feedforward ($k_v = 0.5$), saturates it at 0.15~m/s, and adds the approach limit. The third parameter set keeps these gains and changes two details: in the approach limit, the downward velocity of the platform is bounded to 0.05~m/s, because near the ground the filter overestimated the descent of the pad and the effective limit grew to 0.40~m/s; and the rest detection of Section~\ref{sec:phases} tolerates bounces. The effective damping ratios and margins were computed with a fourth-order Pad\'e approximation of the delay.
+
+\subsection{Landing Phases}\label{sec:phases}
+
+Table~\ref{tab:phases} lists the phases. After the pilot activates the program over the pad, the vehicle aligns at 0.80~m above it and then descends continuously, tracking the estimated pad height, to the commit height $h_c = 0.40$~m, where the contact window is evaluated in every cycle. If the window is open, the vehicle commits; otherwise it holds $h_c$ over the moving pad and evaluates again. During the commit, the reference descends at $v_c = 0.25$~m/s through the pad surface, down to $-0.10$~m, so that the vehicle keeps pushing until it rests. Below 0.20~m only ID~2 remains in the image, and the commit is no longer aborted. New camera measurements stop shortly before contact: in the 47 landings logged with the three parameter sets (45 of them valid), the last new measurement arrived a median of 0.30~s (90th percentile 0.68~s) before the declared contact, at a camera height of 0.125~m (90th percentile 0.19~m), with the lens 0.057~m above the pad at rest.
+
+Contact is detected in two ways. The first is the estimated height reaching zero. The second, needed because the estimator extrapolates the pad downwards when measurements stop near the ground, is a rest detector: if, during the commit, the vehicle had been descending faster than 0.12~m/s in the previous 0.6~s, is commanded to descend, its vertical speed stays below 0.08~m/s for 0.3~s, and its estimated height is below 0.12~m, the pad height is set to the height of the feet. After contact, the vehicle is disarmed when its vertical speed stays below 0.10~m/s for 0.5~s. The rest detector and the automatic disarm were added in the second parameter set; before, the pilot disarmed the vehicle. In the third set, a bounce on the pad no longer restarts the rest count unless the vertical speed exceeds 0.15~m/s, and the condition on the speed applies to its mean over the window. Outside the commit, if no marker is detected for 0.5~s, the vehicle levels, climbs for up to 1~s to re-acquire the pad, and otherwise returns the control to the pilot in ALT\_HOLD.
+
+\begin{table}[!htbp]
+\caption{Landing phases. $h$ is the estimated height of the vehicle above the pad and $e_{xy}$ the horizontal error.\label{tab:phases}}
+\small
+\begin{tabularx}{\textwidth}{p{2.6cm}LL}
+\toprule
+\textbf{Phase} & \textbf{Behavior} & \textbf{Exit and abort conditions}\\
+\midrule
+Align & Centers over the pad at 0.80~m & $e_{xy} < 8$~cm for 0.5~s\\
+Descent & Descends at 0.25~m/s to $h_c = 0.40$~m without stopping, tracking the pad height & Climbs back if $e_{xy}$ exceeds a height-dependent tolerance of 12--20~cm or the height error exceeds 25~cm\\
+Contact window & Holds $h_c$; evaluates the window in every cycle (Section~\ref{sec:window}) & Window open: commit\\
+Commit & Reference descends at 0.25~m/s to $-0.10$~m & Aborts if $e_{xy} > 7$~cm above 0.20~m; contact by estimated height or rest detection\\
+Disarm & Disarms after contact & Vertical speed $<$ 0.10~m/s for 0.5~s\\
+Hand-back & Levels, climbs up to 1~s to re-acquire, then ALT\_HOLD & Pad not detected for 0.5~s outside the commit\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Contact Window}\label{sec:window}
+
+\textbf{Prediction.} When the vehicle is within 0.25~m of the commit height, the window simulates the commit from the current state in every cycle, with a step $\Delta = 0.04$~s, over a horizon $H = h_c/v_c + 1$~s. The platform follows the Singer prediction of Equation~(\ref{eq:singer-pred}) from the current filter state, with its speed bounded to 0.5~m/s. The reference descends as during the commit, $h_\mathrm{ref}(s) = \max(h_c - v_c s, -0.10~\mathrm{m})$. At each step the command $u(s)$ is computed with the law of Equation~(\ref{eq:vlaw}) and its approach limits, evaluated on the predicted states. The vehicle receives the command after a dead time $T_d$ and follows it with a lag $\tau_d$:
+\begin{align}
+\bar u(s) &= \begin{cases} u_\mathrm{sent}(t + s - T_d), & s < T_d,\\ u(s - T_d), & s \geq T_d, \end{cases}\label{eq:delay}\\
+v(s + \Delta) &= v(s) + \big(\bar u(s) - v(s)\big)\,\min(1, \Delta/\tau_d), \qquad z(s + \Delta) = z(s) + v(s)\,\Delta,\label{eq:lag}
+\end{align}
+where $u_\mathrm{sent}$ is the history of commands already sent by the program, so that the first $T_d$ seconds of the predicted response are those of the real commands in flight. The simulation starts from the current height and the current vertical velocity of the vehicle estimate. Contact is predicted at the first step $s_c$ at which $z(s) - \hat z_p(s) \leq 0$, and the predicted relative touchdown speed is $\hat v_\mathrm{rel} = v(s_c) - \hat v_p(s_c)$. If no contact occurs within the horizon, the relative speed at the end of the horizon is used instead. The prediction does not include the steady-state gain $K$ of the vehicle, which is taken as 1; this choice was kept after $K$ was identified, and its consequences are discussed in Section~\ref{sec:discussion}.
+
+\textbf{Commit condition.} The window opens when all of the following hold:
+\begin{equation}
+\begin{gathered}
+h \leq h_c + 0.05~\mathrm{m},\qquad e_{xy} \leq 6~\mathrm{cm},\qquad |\dot{\mathbf{e}}_{xy}| \leq 0.2~\mathrm{m/s},\\
+\hat v_p \geq -0.10~\mathrm{m/s},\qquad |\hat a_p| \leq 0.6~\mathrm{m/s^2},\qquad |\hat v_\mathrm{rel}| \leq v_\mathrm{lim}(t_w).
+\end{gathered}
+\label{eq:commit}
+\end{equation}
+The conditions on the platform reject moments in which the pad descends fast or is accelerating strongly, where the prediction is least reliable. The speed limit starts at the design target and is relaxed if the vehicle waits too long at the commit height,
+\begin{equation}
+v_\mathrm{lim}(t_w) = \min\!\big(0.35 + 0.02\,\max(0,\, t_w - 10),\ 0.50\big)~\mathrm{m/s},
+\label{eq:relax}
+\end{equation}
+where $t_w$ is the time spent waiting at the commit height, so that a vehicle that never finds a window still lands before the 90~s limit, with a predicted speed below the 0.6~m/s criterion. Algorithm~\ref{alg:window} summarizes one evaluation.
+
+\textbf{Parameters of the vehicle model.} The first flown parameter set used $T_d = 0.30$~s and $\tau_d = 0.50$~s, values estimated before the vehicle response had been identified in this configuration. After the first flights, they were set to $T_d = 0.34$~s and $\tau_d = 0.30$~s from an identification on those flights, together with the gain changes of Section~\ref{sec:law}; the third set kept these values. The identification over all attempts (Equation~(\ref{eq:plant})) later gave $T = 0.30$~s, so the window assumes a dead time about 0.04~s longer than the median.
+
+\begin{algorithm}[!htbp]
+\caption{One evaluation of the contact window (every control cycle near the commit height).}\label{alg:window}
+\small
+\begin{algorithmic}[1]
+\Require vehicle height $z$ and vertical velocity $v$; Singer state $(z_0, v_0, a_0)$; history $u_\mathrm{sent}$; wait time $t_w$
+\State $s \gets 0$;\quad open $\gets$ false
+\While{$s \leq H$}
+  \State $(\hat z_p, \hat v_p) \gets$ Singer prediction at $s$ and $s + L$ \Comment{Eq.~(\ref{eq:singer-pred})}
+  \If{$z - \hat z_p(s) \leq 0$}
+     \State \textbf{break} \Comment{predicted contact}
+  \EndIf
+  \State $u(s) \gets$ control law with approach limits on the predicted states \Comment{Eq.~(\ref{eq:vlaw})}
+  \State $\bar u \gets u_\mathrm{sent}(t + s - T_d)$ if $s < T_d$, else $u(s - T_d)$ \Comment{Eq.~(\ref{eq:delay})}
+  \State $v \gets v + (\bar u - v)\min(1, \Delta/\tau_d)$;\quad $z \gets z + v\Delta$;\quad $s \gets s + \Delta$
+\EndWhile
+\State $\hat v_\mathrm{rel} \gets v - \hat v_p(s)$ \Comment{at contact, or at the end of the horizon}
+\If{conditions of Eq.~(\ref{eq:commit}) hold with $v_\mathrm{lim}(t_w)$}
+  \State open $\gets$ true \Comment{commit at $v_c$}
+\EndIf
+\State \Return open, $\hat v_\mathrm{rel}$
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{Discarded design.} An earlier version synchronized the commit with the phase of the platform: it measured the period and phase on line from the crests and troughs of the estimated pad height, switched from a constant-acceleration to a harmonic estimator, and started the descent at a predicted phase shortly after the trough. Identifying the motion took about two periods, and on the vehicle, with an irregular motion, the synchronization never triggered: the vehicle waited 16.6~s and descended through the 15~s fallback. The contact window replaced it because it needs no frequency and evaluates the decision in every cycle.
+
+%=================================================================
+\section{Simulation Environment and Calibration}\label{sec:sim}
+
+The simulator couples Gazebo Harmonic with ArduPilot software-in-the-loop (SITL) running ArduCopter~4.7.1, of the same 4.7 release as the firmware of the vehicle (4.7.3), in lock-step, so that all control and all metrics use simulated time (Figure~\ref{fig:sim-env}). The controller is the same Python program as on the vehicle; only the sources of the images and of the telemetry change. The vehicle model reproduces the F450 geometry, with a mass of 1.10~kg estimated from its components, a roll and pitch inertia of 0.015~kg\,m$^2$ and a motor lag of 0.04~s fitted to the measured attitude response, and the 117 parameters read from the Pixhawk of the vehicle. Gazebo renders an ideal image of 1440$\times$990 pixels that is remapped with the intrinsic calibration and the distortion of the real camera to 1280$\times$800 pixels at 60~frames/s, with the same mounting orientation and the lens 0.057~m above the pad at rest; in synthetic tests from 0.10 to 1.6~m, the remapped image gives pose errors below 5~mm. The pad carries the nested markers and the ring, and the same detector runs on the simulated images. The platform is a vertical prismatic joint on a two-axis prismatic table, driven by position controllers; it reproduces the random profile of the physical platform, with a frequency drawn per cycle between 0.2 and 0.5~Hz, and a zigzag of 1.60$\times$0.90~m at 0.10~m/s. The poses of the vehicle and of the platform published by Gazebo serve as ground truth and are not read by the controller.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.45\textwidth]{fig_gazebo_environment.pdf}
+\caption{Gazebo scene with the F450 model on the pad, on top of the lift and the two-axis table that reproduce the motion of the platform.\label{fig:sim-env}}
+\end{figure}
+
+The imperfections of the vehicle that SITL does not reproduce are injected into the telemetry and the commands by realism models: holds of the serial telemetry, a horizontal disturbance added to the commanded attitude, an extra delay of the thrust, a scale error per marker, loss of detections in bursts, and noise of the vertical velocity. Each model was calibrated against the flight logs with the same analysis scripts applied to both sources (Table~\ref{tab:calibration}). The vertical delay was checked again before the ablation campaign with a rule fixed before measuring (the extra delay whose median dead time is closest to the flight value): with no delay beyond the 0.08~s thrust delay of the calibrated realism model (Table~\ref{tab:calibration}), the simulator already gave $T = 0.30$~s and $\tau = 0.31$~s against 0.30 and 0.33~s in flight, so no further delay was added. A delay cannot change the steady-state gain, which is 1.09 in Gazebo and 1.25 in flight; it was left unmatched, because the thrust scaling (WP\_SPD\_UP and WP\_SPD\_DN) is fixed by the parameters read from the vehicle. Ground effect, the contact dynamics of the landing gear, the drop of thrust with battery voltage, motion blur, and wind are not modeled.
+
+\begin{table}[!htbp]
+\caption{Calibration of the realism models against the flights. Each metric is computed with the same script on flight and simulation logs; medians with 10th--90th percentiles where available.\label{tab:calibration}}
+\begin{adjustwidth}{-\extralength}{0cm}
+\small
+\begin{tabularx}{\fulllength}{p{3.6cm}LLL}
+\toprule
+\textbf{Model / metric} & \textbf{Before calibration} & \textbf{After calibration} & \textbf{Flight}\\
+\midrule
+Telemetry holds; age of altitude data, 95th pct. & 1.2 holds/s of 0.10--0.30~s; 171~ms & 0.10 holds/s with the measured durations; 19--21~ms & 16--22~ms\\
+Horizontal disturbance, random part & 0.10~m/s$^2$ injected, 1~s correlation; 0.25~m/s$^2$ measured & 0.12~m/s$^2$ injected, 0.2~s correlation; 0.077~m/s$^2$ measured & 0.088--0.097~m/s$^2$, 0.18--0.21~s\\
+Vertical response $T$, $\tau$, $K$ & 0.23~s, 0.30~s, 1.10 & +0.08~s thrust delay: 0.30~s, 0.31~s, 1.09 & 0.30~s, 0.33~s, 1.25\\
+Height jump at a marker change, ID~1$\to$ID~2 & $-$1.0\% (no scale model) & $-$5.6\% (ID~2 $\times$0.958, ring $\times$0.974) & $-$5.2\%\\
+Detection gaps $>$0.25~s per minute & 20.5 & 2.2--3.1 & 2.9\\
+New poses per second & 30 & 40--42 & 37\\
+Pad & Nested markers only & Nested markers and ring & Nested markers and ring\\
+Platform $|v_z|$, 95th pct. & --- & 0.19--0.20~m/s (15~cm stroke) & 0.18~m/s\\
+\bottomrule
+\end{tabularx}
+\end{adjustwidth}
+\end{table}
+
+An offline harness that runs the same controller against a synthetic camera and an approximate model of the autopilot loops was used to rank design variants in minutes. It proved optimistic with respect to Gazebo because its measurement noise is nearly white, so every result reported here comes from Gazebo with SITL.
+
+%=================================================================
+\section{Vehicle Integration}\label{sec:integration}
+
+The vision hardware was added to a standard F450 airframe (Figure~\ref{fig:vehicle}). The Raspberry Pi~5 and the OV9281 global-shutter camera are mounted under the fuselage in a 3D-printed PLA mount, with the camera at its center pointing down. The Raspberry Pi is supplied from the flight battery through an XL4015 buck converter. The autopilot, a Pixhawk 2.4.8 running ArduCopter~4.7.3, sits on the top plate with the RC receiver, and the electronic speed controllers stay on the arms of the frame. The landing gear is the original F450 gear, without modifications. A motion-capture marker on the frame is used only in the flights of Section~\ref{sec:res-mocap}. The landing pad carries the nested target of Section~\ref{sec:vehicle}: marker ID~2 inside marker ID~1, surrounded by the ring markers.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{fig_vehicle_integration.png}
+\caption{Onboard vision hardware as flown: (\textbf{a}) top view; (\textbf{b}) underside; (\textbf{c}) side view above the landing pad. 1, Pixhawk 2.4.8 autopilot; 2, RC receiver; 3, electronic speed controller; 4, motion-capture marker; 5, ring marker of the landing pad; 6, OV9281 global-shutter camera; 7, Raspberry Pi~5; 8, 3D-printed PLA mount; 9, XL4015 buck converter supplying the Raspberry Pi from the flight battery; 10, marker ID~2 nested inside marker ID~1.\label{fig:vehicle}}
+\end{figure}
+
+%=================================================================
+\section{Experimental Setup}\label{sec:setup}
+
+\subsection{Flight Cage}
+
+All flights were performed indoors, in a flight cage closed by a perimeter safety net (Figure~\ref{fig:cage}). A Vicon motion-capture system with ceiling-mounted cameras covers the flight volume; it measured the motion of the platform (Section~\ref{sec:platform}) and the vehicle in the flights of Section~\ref{sec:res-mocap}, and the controller never used it. The oscillating platform runs at the center of the cage with the random heave and the zigzag.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.5\textwidth]{fig_flight_cage.png}
+\caption{Flight cage used for the experiments. 1, Vicon motion-capture cameras (three of the ceiling-mounted units are visible); 2, F450 vehicle resting on the oscillating platform; 3, perimeter safety net.\label{fig:cage}}
+\end{figure}
+
+\subsection{Flight Protocol and Valid Attempts}\label{sec:protocol}
+
+In each attempt the pilot took off, placed the vehicle above the moving pad, and activated the program; the program writes the estimates, commands, and phases at the rate of the camera, and a recorder stores all autopilot messages, including the battery voltage and the status messages of the autopilot. Each attempt was linked to its recorder session by matching the roll angle of the two logs on their common clock, and the metrics were computed from these logs with the analysis scripts of the repository. The touchdown error is the horizontal error estimated by the camera at touchdown. The relative touchdown speed is the vertical velocity of the vehicle estimate at touchdown minus the vertical velocity of the pad, obtained from the slope of the camera-based pad height over the last 0.6~s before contact; this reconstruction was possible in 27 landings, and the vehicle speed alone is used in the rest, since at touchdown the pad was nearly still (median vertical speed of the pad at touchdown $+$0.01~m/s, $n = 27$). A stricter reconstruction that keeps only new camera measurements and requires at least six of them over 0.3~s was possible in 22 of the 47 logged landings of the three sets; in those, the magnitude of the pad speed had a median of 0.03~m/s and a 90th percentile of 0.10~m/s, so using the vehicle speed alone can misstate the relative speed of an individual landing by up to about 0.1~m/s. The success criterion is that of Table~\ref{tab:criteria}.
+
+The same exclusion rules were applied to every parameter set: (a) attempts cancelled by the pilot at activation; (b) activations without the platform in view, in which the pad was lost within 1.5~s, before the alignment began, and the program handed the control back; (c) attempts with a battery voltage below 9.5~V at activation; (d) attempts in which the autopilot logged a thrust loss or a battery failsafe; and (e) attempts in which the onboard log was interrupted before an outcome. The success rate is computed over the valid attempts only, with its 95\% Wilson interval.
+
+%=================================================================
+\section{Results}\label{sec:results}
+
+\subsection{Simulation Before and After Calibration}\label{sec:res-calib}
+
+Before calibration, a campaign with the earlier phase-synchronized controller, a larger periodic heave, and the zigzag gave 28 successes in 60 runs (47\%, 95\% CI 35--59\%). Almost all failures were hand-backs after the pad left the field of view or time-outs after repeated lateral aborts, both caused by horizontal drift under the injected disturbance, which Table~\ref{tab:calibration} shows to be pessimistic. That controller also amplified the platform motion in height by up to about two times, because its velocity feedforward and prediction acted against the vertical lag of the vehicle; the second parameter set of Section~\ref{sec:law} addresses the same mechanism. After calibration, with the second parameter set and the platform profile of the flights (random 0.2--0.5~Hz, 15~cm stroke, zigzag), the simulator gave 17 successes in 20 runs (85\%, 64--95\%). The two campaigns differ both in the models and in the controller, so this comparison does not separate the two effects, and the 47\% is not a measure of the effect of the calibration; Section~\ref{sec:res-simflight} compares the calibrated simulator with the flights metric by metric.
+
+\subsection{Ablation of the Contact Window}\label{sec:res-ablation}
+
+The ablation tests whether the contact window lowers the touchdown speed. Its protocol, including the arms, the seeds, the primary comparison, and the statistics, was fixed before the runs. Three arms were compared: (A) the full window; (B) the window without the model of the vehicle delay ($T_d = 0$, $\tau_d = 0.02$~s), so that the prediction assumes an instantaneous response; and (C) the window without the speed gate (limit raised to 5~m/s), which keeps the other conditions of Equation~(\ref{eq:commit}). Each arm ran 20 landings with the same 20 realism seeds, interleaved by seed, on the calibrated simulator with the controller of Section~\ref{sec:res-simflight} (second parameter set) and a random 0.2--0.5~Hz heave of 10~cm (measured with the ground truth), the zigzag, and the frequency unknown to the controller. A run succeeded if the vehicle landed with a touchdown error of at most 10~cm and a relative touchdown speed of at most 0.6~m/s within 90~s, all evaluated with the ground truth. All 60 runs were completed without environment failures or repetitions. The primary test is the paired Wilcoxon signed-rank test of $|v_\mathrm{rel}|$ between A and C, with the Hodges--Lehmann estimate of the paired difference. As fixed in the protocol, $p$-values are reported uncorrected and, as a sensitivity analysis, with Holm's correction~\cite{Holm1979} over four tests (two speed comparisons and two success comparisons with McNemar's test).
+
+\begin{table}[!htbp]
+\caption{Ablation of the contact window (Gazebo with SITL, ground truth, 20 paired seeds per arm). Success with its 95\% Wilson interval; medians with 90th percentiles; ``wait'' is the time at the commit height before the last commit.\label{tab:ablation}}
+\begin{adjustwidth}{-\extralength}{0cm}
+\small
+\begin{tabularx}{\fulllength}{Lcccccc}
+\toprule
+\textbf{Arm} & \textbf{Success} & \textbf{$|v_\mathrm{rel}|$ (m/s)} & \textbf{$|v_\mathrm{rel}| > 0.35$} & \textbf{$e_{xy}$ (cm)} & \textbf{Wait (s)} & \textbf{Time (s)}\\
+\midrule
+A: full window & 19/20 (76--99\%) & 0.25 / 0.36 & 3/20 & 5.8 / 8.8 & 0.0 / 0.8 & 11.6\\
+B: no vehicle-delay model & 16/20 (58--92\%) & 0.30 / 0.47 & 9/20 & 5.5 / 10.1 & 0.1 / 0.9 & 9.8\\
+C: no speed gate & 17/20 (64--95\%) & 0.33 / 0.42 & 6/20 & 6.4 / 9.8 & 0.1 / 0.5 & 9.4\\
+\midrule
+\multicolumn{7}{@{}p{\dimexpr\fulllength-2\tabcolsep\relax}@{}}{A vs.\ C: HL difference $-$0.066~m/s (95\% CI $-$0.092 to $-$0.022); A lower in 17 of 20 pairs; Wilcoxon $p = 0.007$ (0.029 Holm)}\\
+\multicolumn{7}{@{}p{\dimexpr\fulllength-2\tabcolsep\relax}@{}}{A vs.\ B: HL difference $-$0.055~m/s (95\% CI $-$0.138 to 0.021); A lower in 11 of 20 pairs; Wilcoxon $p = 0.17$ (0.52 Holm)}\\
+\multicolumn{7}{@{}p{\dimexpr\fulllength-2\tabcolsep\relax}@{}}{Success: McNemar $p = 0.50$ (A vs.\ C) and 0.25 (A vs.\ B); differences 10 and 15 points (95\% CI $-$6 to 29 and $-$2 to 35)}\\
+\bottomrule
+\end{tabularx}
+\end{adjustwidth}
+\end{table}
+
+Removing the speed gate raised the relative touchdown speed (Table~\ref{tab:ablation} and Figure~\ref{fig:ablation}a): the median $|v_\mathrm{rel}|$ was 0.33~m/s without the gate against 0.25~m/s with the full window (Hodges--Lehmann difference $-$0.066~m/s, 95\% CI $-$0.092 to $-$0.022; paired Wilcoxon $p = 0.007$, 0.029 after Holm correction; lower in 17 of 20 pairs), and the 90th percentile fell from 0.42 to 0.36~m/s. The gate seldom held the vehicle for long: the median wait at the commit height was 0.0~s (90th percentile 0.8~s). The median landing time was 11.6~s with the gate and 9.4~s without it, but the mean landing times were equal (12.1~s in both arms), so the gate did not lengthen the landings on average. Removing the model of the vehicle delay shifted the distribution in the same direction, with a median of 0.30~m/s and 9 of 20 touchdowns above 0.35~m/s against 3 of 20 with the full window, but the paired difference was not significant ($p = 0.17$, 95\% CI $-$0.138 to 0.021). Without the delay model the prediction underestimated the touchdown speed: the median predicted relative speed at the last commit was $-$0.25~m/s and the median actual one $-$0.31~m/s. Success rates did not differ significantly (19/20, 16/20, and 17/20). With 20 pairs per comparison, these non-significant results do not rule out an effect. With the full window, the predicted relative velocity at the last commit had a bias of $+$0.011~m/s (predicted minus actual, negative downwards, so the predicted speed was slightly lower) and an RMS error of 0.078~m/s against the ground truth (Figure~\ref{fig:ablation}b). The prediction is accurate on average, but it does not order individual attempts (correlation $-$0.02).
+
+\textbf{How the gate lowered the speed.} The lower relative speed came mainly from the vehicle and not from the platform. At touchdown, the median vertical velocity of the vehicle was $-$0.275~m/s with the gate and $-$0.325~m/s without it, whereas that of the platform was $-$0.005 and $-$0.029~m/s. Arm~A also aborted more commits: 10 aborts in 8 runs, against 3 in 2 runs in arm~C. The predicted relative speed did not rank individual runs in either arm. In arm~C, where the gate did not act and the predictions spread from $-$0.47 to $-$0.21~m/s, its correlation with the actual relative velocity was $-$0.20, and the three runs with a predicted speed above 0.35~m/s touched down at 0.19--0.33~m/s. The ablation shows that the gate lowered the touchdown speed, but not that it did so by predicting each touchdown accurately. One explanation consistent with these numbers is that the gate holds the commit while the vertical velocity of the vehicle and the commands already sent still carry it downwards, and opens once they have settled.
+
+Six failures were lateral errors of 10.0--14.9~cm caused by drift during the commit, the same mechanism in all arms; seed 7014 failed this way in arms A and C. Two failures, one each in arms B and C, were relative speeds of 0.67 and 0.94~m/s recorded by the ground truth after the vehicle had already come to rest, which correspond to transients of the contact model of Gazebo; they count as failures under the protocol, and a post hoc analysis without those two seeds leaves the conclusion unchanged ($p = 0.018$ for A vs.\ C).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{fig_ablation.pdf}
+\caption{Ablation of the contact window. (\textbf{a}) Relative touchdown speed by arm; grey lines join runs with the same seed, black bars are medians, and the dashed line is the 0.35~m/s limit of the gate. (\textbf{b}) Predicted relative speed at the last commit against the actual relative touchdown speed in arm A; the dashed line is the identity.\label{fig:ablation}}
+\end{figure}
+
+\subsection{Flights on the Oscillating Platform}\label{sec:res-flights}
+
+\textbf{Valid attempts.} Of the 66 logged attempts of the three parameter sets, the rules of Section~\ref{sec:protocol} excluded 18: 6 under rule (a), 6 under rule (b), one under rules (c) and (d), with 9.05~V at activation and a thrust-loss report, and 5 under rule (e). Per set, they excluded 7 of 27 attempts in the first set, 3 of 9 in the second, and 8 of 30 in the third. A fourth parameter set was flown in a later session, but the autopilot logged hardware faults during that session (a potential thrust-loss warning and a battery failsafe at the end of one flight, and a loss of the RC link later in the session); its attempts are therefore excluded from the success-rate analysis.
+
+Table~\ref{tab:flights} summarizes the 48 valid attempts. With the first parameter set, all 20 valid attempts ended in a landing and 18 met the criteria (90\%, 95\% CI 70--97\%); one landing was 13.2~cm off center, and in another the estimated error at touchdown was not usable because the contact was declared 3.1~s late while the estimator extrapolated without measurements, and it counts as a failure. The median relative touchdown speed was 0.41~m/s, and 9 of 20 landings exceeded the 0.35~m/s design target, although none exceeded 0.6~m/s. With the second set, 5 of 6 attempts ended in a landing, all within the criteria (83\%, 44--97\%); the other was a takeover by the pilot after 29.7~s. With the third set, 20 of 22 attempts ended in a landing and 15 met the criteria (68\%, 47--84\%). Its failures were mainly lateral: five landings were 10.9--23.9~cm from the center, and the pilot took over in the other two after 27.9 and 34.6~s with repeated aborts. Its touchdowns were soft: the median relative touchdown speed was 0.28~m/s ($n = 11$), the median descent speed of the vehicle 0.23~m/s ($n = 20$), and only 2 of 20 landings exceeded 0.35~m/s, against 9 of 20 with the first set. The third set also aborted more often (3.3 aborts per attempt, against 1.5 and 1.8) and took longer to land (median 27.7~s). Over the three sets, the vehicle landed successfully in 38 of 48 valid attempts (79\%, 66--88\%).
+
+\begin{table}[!htbp]
+\caption{Flights on the oscillating platform by parameter set. Set 2: identified vehicle model, lower vertical gain, approach limit, rest detection, and automatic disarm. Set 3: bounded platform velocity in the approach limit and bounce-tolerant rest detection. Touchdown error from the camera; relative speed as described in the text, with the number of landings in which the platform speed could be reconstructed, and median descent speed of the vehicle in brackets; medians.\label{tab:flights}}
+\begin{adjustwidth}{-\extralength}{0cm}
+\small
+\begin{tabularx}{\fulllength}{Lccccccc}
+\toprule
+\textbf{Parameter set} & \textbf{Valid} & \textbf{Landed/pilot} & \textbf{Success} & \textbf{$e_{xy}$ (cm)} & \textbf{$|v_\mathrm{rel}|$ (m/s)} & \textbf{$>$0.35~m/s} & \textbf{Time (s)}\\
+\midrule
+1 & 20 & 20 / 0 & 18/20 (70--97\%) & 4.1 & 0.41, $n = 14$ [0.34] & 9/20 & 13.9\\
+2 & 6 & 5 / 1 & 5/6 (44--97\%) & 5.6 & 0.27, $n = 2$ [0.25] & 1/5 & 13.6\\
+3 & 22 & 20 / 2 & 15/22 (47--84\%) & 6.4 & 0.28, $n = 11$ [0.23] & 2/20 & 27.7\\
+\midrule
+All & 48 & 45 / 3 & 38/48 (66--88\%) & & & 12/45 & \\
+\bottomrule
+\end{tabularx}
+\end{adjustwidth}
+\end{table}
+
+\textbf{Predicted versus measured touchdown speed.} The predicted relative speed at the last commit is logged in every cycle, so the prediction can be checked in flight (Figure~\ref{fig:flight-pred}). With the first parameter set, whose vehicle model used $T_d = 0.30$~s and $\tau_d = 0.50$~s, the prediction underestimated the touchdown speed by 0.13~m/s on average against the descent speed of the vehicle (RMS error 0.18~m/s, $n = 20$), and by 0.135~m/s against the reconstructed relative speed (RMS 0.16~m/s, $n = 14$). Since the pad was nearly still at touchdown, this error belongs to the vehicle model and not to the platform model: the prediction assumed a slower lag and a unit gain, whereas the identified response has $\tau = 0.30$~s and $K = 1.23$. With the identified values ($T_d = 0.34$~s, $\tau_d = 0.30$~s) in the second and third sets, the predicted speed exceeded the descent speed of the vehicle by 0.01~m/s on average (RMS 0.12~m/s, $n = 25$) and fell short of the reconstructed relative speed by 0.04~m/s (RMS 0.10~m/s, $n = 13$). The control gains changed together with the vehicle model, so this comparison is consistent with the role of the delay model but does not isolate it.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.46\textwidth]{fig_flight_prediction.pdf}
+\caption{Predicted touchdown speed at the last commit against the measured descent speed of the vehicle at touchdown, in the flights on the platform, with the initial vehicle model (set 1) and the identified one (sets 2 and 3). The legend gives the mean of the predicted minus the measured speed; the dashed line is the identity.\label{fig:flight-pred}}
+\end{figure}
+
+\subsection{Simulation Versus Flight}\label{sec:res-simflight}
+
+Table~\ref{tab:simflight} compares, metric by metric, the calibrated simulator with the flights of the second parameter set, which is the set that was simulated, on the platform profile of the flights. The success rates agree within their intervals, 85\% in simulation against 83\% in flight, but with six flight attempts the agreement carries little weight; the first set reached 90\% in flight but was not simulated. The touchdown speeds cannot be compared reliably: the flight value rests on two reconstructions, and the two speeds are measured differently (ground truth against the camera). The steady-state gain of the vertical response remains different. The landing time is shorter in simulation, where an automatic pilot activates the program with the vehicle already centered.
+
+\begin{table}[!htbp]
+\caption{Calibrated simulation (20 runs, second parameter set, random 0.2--0.5~Hz, 15~cm, zigzag) against the flights of the same set, with the cause of each difference. Medians. The flight vertical response comes from the 31 attempts of the first two sets used for the calibration.\label{tab:simflight}}
+\begin{adjustwidth}{-\extralength}{0cm}
+\small
+\begin{tabularx}{\fulllength}{p{3.5cm}p{3.0cm}p{3.6cm}L}
+\toprule
+\textbf{Metric} & \textbf{Simulation} & \textbf{Flight, set 2} & \textbf{Cause of the difference}\\
+\midrule
+Success & 17/20, 85\% (64--95\%) & 5/6, 83\% (44--97\%) & Within the intervals\\
+Vertical $T$, $\tau$, $K$ & 0.30~s, 0.31~s, 1.09 & 0.30~s, 0.33~s, 1.25 & Gain of the SITL altitude loop; not matched by a delay\\
+Aborts per attempt & 1.5 & 1.8 & ---\\
+Touchdown error $e_{xy}$ & 6.2~cm & 5.6~cm & ---\\
+$|v_\mathrm{rel}|$; touchdowns $>$0.35~m/s & 0.26~m/s; 7/20 & 0.27~m/s ($n = 2$), vehicle 0.25~m/s; 1/5 & Larger stroke in simulation (15~cm); two reconstructions in flight; different measurement\\
+Landing time & 10.0~s & 13.6~s & Automatic, centered activation in simulation\\
+Platform $|v_z|$, 95th pct. & 0.20~m/s & 0.18~m/s (all sets) & ---\\
+\bottomrule
+\end{tabularx}
+\end{adjustwidth}
+\end{table}
+
+\subsection{Motion-Capture Verification}\label{sec:res-mocap}
+
+As complementary evidence, five flights, named M1--M5, were recorded with the Vicon system at 100~Hz, with markers on the vehicle and on the platform. They give an independent ground truth but are not part of the success rates: they were flown in the session of the fourth parameter set, under the hardware faults described in Section~\ref{sec:res-flights}, and all five are reported in Table~\ref{tab:mocap}. Contact is the first sample at which the vehicle marker lies within 0.20~m above the platform marker and within 0.35~m of it horizontally, clear of the floor; the horizontal error at contact is the distance between the two markers.
+
+\begin{table}[!htbp]
+\caption{Motion-capture flights (fourth parameter set, not included in the success rates). The battery was changed between M3 and M4.\label{tab:mocap}}
+\small
+\begin{tabularx}{\textwidth}{p{1.1cm}>{\raggedright\arraybackslash}p{3.2cm}p{2.0cm}L}
+\toprule
+\textbf{Flight} & \textbf{Outcome} & \textbf{$e_{xy}$ at contact} & \textbf{Observation}\\
+\midrule
+M1 & Uncertain contact; tipped over & $\approx$24~cm & Vehicle marker lost for about 1.5~s just before the detected contact\\
+M2 & Contact; tipped over & 18~cm & Tracking lost after contact\\
+M3 & Contact; slid off & 3.9~cm & Slid off about 2~s after contact and ended on the floor 0.54~m from the platform; thrust-loss warning and battery failsafe at the end of the flight\\
+\midrule
+M4 & No final descent & --- & Hovered until the 90~s time-out of the program and ended on the floor 1.4~m from the platform\\
+M5 & No landing & --- & Erratic flight, with long gaps in the motion-capture data\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+M3 shows that the approach and the commit can bring the vehicle within a few centimeters of the center of a moving platform, measured by an external ground truth (Figure~\ref{fig:mocap-m3}): the horizontal error did not exceed 20~cm during the last 11~s of the descent and was 3.9~cm at contact. About 2~s later the vehicle slid off the platform. The tip-overs and the flights M4 and M5 are consistent with the hardware faults of the session and with the post-contact logic discussed in Section~\ref{sec:discussion}; they are not attributed to the contact window, and five flights under these conditions support no statistical conclusion.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.5\textwidth]{fig_vicon_m3.png}
+\caption{Flight M3 measured with motion capture. (\textbf{a}) Height of the vehicle and platform markers. (\textbf{b}) Horizontal distance between the two markers. Time is measured from the detected contact (dashed line).\label{fig:mocap-m3}}
+\end{figure}
+
+%=================================================================
+\section{Discussion and Limitations}\label{sec:discussion}
+
+\textbf{What the contact window adds.} The ablation isolates one effect: with the same estimator, control law, and seeds, checking the predicted relative speed before committing lowered the median touchdown speed by 0.066~m/s and halved the touchdowns above the design target (3 against 6 of 20), without lengthening the landings on average. Section~\ref{sec:res-ablation} shows that the lower speed came from a slower descent of the vehicle at contact and that the prediction did not rank individual touchdowns, so the evidence supports the gate as a filter on the state of the vehicle at the commit more than as an accurate forecast of each touchdown. The role of the delay model is a secondary and consistent result rather than a demonstrated one. Without it, the prediction underestimated the touchdown speed in simulation and the tail of the distribution grew (9 against 3 of 20 touchdowns above 0.35~m/s), and in flight the mean error of the predicted speed against the descent speed of the vehicle went from an underestimate of 0.13~m/s ($n = 20$) to an overestimate of 0.01~m/s ($n = 25$) when the identified dead time and lag replaced the initial values; but the paired difference in simulation was not significant ($p = 0.17$), and in flight the control gains changed at the same time. A vehicle that over-responds, as the real one does ($K = 1.25$ against 1.09 in Gazebo), might benefit more from the delay model, which the ablation does not test.
+
+\textbf{Comparison with related work.} The closest work, by Shankar et al.~\cite{Shankar2026}, also runs ArduCopter, an ArUco-based estimator, and a timing decision on board, but differs in three respects. In scale, their emulator replays 0.70~m peak-to-peak ship heave with a mean period of 7.5~s, whereas our platform heaves 10--15~cm at 0.2--0.5~Hz; our motion is small but changes direction several times during a single commit. In onboard computing, their recurrent policy and barrier filter run on a Jetson Orin Nano, whereas the contact window runs on the central processing unit of a Raspberry Pi~5 together with the detector and the estimators. In interpretability, their timing is learned and implicit in a recurrent state, and their barrier function is itself an explicit margin on the relative vertical state that overrides the policy when it is violated, whereas the contact window computes an explicit physical prediction, the relative touchdown speed, whose bias can be measured against the ground truth and in flight, and whose parameters are the identified dead time and lag of the vehicle. Their 51 landings, all of which reached the deck, are comparable in number to our 48 valid attempts, and their mean contact speeds of 0.53 and 0.63~m/s are not directly comparable with ours because the definitions and the heave amplitude differ. Stephenson and Greeff~\cite{Stephenson2026} pursue the same objective with an optimization: their impact-aware controller lowers the relative velocity before impact in simulation and suppresses rebound in experiments, on 1--3~cm of heave at 0.5--0.8~Hz with motion capture at 240~Hz. A model predictive controller of that kind decides the timing implicitly and can account for restitution, at a computational cost that the contact window avoids by evaluating a single forward simulation. Their result also suggests that the touchdown speed alone does not describe a safe contact, which our flights confirm (see below).
+
+\textbf{Staying on the platform.} The success criterion ends at contact and does not evaluate whether the vehicle stays on the platform. In the third set, the disarm was slow: the vehicle was disarmed 2.2--4.5~s after contact, with median motor outputs of 1150--1690~$\mu$s per landing in between, while the platform kept moving. In 5 of its 20 landings the vehicle tipped over or was thrown off the platform after contact (tilt above 25$^\circ$, 29--87$^\circ$); two of these landings count as successes under the current criterion. This is a limitation of the post-contact logic, not of the contact window, which acts only before contact. With the same analysis, none of the landings of the first set exceeded 25$^\circ$, and one of the five of the second set did (40$^\circ$), a landing that also counts as a success. This is the post-impact behavior that Stephenson and Greeff~\cite{Stephenson2026} target by modeling restitution and suppressing rebound; for the contact window, it calls for an immediate disarm or thrust cut at contact and for a criterion that includes the time the vehicle stays on the pad.
+
+\textbf{Small stroke and sample size.} The stroke of 10--15~cm and the vertical speed below 0.2~m/s are small compared with ship heave, and the ablation used a single condition with a 10~cm stroke. The pairing is by realism seed and not by the phase of the platform at activation, which is not controlled, and no arm landed without any timing condition, so the ablation does not show how much any timing helps with a stroke of 10~cm. The 48 valid flight attempts are split over three parameter sets, so the intervals are wide: the 79\% overall success rate is below the 90\% target, and the six attempts with the second set are too few for a precise rate.
+
+\textbf{Independent measurement.} The touchdown error and speed of the 48 attempts come from the camera and the autopilot estimate, the same sensors used for control; the relative speed could be reconstructed in only 27 landings, and new camera measurements stop a median of 0.30~s before the declared contact (Section~\ref{sec:phases}), so the touchdown error is in part an extrapolation. None of the flights compared the vehicle with and without the gate. The motion-capture flights (Section~\ref{sec:res-mocap}) were flown in the session of the fourth parameter set, under hardware faults; they give one contact measured 3.9~cm from the center of the platform, but no statistic about the controller.
+
+\textbf{Vertical gain and simulator fidelity.} The steady-state gain of the vertical response is 1.25 in flight and 1.09 in Gazebo, and the prediction of the contact window assumes a unit gain. A vehicle that responds less than commanded, as the simulated one does, lands more softly in every arm, which may have reduced the differences between arms. The calibrated lateral disturbance (0.077~m/s$^2$ measured in simulation) is below that of the first set (0.088--0.097~m/s$^2$) and well below that of the later flights (0.21~m/s$^2$), so the simulated lateral failures are likely optimistic. In addition, the calibrated simulator was compared with the flights on a 15~cm stroke, whereas the onboard estimate of the flights corresponds to about 10~cm; the vehicle mass, ground effect, and the speed of the base were not measured.
+
+\textbf{Choices in the predictor.} The prediction assumes a unit steady-state gain although the identified gain is 1.23, and a dead time of 0.34~s although the median is 0.30~s; the Singer parameters were not varied; and the computation time of one evaluation of the window was not measured on its own, although the controller, with the window running, kept a rate of 37~Hz of new poses in flight (Table~\ref{tab:latency}).
+
+\textbf{Compliance with the acceptance criteria.} Table~\ref{tab:compliance} compares the flights on the platform with the criteria of Table~\ref{tab:criteria}.
+
+\begin{table}[!htbp]
+\caption{Status of the acceptance criteria in the flights on the oscillating platform (48 valid attempts, three parameter sets).\label{tab:compliance}}
+\small
+\begin{tabularx}{\textwidth}{p{4.2cm}L}
+\toprule
+\textbf{Criterion} & \textbf{Status}\\
+\midrule
+Camera rate $\geq$ 30~frames/s; pose rate $\geq$ 20~Hz & Met: 60~frames/s; 37~Hz of new poses (26--43~Hz)\\
+Latency $\leq$ 100~ms & Met by estimate: image age at processing below 24~ms plus 7--8~ms of detection and pose; not measured end to end\\
+Hand-back to the pilot & Observed only in the six excluded attempts in which the pad was lost right after activation\\
+Touchdown error $\leq$ 10~cm & Met in 38 of 45 landings (camera)\\
+$|v_\mathrm{rel}| \leq 0.6$~m/s & Met in all 45 landings (relative speed in 27, vehicle speed in the rest); design target 0.35~m/s exceeded in 12 of 45 (2 of 20 with set 3)\\
+Landing time $\leq$ 90~s & Met in all landings; medians 13.9, 13.6, and 27.7~s\\
+Success rate $\geq$ 90\% & Met by set 1, 18/20 (70--97\%); not met overall, 38/48, 79\% (66--88\%)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%=================================================================
+\section{Conclusions}\label{sec:conclusions}
+
+This paper presented a touchdown gate for camera-based landing of a low-cost multirotor on a platform that heaves irregularly, and evaluated it in simulation and in flight. Three conclusions follow.
+
+First, predicting the relative touchdown speed by forward simulation of the delayed descent, and committing only when it is below a limit, lowers the touchdown speed. In a paired ablation, the median relative touchdown speed was 0.25~m/s with the gate and 0.33~m/s without it (Hodges--Lehmann difference $-$0.066~m/s, $p = 0.007$, 0.029 after Holm correction), with a median wait of 0.0~s and no increase of the mean landing time. The predicted relative velocity had a bias of $+$0.011~m/s and an RMS error of 0.078~m/s against the ground truth, but it did not rank individual touchdowns, and the lower speed came from a slower descent of the vehicle at contact.
+
+Second, the gate runs on board without frequency knowledge or a vehicle position estimate. On a Raspberry Pi~5, with a platform heaving at random frequencies of 0.2--0.5~Hz while translating, the vehicle landed successfully in 38 of 48 valid attempts with three parameter sets (79\%, below the 90\% target); the flights did not compare the vehicle with and without the gate. With the identified dead time and lag of the vehicle, the predicted touchdown speed was 0.01~m/s above the measured descent speed on average (RMS 0.12~m/s, $n = 25$), against an underestimate of 0.13~m/s with the initial values; the last parameter set kept 18 of 20 touchdowns below 0.35~m/s, although its lateral errors lowered its success rate to 68\%.
+
+Third, a simulator calibrated metric by metric against flight logs, with the same analysis code applied to both, matched the flights in the vertical delay, the telemetry, the detection gaps, and the platform speed, and its success rate agreed with that of the simulated parameter set (85\% against 83\%), although with only six flight attempts. The remaining gaps are the steady-state gain of the vertical response, 1.09 in simulation against 1.25 in flight, and a lateral disturbance below that of the later flights.
+
+Future work should test the gate with a larger stroke, closer to ship heave, and with an adaptive vertical model in the contact window that identifies the dead time, lag, and gain of the vehicle in flight, so that the prediction follows changes of mass and battery voltage. The vehicle should also cut its thrust at contact, and the success criterion should require it to stay on the platform. The flights should compare the vehicle with and without the gate, include an arm without any timing condition, and use motion capture on the final code, so that the touchdown speed is measured independently of the sensors used for control.
+
+%=================================================================
+\vspace{6pt}
+
+\authorcontributions{Methodology, A.D.P.T.; software, A.D.P.T.; investigation, A.D.P.T. and C.A.O.S.; resources, F.A.M.V.; formal analysis, F.A.M.V.; writing---original draft preparation, A.D.P.T.; writing---review and editing, A.D.P.T., C.A.O.S., F.A.M.V. and R.C.; supervision, R.C. All authors have read and agreed to the published version of the manuscript.}
+
+\funding{This research received no external funding.}
+
+\institutionalreview{Not applicable.}
+
+\informedconsent{Not applicable.}
+
+\dataavailability{The controller, the simulation environment, the flight and simulation logs, the per-run results of the simulation campaigns, the motion-capture data, and the scripts that produce every number and figure of this paper (folder \texttt{paper}) are available at \url{https://github.com/CAOS0403/dron_f450}.}
+
+\acknowledgments{During the preparation of this work, the authors used Claude (Anthropic; model Claude Opus 5.5), through the claude.ai interface and the Claude Code tool, to write and debug code, to search for sources, and to draft and edit the manuscript. The code was tested in the simulations and flights described here, every reference was checked against its original source, and the tool did not generate any data. The authors have reviewed and edited the output and take full responsibility for the content of this publication.}
+
+\conflictsofinterest{The authors declare no conflicts of interest.}
+
+%=================================================================
+\begin{adjustwidth}{-\extralength}{0cm}
+\reftitle{References}
+\bibliography{references_v2}
+\PublishersNote{}
+\end{adjustwidth}
+\end{document}

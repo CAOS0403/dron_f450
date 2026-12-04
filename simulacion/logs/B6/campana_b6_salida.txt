@@ -1,0 +1,189 @@
+[17:16:41] lanzo Gazebo + SITL
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488418
+[17:17:51] B6/A semilla 7001 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488418
+[17:18:49] B6/A intento 1 (1/1): aterrizo e_xy 0.0882 v_rel -0.223 t 12.92 (centrado a 6 cm)
+[17:18:49] B6/B semilla 7001 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488416
+[17:19:43] B6/B intento 1 (1/1): aterrizo e_xy 0.0943 v_rel -0.293 t 4.8 (centrado a 2 cm)
+[17:19:43] B6/C semilla 7001 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488416
+[17:20:40] B6/C intento 1 (1/1): aterrizo e_xy 0.0723 v_rel -0.329 t 9.58 (centrado a 1 cm)
+[17:20:40] B6/A semilla 7002 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488416
+[17:21:44] B6/A intento 2 (1/1): aterrizo e_xy 0.023 v_rel -0.395 t 14.0 (centrado a 1 cm)
+[17:21:44] B6/B semilla 7002 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488416
+[17:22:48] B6/B intento 2 (1/1): aterrizo e_xy 0.0433 v_rel -0.457 t 13.7 (centrado a 3 cm)
+[17:22:48] B6/C semilla 7002 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488413
+[17:23:59] B6/C intento 2 (1/1): aterrizo e_xy 0.0685 v_rel -0.154 t 21.54 (centrado a 2 cm)
+[17:23:59] B6/A semilla 7003 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488412
+[17:24:50] B6/A intento 3 (1/1): aterrizo e_xy 0.0451 v_rel -0.185 t 6.8 (centrado a 2 cm)
+[17:24:50] B6/B semilla 7003 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488416
+[17:25:48] B6/B intento 3 (1/1): aterrizo e_xy 0.0612 v_rel -0.162 t 6.62 (centrado a 3 cm)
+[17:25:48] B6/C semilla 7003 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488419
+[17:26:44] B6/C intento 3 (1/1): aterrizo e_xy 0.057 v_rel -0.301 t 6.42 (centrado a 0 cm)
+[17:26:44] B6/A semilla 7004 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488419
+[17:27:50] B6/A intento 4 (1/1): aterrizo e_xy 0.0471 v_rel -0.19 t 16.76 (centrado a 3 cm)
+[17:27:50] B6/B semilla 7004 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488419
+[17:28:50] B6/B intento 4 (1/1): aterrizo e_xy 0.0373 v_rel -0.467 t 11.2 (centrado a 1 cm)
+[17:28:50] B6/C semilla 7004 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488419
+[17:29:49] B6/C intento 4 (1/1): aterrizo e_xy 0.0423 v_rel -0.193 t 10.86 (centrado a 1 cm)
+[17:29:49] B6/A semilla 7005 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488419
+[17:30:51] B6/A intento 5 (1/1): aterrizo e_xy 0.069 v_rel -0.215 t 10.24 (centrado a 2 cm)
+[17:30:51] B6/B semilla 7005 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488419
+[17:31:44] B6/B intento 5 (1/1): aterrizo e_xy 0.0257 v_rel -0.36 t 8.72 (centrado a 1 cm)
+[17:31:44] B6/C semilla 7005 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488419
+[17:32:58] B6/C intento 5 (1/1): aterrizo e_xy 0.0356 v_rel -0.33 t 20.9 (centrado a 1 cm)
+[17:33:03] lanzo Gazebo + SITL
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488419
+[17:34:14] B6/A semilla 7006 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488419
+[17:35:05] B6/A intento 6 (1/1): aterrizo e_xy 0.0264 v_rel -0.268 t 6.96 (centrado a 6 cm)
+[17:35:05] B6/B semilla 7006 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488419
+[17:35:55] B6/B intento 6 (1/1): aterrizo e_xy 0.0473 v_rel -0.205 t 4.44 (centrado a 2 cm)
+[17:35:55] B6/C semilla 7006 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488419
+[17:36:51] B6/C intento 6 (1/1): aterrizo e_xy 0.0334 v_rel -0.375 t 7.66 (centrado a 2 cm)
+[17:36:51] B6/A semilla 7007 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488419
+[17:38:01] B6/A intento 7 (1/1): aterrizo e_xy 0.0763 v_rel -0.212 t 19.19 (centrado a 2 cm)
+[17:38:01] B6/B semilla 7007 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488423
+[17:39:00] B6/B intento 7 (1/1): aterrizo e_xy 0.1084 v_rel -0.317 t 10.76 (centrado a 1 cm)
+[17:39:00] B6/C semilla 7007 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488423
+[17:40:09] B6/C intento 7 (1/1): aterrizo e_xy 0.0974 v_rel -0.143 t 19.28 (centrado a 2 cm)
+[17:40:10] B6/A semilla 7008 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488423
+[17:41:24] B6/A intento 8 (1/1): aterrizo e_xy 0.0301 v_rel -0.24 t 23.88 (centrado a 3 cm)
+[17:41:25] B6/B semilla 7008 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488423
+[17:42:21] B6/B intento 8 (1/1): aterrizo e_xy 0.1007 v_rel -0.238 t 9.02 (centrado a 1 cm)
+[17:42:22] B6/C semilla 7008 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488423
+[17:43:17] B6/C intento 8 (1/1): aterrizo e_xy 0.0538 v_rel -0.277 t 7.9 (centrado a 0 cm)
+[17:43:17] B6/A semilla 7009 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488423
+[17:44:12] B6/A intento 9 (1/1): aterrizo e_xy 0.0235 v_rel -0.291 t 6.22 (centrado a 2 cm)
+[17:44:12] B6/B semilla 7009 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.48842
+[17:45:04] B6/B intento 9 (1/1): aterrizo e_xy 0.0227 v_rel -0.455 t 4.44 (centrado a 1 cm)
+[17:45:04] B6/C semilla 7009 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.48842
+[17:45:57] B6/C intento 9 (1/1): aterrizo e_xy 0.0179 v_rel -0.352 t 5.64 (centrado a 2 cm)
+[17:45:57] B6/A semilla 7010 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.48842
+[17:46:53] B6/A intento 10 (1/1): aterrizo e_xy 0.0852 v_rel -0.197 t 7.12 (centrado a 2 cm)
+[17:46:53] B6/B semilla 7010 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.48842
+[17:48:17] B6/B intento 10 (1/1): aterrizo e_xy 0.0042 v_rel -0.195 t 26.14 (centrado a 3 cm)
+[17:48:17] B6/C semilla 7010 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.48842
+[17:49:04] B6/C intento 10 (1/1): aterrizo e_xy 0.0561 v_rel -0.222 t 6.85 (centrado a 1 cm)
+[17:49:09] lanzo Gazebo + SITL
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.48842
+[17:50:12] B6/A semilla 7011 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.48842
+[17:51:01] B6/A intento 11 (1/1): aterrizo e_xy 0.0465 v_rel -0.305 t 14.06 (centrado a 2 cm)
+[17:51:01] B6/B semilla 7011 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488422
+[17:51:48] B6/B intento 11 (1/1): aterrizo e_xy 0.0513 v_rel -0.182 t 5.88 (centrado a 1 cm)
+[17:51:48] B6/C semilla 7011 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488422
+[17:52:37] B6/C intento 11 (1/1): aterrizo e_xy 0.0744 v_rel -0.377 t 6.04 (centrado a 2 cm)
+[17:52:37] B6/A semilla 7012 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488422
+[17:53:24] B6/A intento 12 (1/1): aterrizo e_xy 0.0232 v_rel -0.223 t 6.62 (centrado a 2 cm)
+[17:53:25] B6/B semilla 7012 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488422
+[17:54:16] B6/B intento 12 (1/1): aterrizo e_xy 0.1104 v_rel -0.369 t 8.16 (centrado a 3 cm)
+[17:54:16] B6/C semilla 7012 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488421
+[17:55:04] B6/C intento 12 (1/1): aterrizo e_xy 0.0755 v_rel -0.16 t 7.51 (centrado a 1 cm)
+[17:55:04] B6/A semilla 7013 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488421
+[17:56:05] B6/A intento 13 (1/1): aterrizo e_xy 0.0861 v_rel -0.405 t 17.56 (centrado a 1 cm)
+[17:56:05] B6/B semilla 7013 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488422
+[17:57:03] B6/B intento 13 (1/1): aterrizo e_xy 0.0577 v_rel -0.128 t 17.12 (centrado a 4 cm)
+[17:57:04] B6/C semilla 7013 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488433
+[17:57:58] B6/C intento 13 (1/1): aterrizo e_xy 0.0592 v_rel -0.936 t 16.48 (centrado a 2 cm)
+[17:57:58] B6/A semilla 7014 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488433
+[17:58:44] B6/A intento 14 (1/1): aterrizo e_xy 0.1394 v_rel -0.313 t 8.08 (centrado a 2 cm)
+[17:58:44] B6/B semilla 7014 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488434
+[17:59:38] B6/B intento 14 (1/1): aterrizo e_xy 0.0297 v_rel -0.669 t 15.08 (centrado a 1 cm)
+[17:59:38] B6/C semilla 7014 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488435
+[18:00:34] B6/C intento 14 (1/1): aterrizo e_xy 0.1494 v_rel -0.338 t 8.46 (centrado a 6 cm)
+[18:00:34] B6/A semilla 7015 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488434
+[18:01:24] B6/A intento 15 (1/1): aterrizo e_xy 0.0895 v_rel -0.354 t 7.98 (centrado a 1 cm)
+[18:01:24] B6/B semilla 7015 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488436
+[18:02:48] B6/B intento 15 (1/1): aterrizo e_xy 0.0099 v_rel -0.167 t 41.0 (centrado a 1 cm)
+[18:02:48] B6/C semilla 7015 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488436
+[18:03:40] B6/C intento 15 (1/1): aterrizo e_xy 0.0977 v_rel -0.429 t 10.84 (centrado a 1 cm)
+[18:03:47] lanzo Gazebo + SITL
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488436
+[18:04:48] B6/A semilla 7016 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488436
+[18:05:39] B6/A intento 16 (1/1): aterrizo e_xy 0.0406 v_rel -0.304 t 14.9 (centrado a 3 cm)
+[18:05:39] B6/B semilla 7016 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488455
+[18:06:38] B6/B intento 16 (1/1): aterrizo e_xy 0.0578 v_rel -0.414 t 18.1 (centrado a 2 cm)
+[18:06:38] B6/C semilla 7016 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488454
+[18:07:38] B6/C intento 16 (1/1): aterrizo e_xy 0.0751 v_rel -0.414 t 22.42 (centrado a 2 cm)
+[18:07:38] B6/A semilla 7017 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488454
+[18:08:36] B6/A intento 17 (1/1): aterrizo e_xy 0.0809 v_rel -0.266 t 18.02 (centrado a 1 cm)
+[18:08:36] B6/B semilla 7017 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488454
+[18:09:29] B6/B intento 17 (1/1): aterrizo e_xy 0.0664 v_rel -0.23 t 10.68 (centrado a 3 cm)
+[18:09:29] B6/C semilla 7017 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488456
+[18:10:34] B6/C intento 17 (1/1): aterrizo e_xy 0.0494 v_rel -0.334 t 25.84 (centrado a 4 cm)
+[18:10:35] B6/A semilla 7018 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488455
+[18:11:21] B6/A intento 18 (1/1): aterrizo e_xy 0.0166 v_rel -0.173 t 7.34 (centrado a 0 cm)
+[18:11:21] B6/B semilla 7018 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488455
+[18:12:06] B6/B intento 18 (1/1): aterrizo e_xy 0.0292 v_rel -0.488 t 6.32 (centrado a 3 cm)
+[18:12:06] B6/C semilla 7018 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488455
+[18:12:52] B6/C intento 18 (1/1): aterrizo e_xy 0.0365 v_rel -0.273 t 7.02 (centrado a 0 cm)
+[18:12:52] B6/A semilla 7019 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488455
+[18:13:37] B6/A intento 19 (1/1): aterrizo e_xy 0.0829 v_rel -0.236 t 7.14 (centrado a 2 cm)
+[18:13:37] B6/B semilla 7019 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488455
+[18:14:21] B6/B intento 19 (1/1): aterrizo e_xy 0.0907 v_rel -0.413 t 6.72 (centrado a 3 cm)
+[18:14:21] B6/C semilla 7019 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488453
+[18:15:11] B6/C intento 19 (1/1): aterrizo e_xy 0.1001 v_rel -0.32 t 11.42 (centrado a 1 cm)
+[18:15:11] B6/A semilla 7020 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488453
+[18:16:05] B6/A intento 20 (1/1): aterrizo e_xy 0.0809 v_rel -0.289 t 15.88 (centrado a 2 cm)
+[18:16:05] B6/B semilla 7020 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488452
+[18:17:08] B6/B intento 20 (1/1): aterrizo e_xy 0.0857 v_rel -0.203 t 22.66 (centrado a 3 cm)
+[18:17:08] B6/C semilla 7020 (intento 1)
+Parametros F450 en SITL (117 del archivo): corregidos: ninguno. MOT_PWM_MIN 1017, MOT_PWM_MAX 2021, ATC_RAT_YAW_P 0.18, ATC_RAT_YAW_I 0.018, MOT_THST_HOVER 0.488449
+[18:17:56] B6/C intento 20 (1/1): aterrizo e_xy 0.0753 v_rel -0.34 t 9.14 (centrado a 1 cm)
+[18:18:04] campana B6 terminada
